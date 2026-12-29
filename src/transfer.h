@@ -37,8 +37,8 @@ struct Workload {
 Workload DivideIntoParts(const Options& options,
                          const std::vector<uint64_t>& file_sizes);
 
-// Returns the configuration of an engine for this work. Throws Error if there
-// isn't enough memory for it.
+// Returns the configuration of an engine for this work, which Ctrl-C
+// interrupts. Throws Error if there isn't enough memory for it.
 EngineConfig EngineConfigFor(const Session& session, const Workload& workload);
 
 // Opens a connection for requests before and after the transfer, which end with

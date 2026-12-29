@@ -73,7 +73,9 @@ void Worker::PrepareSlots() {
     if (config_.run->stopped()) {
       return;
     }
-    ThrowIfInterrupted();
+    if (config_.interrupt != nullptr && *config_.interrupt) {
+      throw Interrupted();
+    }
     PrepareSlot(*slot, /*needs_buffer=*/true);
   }
 }

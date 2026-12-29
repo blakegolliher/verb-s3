@@ -12,8 +12,8 @@
 #include <string_view>
 #include <vector>
 
-#include "cancel.h"
 #include "file.h"
+#include "interrupt.h"
 #include "listing.h"
 #include "local_files.h"
 #include "options.h"

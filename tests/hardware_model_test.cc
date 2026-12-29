@@ -15,13 +15,13 @@
 #include <thread>
 #include <vector>
 
-#include "cancel.h"
 #include "exit_code.h"
 #include "hardware/faults.h"
 #include "hardware/hardware_tests.h"
 #include "hardware/owned_objects.h"
 #include "hardware/revoked.h"
 #include "hardware/soak.h"
+#include "interrupt.h"
 #include "memory_limits.h"
 #include "nic.h"
 #include "s3_config.h"

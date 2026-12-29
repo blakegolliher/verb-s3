@@ -13,9 +13,9 @@
 #include "bench_cleanup.h"
 #include "bench_report.h"
 #include "bench_source.h"
-#include "cancel.h"
 #include "cpu_usage.h"
 #include "engine.h"
+#include "interrupt.h"
 #include "options.h"
 #include "plan.h"
 #include "protocol.h"
@@ -148,6 +148,7 @@ int RunBench(const Options& options) {
                            BenchSource::PrefixOf(url, setup.seed));
   EngineConfig config;
   config.buffer_plan = session.Plan(options.part_size);
+  config.interrupt = &interrupted;
   Engine engine(&session.s3(), config, session.rdma());
   engine.OpenConnections(url.bucket);
   PrintBenchSetup(session, engine, Now() - start);

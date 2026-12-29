@@ -19,9 +19,9 @@
 #include <utility>
 #include <vector>
 
-#include "cancel.h"
 #include "cp.h"
 #include "file.h"
+#include "interrupt.h"
 #include "options.h"
 #include "protocol.h"
 #include "support/fake_home.h"

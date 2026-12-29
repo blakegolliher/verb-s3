@@ -15,9 +15,9 @@
 #include <vector>
 
 #include "answer.h"
-#include "cancel.h"
 #include "hardware/hardware_tests.h"
 #include "hardware/owned_objects.h"
+#include "interrupt.h"
 #include "nic.h"
 #include "protocol.h"
 #include "rdma.h"

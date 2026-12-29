@@ -10,10 +10,10 @@
 #include <functional>
 #include <string>
 
-#include "cancel.h"
 #include "engine.h"
 #include "exit_code.h"
 #include "hardware/owned_objects.h"
+#include "interrupt.h"
 #include "memory_limits.h"
 #include "plan.h"
 #include "s3_url.h"
@@ -58,6 +58,7 @@ EngineConfig MakeEngineConfig(const TestTarget& target, int threads,
   demand.registrations = target.nics->size() * registrations;
   EngineConfig config;
   config.buffer_plan = PlanBuffers(demand, CurrentMemoryLimits());
+  config.interrupt = &interrupted;
   return config;
 }
 

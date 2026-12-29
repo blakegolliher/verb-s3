@@ -9,7 +9,7 @@
 #include <string>
 #include <vector>
 
-#include "cancel.h"
+#include "interrupt.h"
 #include "nic.h"
 #include "path_check.h"
 #include "s3_config.h"

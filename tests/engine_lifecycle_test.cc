@@ -20,6 +20,7 @@
 #include "answer.h"
 #include "cancel.h"
 #include "engine.h"
+#include "interrupt.h"
 #include "protocol.h"
 #include "run_stats.h"
 #include "s3_config.h"
@@ -163,7 +164,8 @@ class StrictSource : public Source {
   std::atomic<bool> is_stuck_{false};
 };
 
-// Returns a configuration with this function and so many slots.
+// Returns a configuration with this function and so many slots, for an engine
+// that `interrupted` interrupts.
 EngineConfig MakeConfig(double (*retry_delay)(int), int threads = 3,
                         int concurrency = 4) {
   EngineConfig config;
@@ -171,6 +173,7 @@ EngineConfig MakeConfig(double (*retry_delay)(int), int threads = 3,
   config.buffer_plan.concurrency = concurrency;
   config.buffer_plan.request_size = kSize;
   config.retry_delay = retry_delay;
+  config.interrupt = &interrupted;
   return config;
 }
 

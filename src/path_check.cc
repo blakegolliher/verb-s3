@@ -20,6 +20,7 @@
 #include "check_object.h"
 #include "check_report.h"
 #include "counters.h"
+#include "interrupt.h"
 #include "nic.h"
 #include "s3_connection.h"
 #include "s3_message.h"

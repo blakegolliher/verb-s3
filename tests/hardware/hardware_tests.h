@@ -32,9 +32,10 @@ struct TestTarget {
   S3Url parent;
 };
 
-// Returns a configuration with buffers for exactly this many requests. The test
-// registers each buffer `registrations` times with every NIC, which counts like
-// that many NICs. Throws Error if that doesn't fit into memory.
+// Returns a configuration with buffers for exactly this many requests, for an
+// engine that Ctrl-C interrupts. The test registers each buffer `registrations`
+// times with every NIC, which counts like that many NICs. Throws Error if that
+// doesn't fit into memory.
 EngineConfig MakeEngineConfig(const TestTarget& target, int threads,
                               int requests_per_thread, size_t request_size,
                               size_t registrations);

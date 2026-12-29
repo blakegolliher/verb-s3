@@ -16,8 +16,8 @@
 #include <utility>
 #include <vector>
 
-#include "cancel.h"
 #include "file.h"
+#include "interrupt.h"
 #include "util.h"
 
 namespace verbs3 {

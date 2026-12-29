@@ -18,9 +18,9 @@
 #include <optional>
 #include <string>
 
-#include "cancel.h"
 #include "engine.h"
 #include "file.h"
+#include "interrupt.h"
 #include "plan.h"
 #include "progress.h"
 #include "protocol.h"

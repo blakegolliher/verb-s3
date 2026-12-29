@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "engine.h"
+#include "interrupt.h"
 #include "multipart.h"
 #include "run_stats.h"
 #include "s3_config.h"

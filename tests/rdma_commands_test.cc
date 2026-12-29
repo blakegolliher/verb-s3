@@ -21,10 +21,10 @@
 #include <vector>
 
 #include "bench.h"
-#include "cancel.h"
 #include "check.h"
 #include "cp.h"
 #include "file.h"
+#include "interrupt.h"
 #include "memory_limits.h"
 #include "nic.h"
 #include "options.h"

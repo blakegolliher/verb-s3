@@ -45,6 +45,8 @@ struct WorkerConfig {
   int rdma_patience_seconds = 0;
   // Returns how many seconds to wait after so many failed attempts.
   double (*retry_delay)(int failures) = RetryDelay;
+  // Once it is true, PrepareSlots() ends early. Null means that nothing does.
+  const CancelFlag* interrupt = nullptr;
 };
 
 // Drives a number of request slots with one curl_multi loop. A slot has a
@@ -65,7 +67,7 @@ class Worker {
   ~Worker() = default;
 
   // Opens what every slot needs. Returns early if the run is stopped. Throws
-  // Error, or Interrupted after Ctrl-C.
+  // Error, or Interrupted once WorkerConfig::interrupt is set.
   void PrepareSlots();
   // Fills all of the buffers.
   void FillBuffersWithRandomData();
@@ -177,8 +179,8 @@ class Worker {
 
   // ---- The second half of Work() ----
   //
-  // Normally all slots are idle by then. After a failure or Ctrl-C, these take
-  // them all back, in this order.
+  // Normally all slots are idle by then. After a failure or an interrupt, these
+  // take them all back, in this order.
 
   // Looks at the answers that came, but that the loop didn't get to.
   void CollectAnswers() noexcept;

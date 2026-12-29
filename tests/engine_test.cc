@@ -14,6 +14,8 @@
 #include <vector>
 
 #include "bench_source.h"
+#include "cancel.h"
+#include "interrupt.h"
 #include "protocol.h"
 #include "s3_config.h"
 #include "s3_message.h"
@@ -332,6 +334,36 @@ TEST(TasksHaveToFitIntoTheBuffer) {
   ListSource largest(Direction::kDownload, &objects);
   engine.Run(largest);
   EXPECT_EQ(largest.finished(), 1U);
+}
+
+// Another program may have given Ctrl-C a meaning of its own. So an engine ends
+// early only for the flag that it got, and never for `interrupted`.
+TEST(EngineLooksOnlyAtItsOwnFlag) {
+  FakeNic nic;
+  const FakeStore store(&nic);
+  const Objects objects = {{"object", "some data"}};
+  const S3Config config = store.Config();
+
+  interrupted = true;
+  {
+    Engine engine(&config, MakeSmallConfig(), &nic);
+    ListSource source(Direction::kUpload, &objects);
+    engine.Run(source);
+    EXPECT_EQ(source.finished(), 1U);
+  }
+  interrupted = false;
+
+  CancelFlag flag{true};
+  EngineConfig with_flag = MakeSmallConfig();
+  with_flag.interrupt = &flag;
+  EXPECT_ERROR(Engine(&config, with_flag, &nic), "interrupted");
+  flag = false;
+  Engine engine(&config, with_flag, &nic);
+  flag = true;
+  ListSource source(Direction::kDownload, &objects);
+  EXPECT_ERROR(engine.Run(source), "interrupted");
+  EXPECT_EQ(source.finished(), 0U);
+  EXPECT_EQ(store.Count("GET"), 0U);
 }
 
 }  // namespace

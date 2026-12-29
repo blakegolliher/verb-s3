@@ -34,6 +34,9 @@ struct EngineConfig {
   BufferPlan buffer_plan;
   // Returns how many seconds to wait after so many failed attempts.
   double (*retry_delay)(int failures) = RetryDelay;
+  // Once it is true, the setup and every run end early with Interrupted. Null
+  // means that nothing interrupts them. It must outlive the engine.
+  const CancelFlag* interrupt = nullptr;
 };
 
 // Example:
@@ -46,7 +49,8 @@ class Engine {
  public:
   // Allocates all buffers of the plan. If there is an `rdma`, also registers
   // them. Without one, the engine can only use TCP. `*s3` and `*rdma` must
-  // outlive the engine. Throws Error.
+  // outlive the engine. Throws Error, or Interrupted if `config.interrupt` is
+  // set.
   Engine(const S3Config* s3, const EngineConfig& config, Rdma* rdma);
   Engine(const Engine&) = delete;
   Engine& operator=(const Engine&) = delete;
@@ -57,16 +61,16 @@ class Engine {
   // Opens the connections before the first run, so that a measurement doesn't
   // include that. It takes a request for the bucket on each of them. Not being
   // allowed to make it is no error, because runs need permissions only for
-  // objects. Throws Error, or Interrupted after Ctrl-C.
+  // objects. Throws Error, or Interrupted.
   void OpenConnections(const std::string& bucket);
 
   // Runs until the source has no more work. With `totals`, shows the
-  // progress meanwhile. Throws the first error, or Interrupted after Ctrl-C.
-  // The engine can be used again in every case.
+  // progress meanwhile. Throws the first error, or Interrupted once
+  // EngineConfig::interrupt is set. The engine can be used again in every case.
   RunStats Run(Source& source,
                const std::optional<TransferTotals>& totals = std::nullopt);
-  // Does the same for work that has to be done even after Ctrl-C, but with an
-  // end: throws Error if it takes more than so many seconds.
+  // Does the same for work that has to be done even then, but with an end:
+  // throws Error if it takes more than so many seconds.
   void CleanUp(Source& source, double seconds);
 
   // Fills all of the buffers, for uploads that take their data from there.

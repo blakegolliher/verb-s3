@@ -11,10 +11,10 @@
 #include <string>
 #include <vector>
 
-#include "cancel.h"
 #include "counters.h"
 #include "engine.h"
 #include "file.h"
+#include "interrupt.h"
 #include "options.h"
 #include "plan.h"
 #include "progress.h"
@@ -52,6 +52,7 @@ EngineConfig EngineConfigFor(const Session& session, const Workload& workload) {
       std::min(workload.part_size, workload.largest_file);
   EngineConfig config;
   config.buffer_plan = session.Plan(largest_part, workload.parts);
+  config.interrupt = &interrupted;
   return config;
 }
 

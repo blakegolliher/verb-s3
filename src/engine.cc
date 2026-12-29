@@ -109,6 +109,7 @@ Engine::Engine(const S3Config* s3, const EngineConfig& config, Rdma* rdma)
   worker_config.buffer_size = plan.BufferSize();
   worker_config.rdma_patience_seconds = RdmaPatienceSeconds(plan);
   worker_config.retry_delay = config_.retry_delay;
+  worker_config.interrupt = config_.interrupt;
   const size_t slots_per_worker = static_cast<size_t>(plan.concurrency);
   for (size_t first_slot = 0; first_slot < plan.slots();
        first_slot += slots_per_worker) {
@@ -169,7 +170,7 @@ bool Engine::HasHugePages() const {
 
 RunStats Engine::Run(Source& source,
                      const std::optional<TransferTotals>& totals) {
-  return Execute(source, totals, {&interrupted, kNoDeadline});
+  return Execute(source, totals, {config_.interrupt, kNoDeadline});
 }
 
 void Engine::CleanUp(Source& source, double seconds) {

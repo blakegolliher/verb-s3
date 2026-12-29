@@ -4,10 +4,10 @@
 #include <exception>
 
 #include "bench.h"
-#include "cancel.h"
 #include "check.h"
 #include "cp.h"
 #include "exit_code.h"
+#include "interrupt.h"
 #include "options.h"
 #include "sync.h"
 
