@@ -500,12 +500,9 @@ TEST(TableShowsWhatWasMeasured) {
 S3Config ConfigWith(const std::vector<bool>& are_https) {
   S3Config s3;
   for (const bool is_https : are_https) {
-    Path path;
-    path.endpoint = s3.endpoints.size();
-    s3.paths.push_back(path);
     Endpoint endpoint;
-    endpoint.tls = is_https;
-    s3.endpoints.push_back(endpoint);
+    endpoint.is_https = is_https;
+    s3.paths.push_back(MakePath(endpoint, /*server_address=*/""));
   }
   return s3;
 }

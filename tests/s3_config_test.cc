@@ -33,8 +33,8 @@ S3Config LoadWithoutOptions(const std::string& endpoints) {
 
 // Returns "access key/secret key/session token".
 std::string KeysOf(const S3Config& config) {
-  return config.access_key + "/" + config.secret_key + "/" +
-         config.session_token;
+  const Credentials& keys = config.credentials;
+  return keys.access_key + "/" + keys.secret_key + "/" + keys.session_token;
 }
 
 // Returns the keys that a user with this option gets.
@@ -49,29 +49,36 @@ TEST(EndpointsHaveAPortAndAHostHeader) {
   home.SetKeys();
   const struct {
     const char* url;
-    bool tls;
+    bool is_https;
     int port;
     const char* host_header;
+    const char* url_prefix;
   } cases[] = {
-      {"http://127.0.0.1", false, 80, "127.0.0.1"},
-      {"https://127.0.0.1", true, 443, "127.0.0.1"},
-      {"http://127.0.0.1:9000", false, 9000, "127.0.0.1:9000"},
-      {"https://127.0.0.1:9000", true, 9000, "127.0.0.1:9000"},
-      {"http://127.0.0.1:80", false, 80, "127.0.0.1"},
-      {"https://127.0.0.1:443", true, 443, "127.0.0.1"},
-      {"http://127.0.0.1:443", false, 443, "127.0.0.1:443"},
-      {"http://127.0.0.1:65535", false, 65535, "127.0.0.1:65535"},
-      {"http://127.0.0.1/", false, 80, "127.0.0.1"},
-      {"http://127.0.0.1:9000//", false, 9000, "127.0.0.1:9000"},
+      {"http://127.0.0.1", false, 80, "127.0.0.1", "http://127.0.0.1"},
+      {"https://127.0.0.1", true, 443, "127.0.0.1", "https://127.0.0.1"},
+      {"http://127.0.0.1:9000", false, 9000, "127.0.0.1:9000",
+       "http://127.0.0.1:9000"},
+      {"https://127.0.0.1:9000", true, 9000, "127.0.0.1:9000",
+       "https://127.0.0.1:9000"},
+      {"http://127.0.0.1:80", false, 80, "127.0.0.1", "http://127.0.0.1"},
+      {"https://127.0.0.1:443", true, 443, "127.0.0.1", "https://127.0.0.1"},
+      {"http://127.0.0.1:443", false, 443, "127.0.0.1:443",
+       "http://127.0.0.1:443"},
+      {"http://127.0.0.1:65535", false, 65535, "127.0.0.1:65535",
+       "http://127.0.0.1:65535"},
+      {"http://127.0.0.1/", false, 80, "127.0.0.1", "http://127.0.0.1"},
+      {"http://127.0.0.1:9000//", false, 9000, "127.0.0.1:9000",
+       "http://127.0.0.1:9000"},
   };
   for (const auto& test_case : cases) {
     const S3Config config = LoadWithoutOptions(test_case.url);
-    EXPECT_EQ(config.endpoints.size(), 1U);
-    const Endpoint& endpoint = config.endpoints.front();
-    EXPECT_EQ(endpoint.host, "127.0.0.1");
-    EXPECT_EQ(endpoint.tls, test_case.tls);
-    EXPECT_EQ(endpoint.port, test_case.port);
-    EXPECT_EQ(endpoint.Authority(), test_case.host_header);
+    EXPECT_EQ(config.paths.size(), 1U);
+    const Path& path = config.paths.front();
+    EXPECT_EQ(path.endpoint.host, "127.0.0.1");
+    EXPECT_EQ(path.endpoint.is_https, test_case.is_https);
+    EXPECT_EQ(path.endpoint.port, test_case.port);
+    EXPECT_EQ(path.host_header, test_case.host_header);
+    EXPECT_EQ(path.url_prefix, test_case.url_prefix);
   }
 }
 
@@ -89,6 +96,9 @@ TEST(EverythingElseIsNoEndpoint) {
   // One bad URL is enough.
   EXPECT_ERROR(LoadWithoutOptions(std::string(kUrl) + ",127.0.0.2"),
                "bad endpoint '127.0.0.2'");
+  // It shows at once, before any name is looked up.
+  EXPECT_ERROR(LoadWithoutOptions("http://store.invalid.,127.0.0.2"),
+               "bad endpoint '127.0.0.2'");
 }
 
 TEST(HostWithoutAnAddressIsNamed) {
@@ -105,16 +115,16 @@ TEST(EveryEndpointHasAPath) {
   const S3Config config = LoadWithoutOptions(
       "http://127.0.0.3:9000,https://localhost,http://127.0.0.2");
   // In the order of the user, and with the names that the user wrote.
-  EXPECT_EQ(config.endpoints.size(), 3U);
-  EXPECT_EQ(config.endpoints[0].host, "127.0.0.3");
-  EXPECT_EQ(config.endpoints[1].host, "localhost");
-  EXPECT_EQ(config.endpoints[2].host, "127.0.0.2");
   EXPECT_EQ(config.paths.size(), 3U);
-  const char* const ips[] = {"127.0.0.3", "127.0.0.1", "127.0.0.2"};
+  const char* const hosts[] = {"127.0.0.3", "localhost", "127.0.0.2"};
+  const char* const addresses[] = {"127.0.0.3", "127.0.0.1", "127.0.0.2"};
+  const char* const url_prefixes[] = {"http://127.0.0.3:9000",
+                                      "https://localhost", "http://127.0.0.2"};
   for (size_t i = 0; i < config.paths.size(); ++i) {
-    EXPECT_EQ(config.paths[i].endpoint, i);
-    EXPECT_EQ(config.paths[i].ip, ips[i]);
-    EXPECT_EQ(config.paths[i].source, "");
+    EXPECT_EQ(config.paths[i].endpoint.host, hosts[i]);
+    EXPECT_EQ(config.paths[i].url_prefix, url_prefixes[i]);
+    EXPECT_EQ(config.paths[i].server_address, addresses[i]);
+    EXPECT_EQ(config.paths[i].local_address, "");
   }
 }
 
@@ -123,7 +133,7 @@ TEST(NearestEndpointWins) {
   const FakeHome home;
   WriteKeys(home, "[default]\naws_access_key_id=a\naws_secret_access_key=s\n");
   const auto expect_host = [](const char* option, const char* host) {
-    EXPECT_EQ(LoadWithoutOptions(option).endpoints.front().host, host);
+    EXPECT_EQ(LoadWithoutOptions(option).paths.front().endpoint.host, host);
   };
   EXPECT_ERROR(LoadWithoutOptions(""),
                "as endpoint_url of profile default in " +
@@ -266,7 +276,7 @@ TEST(FilesAreReadLikeTheAwsCliDoes) {
                 "region = of-another-section\n");
   const S3Config config = LoadWithoutOptions("");
   EXPECT_EQ(config.region, "with = sign");
-  EXPECT_EQ(config.endpoints.front().Authority(), "127.0.0.2:9000");
+  EXPECT_EQ(config.paths.front().host_header, "127.0.0.2:9000");
 }
 
 }  // namespace

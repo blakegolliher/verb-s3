@@ -104,8 +104,8 @@ std::vector<Path> PathsThrough(const std::vector<Nic>& nics,
   std::vector<Path> paths;
   for (size_t i = 0; i < servers.size() * nics.size(); ++i) {
     Path path = servers[i % servers.size()];
-    path.nic = (i + i / cycle) % nics.size();
-    path.source = nics[path.nic].ipv4;
+    path.rdma_nic = (i + i / cycle) % nics.size();
+    path.local_address = nics[path.rdma_nic].ipv4;
     paths.push_back(path);
   }
   return paths;
@@ -117,15 +117,16 @@ Routes FollowRoutes(
   Routes routes;
   std::vector<Nic>& nics = routes.nics;
   for (Path path : servers) {
-    path.source = local_address(path.ip);
-    const auto known =
-        std::find_if(nics.begin(), nics.end(),
-                     [&](const Nic& nic) { return nic.ipv4 == path.source; });
-    path.nic = static_cast<size_t>(known - nics.begin());
+    path.local_address = local_address(path.server_address);
+    const auto known = std::find_if(
+        nics.begin(), nics.end(),
+        [&](const Nic& nic) { return nic.ipv4 == path.local_address; });
+    path.rdma_nic = static_cast<size_t>(known - nics.begin());
     if (known == nics.end()) {
-      const Nic* const nic = FindAddress(path.source, available);
+      const Nic* const nic = FindAddress(path.local_address, available);
       if (nic == nullptr) {
-        throw Error("the route to " + path.ip + " starts at " + path.source +
+        throw Error("the route to " + path.server_address + " starts at " +
+                    path.local_address +
                     ", which is not an RDMA NIC with a RoCE v2 address. " +
                     ListOf(available) + " Choose one with --nics.");
       }

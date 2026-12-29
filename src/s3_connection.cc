@@ -64,24 +64,53 @@ void CheckPayload(const S3Request& request) {
   }
 }
 
-// Returns the head of a request or response without the parts that would allow
-// to replay or forge a request.
-std::string WithoutSecrets(const std::string& head) {
-  std::string output;
-  size_t start = 0;
-  while (start < head.size()) {
-    // Without a line end, the rest is the last line.
-    const size_t end = std::min(head.find('\n', start), head.size() - 1) + 1;
-    std::string line = head.substr(start, end - start);
-    for (const char* secret : {"authorization:", "x-amz-security-token:"}) {
-      if (ToLower(line).starts_with(secret)) {
-        line = std::string(secret) + " [removed]\r\n";
-      }
+// The headers whose values only the user and the store may know, in lower
+// case.
+constexpr std::string_view kSecretHeaders[] = {"authorization",
+                                               "x-amz-security-token"};
+// What a head shows after the name of a secret header.
+constexpr std::string_view kRemoved = ": [removed]\r\n";
+constexpr std::string_view kLineEnd = "\r\n";
+constexpr std::string_view kLineFeed = "\n";
+
+// Returns the name of the secret header whose line starts `text`, or an
+// empty text if no such line starts there.
+std::string_view SecretHeaderAt(std::string_view text) {
+  for (const std::string_view name : kSecretHeaders) {
+    if (text.size() > name.size() && text[name.size()] == ':' &&
+        ToLower(std::string(text.substr(0, name.size()))) == name) {
+      return name;
     }
-    output += line;
-    start = end;
   }
-  return output;
+  return {};
+}
+
+// Returns the head of an HTTP request or response with the lines of the
+// headers authorization and x-amz-security-token replaced by the name and
+// "[removed]", so that it can be shown. With those two, somebody could
+// repeat a request or forge one. All other lines stay as they are.
+std::string WithoutSecrets(const std::string& head) {
+  std::string shown;
+  shown.reserve(head.size());
+  std::string_view rest = head;
+  while (!rest.empty()) {
+    const std::string_view secret = SecretHeaderAt(rest);
+    // A secret line goes up to the end of a line as HTTP has it, or to the
+    // end of the text. A line that is shown also ends at a line feed without
+    // a carriage return, so that no secret line can hide behind one.
+    const std::string_view end = secret.empty() ? kLineFeed : kLineEnd;
+    const size_t found = rest.find(end);
+    const size_t size =
+        found == std::string_view::npos ? rest.size() : found + end.size();
+    if (secret.empty()) {
+      shown += rest.substr(0, size);
+    } else {
+      shown += secret;
+      shown += kRemoved;
+    }
+    rest.remove_prefix(size);
+  }
+  return shown;
 }
 
 }  // namespace
@@ -132,18 +161,19 @@ void S3Connection::ConfigureConnection() {
   Set(CURLOPT_PROXY, "");  // Overrides the environment.
   // Connects to our address whatever the host is, and to the same port. URL,
   // Host and TLS keep the host name.
-  Append(connect_to_, "::" + path_.ip + ":");
+  Append(connect_to_, "::" + path_.server_address + ":");
   Set(CURLOPT_CONNECT_TO, connect_to_.get());
   // Without "host!" in front of it: with that, libcurl 8.9 and some later
   // versions reuse connections that have another local address.
-  if (!path_.source.empty()) {
-    Set(CURLOPT_INTERFACE, path_.source.c_str());
+  if (!path_.local_address.empty()) {
+    Set(CURLOPT_INTERFACE, path_.local_address.c_str());
   }
 }
 
 void S3Connection::ConfigureTls() {
-  Set(CURLOPT_SSL_VERIFYPEER, config_->insecure ? 0L : 1L);
-  Set(CURLOPT_SSL_VERIFYHOST, config_->insecure ? 0L : 2L);
+  const bool checks_certificates = !config_->accepts_any_certificate;
+  Set(CURLOPT_SSL_VERIFYPEER, checks_certificates ? 1L : 0L);
+  Set(CURLOPT_SSL_VERIFYHOST, checks_certificates ? 2L : 0L);
   if (!config_->ca_file.empty()) {
     Set(CURLOPT_CAINFO, config_->ca_file.c_str());
     // Trusts only this file.
@@ -178,10 +208,9 @@ CURL* S3Connection::Start(const S3Request& request) {
   error_buffer_[0] = '\0';
   flight_ = {};
   flight_.request = &request;
-  flight_.response.server_ip = path_.ip;
+  flight_.response.server_ip = path_.server_address;
 
-  const WireRequest wire = SignRequest(
-      request, *config_, config_->endpoints.at(path_.endpoint), signer_);
+  const WireRequest wire = SignRequest(request, *config_, path_, signer_);
   Set(CURLOPT_URL, wire.url.c_str());
   SetHeaders(wire.headers);
   ConfigureMethod(request);
@@ -240,7 +269,7 @@ S3Response S3Connection::Finish(CURLcode result) {
     // An answer to the second one says nothing about the first.
     result = CURLE_GOT_NOTHING;
     response = {};
-    response.server_ip = path_.ip;
+    response.server_ip = path_.server_address;
   }
   response.sent = flight_.send_count > 0;
   response.curl = result;
@@ -271,7 +300,7 @@ void S3Connection::ExplainFailure(CURLcode result) {
   }
   if (result == CURLE_INTERFACE_FAILED) {
     response.curl_error = "can't connect from the local address " +
-                          path_.source + ": " + response.curl_error;
+                          path_.local_address + ": " + response.curl_error;
   }
 }
 
@@ -281,13 +310,14 @@ void S3Connection::CheckLocalAddress() {
       curl_easy_getinfo(easy_.get(), CURLINFO_LOCAL_IP, &used);
   const bool was_connected =
       error == CURLE_OK && used != nullptr && *used != '\0';
-  if (!was_connected || path_.source.empty() || path_.source == used) {
+  if (!was_connected || path_.local_address.empty() ||
+      path_.local_address == used) {
     return;
   }
   flight_.response.curl = CURLE_INTERFACE_FAILED;
   flight_.response.curl_error =
       std::string("the connection uses the local address ") + used +
-      " instead of " + path_.source;
+      " instead of " + path_.local_address;
 }
 
 void S3Connection::Pause(double seconds) {

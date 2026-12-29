@@ -9,7 +9,9 @@
 #include <cstddef>
 #include <string>
 #include <string_view>
+#include <utility>
 
+#include "s3_config.h"
 #include "util.h"
 
 namespace verbs3 {
@@ -66,6 +68,84 @@ void AppendEncoded(std::string& text, char character) {
   text += {'%', kDigits[value / 16], kDigits[value % 16]};
 }
 
+constexpr char kAlgorithm[] = "AWS4-HMAC-SHA256";
+constexpr char kKeyPrefix[] = "AWS4";
+constexpr char kService[] = "s3";
+constexpr char kScopeEnd[] = "aws4_request";
+constexpr char kDateHeader[] = "x-amz-date";
+constexpr char kPayloadHashHeader[] = "x-amz-content-sha256";
+// What is signed as the path of a request that has none.
+constexpr char kRootPath[] = "/";
+
+// The parts of YYYYMMDDTHHMMSSZ: the day, a letter, the time of the day and
+// another letter.
+constexpr size_t kDaySize = 8;
+constexpr size_t kClockSize = 6;
+constexpr size_t kTimestampSize = kDaySize + 1 + kClockSize + 1;
+
+// Returns whether the text has only digits.
+bool IsDigits(std::string_view text) {
+  return std::ranges::all_of(text, [](char character) {
+    return character >= '0' && character <= '9';
+  });
+}
+
+// Returns whether the text looks like YYYYMMDDTHHMMSSZ.
+bool IsTimestamp(std::string_view text) {
+  return text.size() == kTimestampSize && text[kDaySize] == 'T' &&
+         text.back() == 'Z' && IsDigits(text.substr(0, kDaySize)) &&
+         IsDigits(text.substr(kDaySize + 1, kClockSize));
+}
+
+// Returns the value of the header `name`. Throws Error if there is none.
+const std::string& RequiredHeader(const StringMap& headers, const char* name) {
+  const auto header = headers.find(name);
+  if (header == headers.end()) {
+    throw Error(std::string("can't sign a request without the header ") + name);
+  }
+  return header->second;
+}
+
+// Returns the value of a header as it is signed: without spaces at its ends,
+// and with one space where it has several in a row.
+std::string CanonicalValue(std::string_view value) {
+  std::string canonical;
+  canonical.reserve(value.size());
+  for (const char character : value) {
+    if (character == ' ' && (canonical.empty() || canonical.back() == ' ')) {
+      continue;
+    }
+    canonical += character;
+  }
+  if (!canonical.empty() && canonical.back() == ' ') {
+    canonical.pop_back();
+  }
+  return canonical;
+}
+
+// Returns the headers as they are signed: "name:value\n" for each, in
+// ascending order of the names.
+std::string CanonicalHeaders(const StringMap& headers) {
+  std::string lines;
+  for (const auto& [name, value] : headers) {
+    lines += name + ":" + CanonicalValue(value) + "\n";
+  }
+  return lines;
+}
+
+// Returns the names of the headers in ascending order, with ";" between
+// them.
+std::string SignedHeaders(const StringMap& headers) {
+  std::string names;
+  for (const auto& header : headers) {
+    if (!names.empty()) {
+      names += ';';
+    }
+    names += header.first;
+  }
+  return names;
+}
+
 }  // namespace
 
 std::string UriEncode(std::string_view text) {
@@ -107,40 +187,49 @@ std::string Sha256Hex(const void* data, size_t size) {
   return Hex(Sha256(data, size));
 }
 
+Signer::Signer(const S3Config* config) : config_(config) {}
+
 std::string Signer::Authorization(const std::string& method,
                                   const std::string& path,
                                   const std::string& query,
                                   const StringMap& headers) {
-  const std::string& time = headers.at("x-amz-date");
-  const std::string date = time.substr(0, 8);
-  if (date != key_date_) {
-    const std::string date_key = HmacSha256("AWS4" + config_->secret_key, date);
-    const std::string region_key = HmacSha256(date_key, config_->region);
-    const std::string service_key = HmacSha256(region_key, "s3");
-    key_ = HmacSha256(service_key, "aws4_request");
-    key_date_ = date;
+  const std::string& timestamp = RequiredHeader(headers, kDateHeader);
+  const std::string& payload_hash = RequiredHeader(headers, kPayloadHashHeader);
+  if (!IsTimestamp(timestamp)) {
+    throw Error("can't sign a request with the x-amz-date '" + timestamp +
+                "', it must look like YYYYMMDDTHHMMSSZ");
   }
+  UseDay(std::string_view(timestamp).substr(0, kDaySize));
 
-  std::string names;
-  std::string canonical = method + "\n" + path + "\n" + query + "\n";
-  for (const auto& [name, value] : headers) {
-    canonical += name + ":" + value + "\n";
-    names += (names.empty() ? "" : ";") + name;
+  const std::string signed_headers = SignedHeaders(headers);
+  const std::string request =
+      method + "\n" + (path.empty() ? kRootPath : path) + "\n" + query + "\n" +
+      CanonicalHeaders(headers) + "\n" + signed_headers + "\n" + payload_hash;
+  const std::string to_sign = std::string(kAlgorithm) + "\n" + timestamp +
+                              "\n" + scope_ + "\n" +
+                              Sha256Hex(request.data(), request.size());
+  return std::string(kAlgorithm) +
+         " Credential=" + config_->credentials.access_key + "/" + scope_ +
+         ", SignedHeaders=" + signed_headers +
+         ", Signature=" + Hex(HmacSha256(key_, to_sign));
+}
+
+void Signer::UseDay(std::string_view day) {
+  if (day == day_) {
+    return;
   }
-  canonical += "\n" + names + "\n" + headers.at("x-amz-content-sha256");
-  // Spaces in a row count as one. Only the values of headers have any.
-  const auto both_spaces = [](char left, char right) {
-    return left == ' ' && right == ' ';
-  };
-  canonical.erase(std::unique(canonical.begin(), canonical.end(), both_spaces),
-                  canonical.end());
-
-  const std::string scope = date + "/" + config_->region + "/s3/aws4_request";
-  const std::string signature =
-      HmacSha256(key_, "AWS4-HMAC-SHA256\n" + time + "\n" + scope + "\n" +
-                           Sha256Hex(canonical.data(), canonical.size()));
-  return "AWS4-HMAC-SHA256 Credential=" + config_->access_key + "/" + scope +
-         ", SignedHeaders=" + names + ", Signature=" + Hex(signature);
+  std::string new_day(day);
+  const std::string& region = config_->region;
+  std::string key =
+      HmacSha256(kKeyPrefix + config_->credentials.secret_key, new_day);
+  key = HmacSha256(key, region);
+  key = HmacSha256(key, kService);
+  key = HmacSha256(key, kScopeEnd);
+  std::string scope = new_day + "/" + region + "/" + kService + "/" + kScopeEnd;
+  // Moving can't fail, so the three always belong to the same day.
+  day_ = std::move(new_day);
+  scope_ = std::move(scope);
+  key_ = std::move(key);
 }
 
 }  // namespace verbs3

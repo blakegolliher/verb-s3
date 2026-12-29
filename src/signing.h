@@ -29,23 +29,33 @@ std::string Sha256Hex(const void* data, size_t size);
 class Signer {
  public:
   // `config` must outlive this.
-  explicit Signer(const S3Config* config) : config_(config) {}
+  explicit Signer(const S3Config* config);
   Signer(const Signer&) = delete;
   Signer& operator=(const Signer&) = delete;
 
   // Returns the value of the Authorization header. Path and query must be
-  // encoded as in the URL. All of the headers are signed. Their names are in
-  // lower case, and x-amz-date and x-amz-content-sha256 must be among them.
-  // Throws Error.
+  // encoded as in the URL, and the query is in its canonical form already.
+  // All of the headers are signed. Their names are in lower case, and
+  // x-amz-date and x-amz-content-sha256 must be among them. Throws Error.
   std::string Authorization(const std::string& method, const std::string& path,
                             const std::string& query, const StringMap& headers);
 
  private:
+  // Makes `key_` and `scope_` those of the day, which is the YYYYMMDD of an
+  // x-amz-date. Derives the key only if the day is another one than the
+  // last time. Throws Error.
+  void UseDay(std::string_view day);
+
+  // Region and credentials must stay as they are while this exists.
   const S3Config* const config_;
-  // The key that signs the requests of the day key_date_. Deriving one is
-  // expensive.
+  // The day of `scope_` and `key_`, as YYYYMMDD. Empty before the first
+  // request.
+  std::string day_;
+  // What a signature is good for: day, region, service and "aws4_request",
+  // with "/" between them.
+  std::string scope_;
+  // The signing key of `day_`, as raw bytes.
   std::string key_;
-  std::string key_date_;
 };
 
 }  // namespace verbs3

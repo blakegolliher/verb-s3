@@ -8,7 +8,6 @@
 #include <sys/socket.h>
 
 #include <algorithm>
-#include <cctype>
 #include <cstddef>
 #include <memory>
 #include <optional>
@@ -22,115 +21,147 @@
 namespace verbs3 {
 namespace {
 
+constexpr std::string_view kHttpScheme = "http://";
+constexpr std::string_view kHttpsScheme = "https://";
 constexpr int kHttpPort = 80;
 constexpr int kHttpsPort = 443;
-constexpr int kLastPort = 65535;
+constexpr int kMinPort = 1;
+constexpr int kMaxPort = 65535;
 
-// Returns the port of a URL that names none.
-int DefaultPort(bool tls) { return tls ? kHttpsPort : kHttpPort; }
-
-// Returns true for a name or an IPv4 address, as far as the characters tell.
-bool IsHostName(std::string_view text) {
-  const auto is_allowed = [](char character) {
-    return std::isalnum(static_cast<unsigned char>(character)) != 0 ||
-           character == '.' || character == '_' || character == '-';
-  };
-  return !text.empty() && std::all_of(text.begin(), text.end(), is_allowed);
+// Returns what a URL of the scheme starts with.
+std::string_view Scheme(bool is_https) {
+  return is_https ? kHttpsScheme : kHttpScheme;
 }
 
-// Takes a URL apart, without looking for the addresses of the host. Returns
-// nothing if it isn't an endpoint.
-std::optional<Endpoint> ParseEndpoint(std::string_view url) {
-  constexpr std::string_view kHttp = "http://";
-  constexpr std::string_view kHttps = "https://";
+// Returns the port that a URL of the scheme means if it names none.
+int UsualPort(bool is_https) { return is_https ? kHttpsPort : kHttpPort; }
+
+// Returns whether the name of a host may contain the character.
+bool IsHostChar(char character) {
+  return (character >= 'a' && character <= 'z') ||
+         (character >= 'A' && character <= 'Z') ||
+         (character >= '0' && character <= '9') || character == '.' ||
+         character == '_' || character == '-';
+}
+
+// Returns the endpoint that the URL names, or nothing if the URL breaks a
+// rule.
+std::optional<Endpoint> TryParseEndpoint(std::string_view url) {
   Endpoint endpoint;
-  endpoint.tls = url.starts_with(kHttps);
-  if (!endpoint.tls && !url.starts_with(kHttp)) {
+  if (url.starts_with(kHttpsScheme)) {
+    endpoint.is_https = true;
+  } else if (!url.starts_with(kHttpScheme)) {
     return std::nullopt;
   }
-  url.remove_prefix(endpoint.tls ? kHttps.size() : kHttp.size());
+  url.remove_prefix(Scheme(endpoint.is_https).size());
   while (url.ends_with('/')) {
     url.remove_suffix(1);
   }
 
   const size_t colon = url.find(':');
-  endpoint.host = url.substr(0, colon);
-  const std::optional<int> port =
-      colon == std::string_view::npos
-          ? DefaultPort(endpoint.tls)
-          : ParseInt(url.substr(colon + 1), 1, kLastPort);
-  if (!IsHostName(endpoint.host) || !port) {
+  const std::string_view host = url.substr(0, colon);
+  if (host.empty() || !std::ranges::all_of(host, IsHostChar)) {
     return std::nullopt;
   }
-  endpoint.port = *port;
+  endpoint.host = host;
+  endpoint.port = UsualPort(endpoint.is_https);
+  if (colon != std::string_view::npos) {
+    const std::optional<int> port =
+        ParseInt(url.substr(colon + 1), kMinPort, kMaxPort);
+    if (!port) {
+      return std::nullopt;
+    }
+    endpoint.port = *port;
+  }
   return endpoint;
 }
 
-// Returns the IPv4 addresses of a host. They are sorted, because DNS servers
-// rotate their answers. Throws Error if there are none.
-std::vector<std::string> AddressesOf(const std::string& host) {
-  struct FreeAddresses {
-    void operator()(addrinfo* addresses) const { freeaddrinfo(addresses); }
-  };
-  addrinfo hints = {};
-  hints.ai_family = AF_INET;
-  hints.ai_socktype = SOCK_STREAM;
-  addrinfo* first = nullptr;
-  const int error = getaddrinfo(host.c_str(), nullptr, &hints, &first);
-  if (error != 0) {
-    throw Error("can't find an IPv4 address of " + host + ": " +
-                gai_strerror(error));
-  }
-  const std::unique_ptr<addrinfo, FreeAddresses> addresses(first);
-
-  std::set<std::string> ips;
-  for (const addrinfo* address = first; address != nullptr;
-       address = address->ai_next) {
-    const auto* const ipv4 =
-        reinterpret_cast<const sockaddr_in*>(address->ai_addr);
-    char text[INET_ADDRSTRLEN];
-    ips.insert(inet_ntop(AF_INET, &ipv4->sin_addr, text, sizeof(text)));
-  }
-  return {ips.begin(), ips.end()};
-}
+// Frees a list of addresses that getaddrinfo() returned.
+struct AddressListDeleter {
+  void operator()(addrinfo* list) const { freeaddrinfo(list); }
+};
 
 }  // namespace
 
-std::string Endpoint::Authority() const {
-  return port == DefaultPort(tls) ? host : host + ":" + std::to_string(port);
+Endpoint ParseEndpoint(const std::string& url) {
+  const std::optional<Endpoint> endpoint = TryParseEndpoint(url);
+  if (!endpoint) {
+    throw Error("bad endpoint '" + url +
+                "', it must look like http://host:port or https://host:port");
+  }
+  return *endpoint;
 }
 
-std::vector<Endpoint> FindEndpoints(const std::string& urls) {
-  std::vector<Endpoint> endpoints;
-  for (const std::string& url : Split(urls, ',')) {
-    std::optional<Endpoint> endpoint = ParseEndpoint(url);
-    if (!endpoint) {
-      throw Error("bad endpoint '" + url +
-                  "', it must look like http://host:port or https://host:port");
+std::vector<std::string> ResolveIpv4(const std::string& host) {
+  addrinfo hints = {};
+  hints.ai_family = AF_INET;
+  hints.ai_socktype = SOCK_STREAM;
+  addrinfo* list = nullptr;
+  const int code = getaddrinfo(host.c_str(), nullptr, &hints, &list);
+  if (code != 0) {
+    throw Error("can't find an IPv4 address of " + host + ": " +
+                gai_strerror(code));
+  }
+  const std::unique_ptr<addrinfo, AddressListDeleter> owner(list);
+
+  // A set, because DNS servers rotate their answers and can repeat them.
+  std::set<std::string> addresses;
+  for (const addrinfo* info = list; info != nullptr; info = info->ai_next) {
+    const auto* address = reinterpret_cast<const sockaddr_in*>(info->ai_addr);
+    char buffer[INET_ADDRSTRLEN];
+    const char* const text =
+        inet_ntop(AF_INET, &address->sin_addr, buffer, sizeof(buffer));
+    if (text != nullptr) {
+      addresses.insert(text);
     }
-    endpoint->ips = AddressesOf(endpoint->host);
-    endpoints.push_back(*endpoint);
   }
-  return endpoints;
+  return {addresses.begin(), addresses.end()};
 }
 
-std::vector<Path> PathsTo(const std::vector<Endpoint>& endpoints) {
-  size_t most_addresses = 0;
-  for (const Endpoint& endpoint : endpoints) {
-    most_addresses = std::max(most_addresses, endpoint.ips.size());
+Path MakePath(const Endpoint& endpoint, const std::string& server_address) {
+  Path path;
+  path.endpoint = endpoint;
+  path.host_header = endpoint.host;
+  if (endpoint.port != UsualPort(endpoint.is_https)) {
+    path.host_header += ":" + std::to_string(endpoint.port);
   }
-  std::vector<Path> paths;
-  for (size_t address = 0; address < most_addresses; ++address) {
-    for (size_t i = 0; i < endpoints.size(); ++i) {
-      if (address < endpoints[i].ips.size()) {
-        Path path;
-        path.endpoint = i;
-        path.ip = endpoints[i].ips[address];
-        paths.push_back(path);
+  path.url_prefix = std::string(Scheme(endpoint.is_https)) + path.host_header;
+  path.server_address = server_address;
+  return path;
+}
+
+std::vector<Path> SpreadOverEndpoints(
+    const std::vector<std::vector<Path>>& paths_of_endpoints) {
+  size_t most = 0;
+  for (const std::vector<Path>& paths : paths_of_endpoints) {
+    most = std::max(most, paths.size());
+  }
+  std::vector<Path> spread;
+  for (size_t turn = 0; turn < most; ++turn) {
+    for (const std::vector<Path>& paths : paths_of_endpoints) {
+      if (turn < paths.size()) {
+        spread.push_back(paths[turn]);
       }
     }
   }
-  return paths;
+  return spread;
+}
+
+std::vector<Path> FindPaths(const std::string& endpoint_urls) {
+  // All URLs are checked before the first lookup, so that a mistake in one
+  // of them shows at once.
+  std::vector<Endpoint> endpoints;
+  for (const std::string& url : Split(endpoint_urls, ',')) {
+    endpoints.push_back(ParseEndpoint(url));
+  }
+  std::vector<std::vector<Path>> paths_of_endpoints;
+  for (const Endpoint& endpoint : endpoints) {
+    std::vector<Path>& paths = paths_of_endpoints.emplace_back();
+    for (const std::string& address : ResolveIpv4(endpoint.host)) {
+      paths.push_back(MakePath(endpoint, address));
+    }
+  }
+  return SpreadOverEndpoints(paths_of_endpoints);
 }
 
 }  // namespace verbs3

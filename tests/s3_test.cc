@@ -186,6 +186,41 @@ TEST(HeaderNamesHaveNoCase) {
   EXPECT_EQ(response.Header("x-amz-mixed"), "");
 }
 
+// With -v, a response keeps the heads of both directions for the user, and they
+// end up in bug reports. Whoever has the two headers that prove who sent a
+// request could repeat it or forge another one.
+TEST(HeadsKeepNoSecrets) {
+  FakeStore store;
+  store.set_faults([](const StoreRequest& /*request*/) {
+    Fault fault;
+    fault.reply = EmptyReply(200);
+    fault.reply->headers["Authorization"] = "of-the-server";
+    fault.reply->headers["X-Amz-Security-TOKEN"] = "of-the-server";
+    fault.reply->headers["X-Amz-Request-Id"] = "kept";
+    return fault;
+  });
+  S3Config config = store.Config();
+  config.verbosity = 1;
+  config.credentials.session_token = "temporary";
+  S3Connection connection(&config, 0);
+  const S3Response response = connection.Run(MakeRequest("GET", NoPayload{}));
+
+  for (const std::string* head :
+       {&response.request_head, &response.response_head}) {
+    EXPECT_CONTAINS(*head, "\r\nauthorization: [removed]\r\n");
+    EXPECT_CONTAINS(*head, "\r\nx-amz-security-token: [removed]\r\n");
+    for (const char* secret : {"temporary", "Signature=", "of-the-server"}) {
+      EXPECT(head->find(secret) == std::string::npos);
+    }
+    EXPECT(head->ends_with("\r\n\r\n"));
+  }
+  // Everything else is as it went over the wire.
+  EXPECT(response.request_head.starts_with("GET /bucket/object HTTP/1.1\r\n"));
+  EXPECT_CONTAINS(response.request_head, "\r\nx-amz-date: 20");
+  EXPECT(response.response_head.starts_with("HTTP/1.1 200 "));
+  EXPECT_CONTAINS(response.response_head, "\r\nX-Amz-Request-Id: kept\r\n");
+}
+
 // A response to a request for 4096 bytes by RDMA.
 struct ReplyCase {
   const char* description;

@@ -335,7 +335,7 @@ void Worker::ReturnSlot(Slot& slot, const SlotSeconds& spent) noexcept {
 void Worker::StartRequest(Slot& slot) {
   S3Request& request = slot.task.request;
   request.payload = slot.buffer.PayloadFor(slot.task, transport_,
-                                           slot.connection->path().nic);
+                                           slot.connection->path().rdma_nic);
   if (UsesRdma(request)) {
     request.patience_seconds = config_.rdma_patience_seconds;
   }

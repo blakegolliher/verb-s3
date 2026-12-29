@@ -20,7 +20,7 @@ namespace verbs3 {
 struct CheckTarget {
   // None of these three may be null.
   const S3Config* s3 = nullptr;
-  // Path::nic is an index of this.
+  // Path::rdma_nic is an index of this.
   const std::vector<Nic>* nics = nullptr;
   Rdma* rdma = nullptr;
   // The test object gets a random name below this.

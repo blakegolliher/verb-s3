@@ -52,7 +52,7 @@ SessionSettings SessionSettingsFor(const Options& options) {
   SessionSettings settings;
   settings.s3 =
       LoadS3Config(options.endpoints, options.profile, options.region);
-  settings.s3.insecure = options.insecure;
+  settings.s3.accepts_any_certificate = options.insecure;
   settings.s3.verbosity = options.verbosity;
   settings.uses_rdma = options.UsesRdma();
   settings.nics = options.nics;

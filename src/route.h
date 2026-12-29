@@ -39,7 +39,7 @@ std::vector<Path> PathsThrough(const std::vector<Nic>& nics,
 // The NICs that connections use, and their paths.
 struct Routes {
   std::vector<Nic> nics;
-  // Path::nic is an index of `nics`.
+  // Path::rdma_nic is an index of `nics`.
   std::vector<Path> paths;
 };
 

@@ -12,20 +12,27 @@
 
 namespace verbs3 {
 
-// Everything that a connection needs to know.
-struct S3Config {
-  std::vector<Endpoint> endpoints;
-  std::vector<Path> paths;
-  std::string region;
+// The keys of one user of the store.
+struct Credentials {
   std::string access_key;
   std::string secret_key;
   // Empty unless the keys are temporary.
   std::string session_token;
-  // The file with the certificates to trust. Empty means libcurl's default.
+};
+
+// What a client has to know about the store and about its user.
+struct S3Config {
+  // In the order in which connections take them. After the last one they
+  // start again at the first.
+  std::vector<Path> paths;
+  std::string region;
+  Credentials credentials;
+  // The file with the CA certificates to trust. Empty means the default of
+  // libcurl.
   std::string ca_file;
-  // Accepts any TLS certificate.
-  bool insecure = false;
-  // See Options::verbosity.
+  bool accepts_any_certificate = false;
+  // How much the program reports about each request: 0 nothing, 1 one line,
+  // 2 also the heads.
   int verbosity = 0;
 };
 
@@ -46,10 +53,10 @@ struct S3Config {
 //   "credentials" AWS_SHARED_CREDENTIALS_FILE, ~/.aws/credentials
 //   "config"      AWS_CONFIG_FILE, ~/.aws/config
 //
-// A session token comes with its keys, from the same place. `insecure` and
-// `verbosity` are left for the caller, and Path::nic and Path::source for the
-// Session. Looks up the addresses of the servers. Throws Error if there are no
-// endpoints or keys.
+// A session token comes with its keys, from the same place.
+// `accepts_any_certificate` and `verbosity` are left for the caller, and
+// Path::local_address and Path::rdma_nic for the Session. Looks up the
+// addresses of the servers. Throws Error if there are no endpoints or keys.
 S3Config LoadS3Config(const std::string& endpoints,
                       const std::string& profile_option,
                       const std::string& region);

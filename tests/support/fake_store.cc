@@ -218,15 +218,11 @@ S3Config ConfigFor(int port, size_t path_count) {
   Endpoint endpoint;
   endpoint.host = kHost;
   endpoint.port = port;
-  endpoint.ips = {kHost};
-  Path path;
-  path.ip = kHost;
   S3Config config;
-  config.endpoints = {endpoint};
-  config.paths.assign(path_count, path);
+  config.paths.assign(path_count, MakePath(endpoint, kHost));
   config.region = "us-east-1";
-  config.access_key = "fake";
-  config.secret_key = "fake";
+  config.credentials.access_key = "fake";
+  config.credentials.secret_key = "fake";
   return config;
 }
 

@@ -90,7 +90,7 @@ class Lab {
   void UseTwoNics(size_t nic_of_second_path) {
     AddNic("127.0.0.2");
     config_ = store_.Config(/*path_count=*/2);
-    config_.paths[1].nic = nic_of_second_path;
+    config_.paths[1].rdma_nic = nic_of_second_path;
   }
 
   bool OnlyForeignObjectsLeft() const {

@@ -147,14 +147,13 @@ S3Config LoadS3Config(const std::string& endpoints,
         "as endpoint_url of profile " +
         profile + " in " + settings_file);
   }
-  config.endpoints = FindEndpoints(urls);
-  config.paths = PathsTo(config.endpoints);
+  config.paths = FindPaths(urls);
 
   const Settings keys = LoadKeys(
       /*may_use_environment=*/profile_option.empty(), profile, key_file);
-  config.access_key = ValueOf(keys, "aws_access_key_id");
-  config.secret_key = ValueOf(keys, "aws_secret_access_key");
-  config.session_token = ValueOf(keys, "aws_session_token");
+  config.credentials.access_key = ValueOf(keys, "aws_access_key_id");
+  config.credentials.secret_key = ValueOf(keys, "aws_secret_access_key");
+  config.credentials.session_token = ValueOf(keys, "aws_session_token");
   return config;
 }
 

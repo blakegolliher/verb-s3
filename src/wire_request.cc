@@ -59,10 +59,10 @@ StringMap OwnHeaders(const S3Request& request) {
 }  // namespace
 
 WireRequest SignRequest(const S3Request& request, const S3Config& config,
-                        const Endpoint& endpoint, Signer& signer) {
-  std::string path = "/" + UriEncode(request.bucket);
+                        const Path& path, Signer& signer) {
+  std::string url_path = "/" + UriEncode(request.bucket);
   if (!request.key.empty()) {
-    path += "/" + UriEncodePath(request.key);
+    url_path += "/" + UriEncodePath(request.key);
   }
   const std::string query = CanonicalQuery(request.query);
 
@@ -70,21 +70,21 @@ WireRequest SignRequest(const S3Request& request, const S3Config& config,
   if (HasBody(request)) {
     headers.emplace("content-type", "application/octet-stream");
   }
-  headers["host"] = endpoint.Authority();
+  headers["host"] = path.host_header;
   headers["x-amz-content-sha256"] = ContentHash(request.payload);
   headers["x-amz-date"] = CurrentTime();
-  if (!config.session_token.empty()) {
-    headers["x-amz-security-token"] = config.session_token;
+  const std::string& session_token = config.credentials.session_token;
+  if (!session_token.empty()) {
+    headers["x-amz-security-token"] = session_token;
   }
   if (const auto* const rdma = std::get_if<RdmaTransfer>(&request.payload)) {
     headers[kRdmaTokenHeader] = rdma->token;
   }
   // Last, because it covers all of the others.
   headers["authorization"] =
-      signer.Authorization(request.method, path, query, headers);
+      signer.Authorization(request.method, url_path, query, headers);
 
-  const std::string url =
-      (endpoint.tls ? "https://" : "http://") + endpoint.Authority() + path;
+  const std::string url = path.url_prefix + url_path;
   return {.url = query.empty() ? url : url + "?" + query,
           .headers = std::move(headers)};
 }

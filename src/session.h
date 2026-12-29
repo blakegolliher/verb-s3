@@ -18,7 +18,7 @@ namespace verbs3 {
 // What a session needs to know. None of it has to come from a command line.
 struct SessionSettings {
   // The servers, the keys and TLS, for example from LoadS3Config(). The session
-  // fills in Path::nic and Path::source.
+  // fills in Path::rdma_nic and Path::local_address.
   S3Config s3;
   // False if every payload moves over TCP. Then the RDMA libraries aren't
   // needed, and NICs only if `nics` names some.
@@ -56,7 +56,7 @@ class Session {
 
   const S3Config& s3() const { return settings_.s3; }
   // Empty if TCP was asked for and the route uses no RDMA NIC. Otherwise
-  // Path::nic is an index of this.
+  // Path::rdma_nic is an index of this.
   const std::vector<Nic>& nics() const { return nics_; }
   // Returns null for TCP.
   Rdma* rdma() const { return rdma_.get(); }
@@ -68,7 +68,7 @@ class Session {
   BufferPlan Plan(uint64_t request_size, uint64_t requests = UINT64_MAX) const;
 
  private:
-  // Fills in nics_, Path::nic and Path::source. Throws Error.
+  // Fills in nics_, Path::rdma_nic and Path::local_address. Throws Error.
   void ChooseNics();
   // Does the same, but goes on without NICs if TCP doesn't need them.
   void ChooseNicsIfPossible();

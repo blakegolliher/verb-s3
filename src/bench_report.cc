@@ -171,7 +171,7 @@ std::string EncryptionNote(const S3Config& s3, size_t slot_count,
   const size_t used = std::min(slot_count, s3.paths.size());
   size_t encrypted = 0;
   for (size_t i = 0; i < used; ++i) {
-    if (s3.endpoints[s3.paths[i].endpoint].tls) {
+    if (s3.paths[i].endpoint.is_https) {
       ++encrypted;
     }
   }

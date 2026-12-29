@@ -22,10 +22,10 @@ struct WireRequest {
   StringMap headers;
 };
 
-// Returns the signed request, which is valid for some minutes. `endpoint` and
+// Returns the signed request, which is valid for some minutes. `path` and
 // `signer` must be those of this configuration. Throws Error.
 WireRequest SignRequest(const S3Request& request, const S3Config& config,
-                        const Endpoint& endpoint, Signer& signer);
+                        const Path& path, Signer& signer);
 
 }  // namespace verbs3
 

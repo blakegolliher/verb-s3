@@ -62,7 +62,7 @@ class RevokedTest {
   // Returns a token for the whole buffer. Throws Error.
   std::string TokenFor(RdmaBuffer& registration) const {
     return registration.Token(/*offset=*/0, kTestObjectSize,
-                              config_.paths[path_index_].nic);
+                              config_.paths[path_index_].rdma_nic);
   }
   // Registers the buffer, and ends that again. Returns the key that it had.
   // Throws Error.
@@ -248,7 +248,7 @@ std::vector<size_t> OnePathPerNic(const S3Config& config) {
   std::vector<size_t> indexes;
   std::set<size_t> nics;
   for (size_t i = 0; i < config.paths.size(); ++i) {
-    if (nics.insert(config.paths[i].nic).second) {
+    if (nics.insert(config.paths[i].rdma_nic).second) {
       indexes.push_back(i);
     }
   }
@@ -262,7 +262,7 @@ bool RunRevokedTest(const TestTarget& target) {
   return RunAndDelete(owned, [&] {
     bool has_passed = true;
     for (const size_t path_index : OnePathPerNic(*target.s3)) {
-      const Nic& nic = target.nics->at(target.s3->paths[path_index].nic);
+      const Nic& nic = target.nics->at(target.s3->paths[path_index].rdma_nic);
       std::printf("NIC %s, %s\n", nic.ibdev.c_str(), nic.ipv4.c_str());
       has_passed = RevokedTest(&target, &owned, path_index).Run() && has_passed;
     }

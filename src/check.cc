@@ -37,11 +37,10 @@ struct Summary {
 void PrintPath(const Session& session, size_t index) {
   const S3Config& s3 = session.s3();
   const Path& path = s3.paths[index];
-  const Endpoint& endpoint = s3.endpoints[path.endpoint];
-  std::printf("\nPath %zu of %zu: %s://%s at %s, through %s\n", index + 1,
-              s3.paths.size(), endpoint.tls ? "https" : "http",
-              endpoint.Authority().c_str(), path.ip.c_str(),
-              session.nics()[path.nic].ibdev.c_str());
+  std::printf("\nPath %zu of %zu: %s at %s, through %s\n", index + 1,
+              s3.paths.size(), path.url_prefix.c_str(),
+              path.server_address.c_str(),
+              session.nics()[path.rdma_nic].ibdev.c_str());
 }
 
 // Prints the verdict about all paths.

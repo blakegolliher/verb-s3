@@ -255,7 +255,7 @@ std::vector<Path> Servers(size_t count) {
   std::vector<Path> servers;
   for (size_t i = 0; i < count; ++i) {
     Path path;
-    path.ip = "192.0.2." + std::to_string(i + 1);
+    path.server_address = "192.0.2." + std::to_string(i + 1);
     servers.push_back(path);
   }
   return servers;
@@ -298,10 +298,11 @@ TEST(EveryPairGetsConnectionsEvenly) {
     std::map<std::string, size_t> uses_of_nic;
     bool is_even = true;
     for (const Path& path : paths) {
-      EXPECT_EQ(path.source, "10.0.0." + std::to_string(path.nic + 1));
-      pairs.insert(path.ip + " " + path.source);
-      ++uses_of_server[path.ip];
-      ++uses_of_nic[path.source];
+      EXPECT_EQ(path.local_address,
+                "10.0.0." + std::to_string(path.rdma_nic + 1));
+      pairs.insert(path.server_address + " " + path.local_address);
+      ++uses_of_server[path.server_address];
+      ++uses_of_nic[path.local_address];
       // Also after any number of them, because a job can have fewer
       // connections than there are pairs.
       is_even &= Difference(uses_of_server, servers) <= 1;
@@ -330,8 +331,8 @@ TEST(AutomaticChoiceFollowsTheRoutes) {
   for (const Path& path : routes.paths) {
     // Every connection is bound to what was found here. If the route changes
     // afterwards, it still leaves from the address of its NIC.
-    EXPECT_EQ(path.source, local_addresses.at(path.ip));
-    EXPECT_EQ(routes.nics.at(path.nic).ipv4, path.source);
+    EXPECT_EQ(path.local_address, local_addresses.at(path.server_address));
+    EXPECT_EQ(routes.nics.at(path.rdma_nic).ipv4, path.local_address);
   }
   local_addresses["192.0.2.3"] = "10.9.9.9";
   EXPECT_ERROR(FollowRoutes(Servers(3), system.Nics(), local_address),
@@ -355,7 +356,7 @@ S3Config ConfigFrom(const FakeStore& store,
                     const std::vector<std::string>& sources) {
   S3Config config = store.Config(sources.size());
   for (size_t i = 0; i < sources.size(); ++i) {
-    config.paths[i].source = sources[i];
+    config.paths[i].local_address = sources[i];
   }
   return config;
 }

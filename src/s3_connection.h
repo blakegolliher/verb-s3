@@ -134,8 +134,8 @@ class S3Connection {
   // Fills in the error of the response, if there is one.
   void ExplainFailure(CURLcode result);
   // Turns the response into an error if the connection has another local
-  // address than path_.source. That can mean another NIC, and then the reply
-  // says nothing about the RDMA data, see route.h.
+  // address than path_.local_address. That can mean another NIC, and then the
+  // reply says nothing about the RDMA data, see route.h.
   void CheckLocalAddress();
 
   // ---- What libcurl calls ----

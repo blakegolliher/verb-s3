@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
-// Where the servers are.
+// The servers of the store, and the ways that connections take to them.
 #ifndef VERBS3_ENDPOINT_H_
 #define VERBS3_ENDPOINT_H_
 
@@ -11,38 +11,63 @@
 
 namespace verbs3 {
 
-// A server, or several behind one name.
+// A server of the store as the user named it in a URL. One host name can
+// stand for several servers.
 struct Endpoint {
-  bool tls = false;
   // As the user wrote it.
   std::string host;
+  // The given one, or the usual one of the scheme.
   int port = 0;
-  // The IPv4 addresses of the host.
-  std::vector<std::string> ips;
-
-  // Returns the value of the Host header.
-  std::string Authority() const;
+  // The scheme is https if this is true, and http if not.
+  bool is_https = false;
 };
 
-// One way to reach a server.
+// One way for one connection to reach the store. Whoever holds a path has
+// all that it takes, and doesn't have to look up anything elsewhere.
 struct Path {
-  // An index of S3Config::endpoints.
-  size_t endpoint = 0;
-  std::string ip;
-  // Which NIC to use: an index of Session::nics(). S3Connection doesn't look at
-  // it.
-  size_t nic = 0;
-  // The local IPv4 address that connections have to use. Empty means any.
-  std::string source;
+  // What the user gave.
+  Endpoint endpoint;
+  // What every URL on this path starts with: scheme, host, and the port
+  // unless it is the usual one of the scheme. For example
+  // "https://store.example.com:9000".
+  std::string url_prefix;
+  // The value of the Host header: `url_prefix` without the scheme. libcurl
+  // sends the header in this form, and this is what gets signed.
+  std::string host_header;
+  // The IPv4 address of the server that the connection goes to, as text.
+  std::string server_address;
+  // The IPv4 address of this machine that the connection starts from, as
+  // text. Empty means any.
+  std::string local_address;
+  // Which RDMA NIC of this machine has `local_address`: its index in
+  // Session::nics(). 0 until other code fills it in.
+  size_t rdma_nic = 0;
 };
 
-// Returns the endpoints of a comma-separated list of URLs, with the addresses
-// that their names have now. Throws Error.
-std::vector<Endpoint> FindEndpoints(const std::string& urls);
+// Returns the endpoint that the URL names. The URL is "http://host" or
+// "https://host", with ":port" or without, and any number of "/" at its end
+// is ignored. Throws Error.
+Endpoint ParseEndpoint(const std::string& url);
 
-// Returns the paths to all addresses: the first address of each endpoint, then
-// the second of each, and so on.
-std::vector<Path> PathsTo(const std::vector<Endpoint>& endpoints);
+// Returns the IPv4 addresses of the host as text, each of them once and in
+// ascending order, so that every run sees the same order. Throws Error.
+std::vector<std::string> ResolveIpv4(const std::string& host);
+
+// Returns the path to the server of the endpoint that has the address,
+// still without local address and NIC.
+Path MakePath(const Endpoint& endpoint, const std::string& server_address);
+
+// Returns all the paths in the order in which connections take them: the
+// first of every endpoint, then the second of every endpoint that has one,
+// and so on. That spreads connections over the endpoints first.
+std::vector<Path> SpreadOverEndpoints(
+    const std::vector<std::vector<Path>>& paths_of_endpoints);
+
+// Returns the paths to all servers of the endpoints, in the order of
+// SpreadOverEndpoints() and still without local address and NIC.
+// `endpoint_urls` is the list of their URLs, with commas between them.
+// Throws Error.
+std::vector<Path> FindPaths(const std::string& endpoint_urls);
 
 }  // namespace verbs3
 
