@@ -20,6 +20,7 @@
 #include "progress.h"
 #include "protocol.h"
 #include "run_stats.h"
+#include "s3_config.h"
 #include "s3_connection.h"
 #include "session.h"
 #include "source.h"
@@ -47,6 +48,22 @@ Workload DivideIntoParts(const Options& options,
   return workload;
 }
 
+SessionSettings SessionSettingsFor(const Options& options) {
+  SessionSettings settings;
+  settings.s3 =
+      LoadS3Config(options.endpoints, options.profile, options.region);
+  settings.s3.insecure = options.insecure;
+  settings.s3.verbosity = options.verbosity;
+  settings.uses_rdma = options.UsesRdma();
+  settings.nics = options.nics;
+  settings.rdma = options.rdma_settings;
+  settings.threads = options.threads;
+  settings.concurrency = options.concurrency;
+  settings.stays_close_to_nics = true;
+  settings.sysfs = options.sysfs;
+  return settings;
+}
+
 EngineConfig EngineConfigFor(const Session& session, const Workload& workload) {
   const uint64_t largest_part =
       std::min(workload.part_size, workload.largest_file);
@@ -62,10 +79,10 @@ std::unique_ptr<S3Connection> OpenControlConnection(const Session& session) {
   return connection;
 }
 
-RunStats RunTransfer(const Session& session, Engine& engine, Source& source,
+RunStats RunTransfer(const Options& options, const Session& session,
+                     Engine& engine, Source& source,
                      const std::optional<TransferTotals>& totals,
                      const std::string& period) {
-  const Options& options = session.options();
   if (options.verbosity == 0) {
     return engine.Run(source, totals);
   }
@@ -80,9 +97,10 @@ RunStats RunTransfer(const Session& session, Engine& engine, Source& source,
   return stats;
 }
 
-void PrintSetup(const Session& session, const Engine& engine, double seconds) {
+void PrintSetup(const Options& options, const Session& session,
+                const Engine& engine, double seconds) {
   const BufferPlan& plan = engine.buffer_plan();
-  if (session.options().verbosity > 0) {
+  if (options.verbosity > 0) {
     std::fputs(session.About().c_str(), stdout);
   }
   std::printf(

@@ -37,6 +37,11 @@ struct Workload {
 Workload DivideIntoParts(const Options& options,
                          const std::vector<uint64_t>& file_sizes);
 
+// Returns what a session needs for these options. The servers and the keys come
+// from LoadS3Config(). A command has the process to itself, so its session
+// keeps the calling thread close to the NICs. Throws Error.
+SessionSettings SessionSettingsFor(const Options& options);
+
 // Returns the configuration of an engine for this work, which Ctrl-C
 // interrupts. Throws Error if there isn't enough memory for it.
 EngineConfig EngineConfigFor(const Session& session, const Workload& workload);
@@ -48,12 +53,14 @@ std::unique_ptr<S3Connection> OpenControlConnection(const Session& session);
 // Moves the data of the source. With -v, also prints what the slots did and
 // what the NICs counted in `period`. Without it, nothing reads the counters.
 // Throws Error or Interrupted.
-RunStats RunTransfer(const Session& session, Engine& engine, Source& source,
+RunStats RunTransfer(const Options& options, const Session& session,
+                     Engine& engine, Source& source,
                      const std::optional<TransferTotals>& totals,
                      const std::string& period = "this run");
 
 // Prints what was set up for a transfer and how many seconds that took.
-void PrintSetup(const Session& session, const Engine& engine, double seconds);
+void PrintSetup(const Options& options, const Session& session,
+                const Engine& engine, double seconds);
 // Prints a note if the lack of memory makes the job slower than it could be.
 void PrintLimit(const BufferPlan& plan);
 // Prints what was transferred. `verb` is a word such as "Uploaded".

@@ -46,9 +46,10 @@ struct S3Config {
 //   "credentials" AWS_SHARED_CREDENTIALS_FILE, ~/.aws/credentials
 //   "config"      AWS_CONFIG_FILE, ~/.aws/config
 //
-// A session token comes with its keys, from the same place. Session fills in
-// the rest: `insecure`, `verbosity`, Path::nic and Path::source. Throws Error
-// if there are no endpoints or keys.
+// A session token comes with its keys, from the same place. `insecure` and
+// `verbosity` are left for the caller, and Path::nic and Path::source for the
+// Session. Looks up the addresses of the servers. Throws Error if there are no
+// endpoints or keys.
 S3Config LoadS3Config(const std::string& endpoints,
                       const std::string& profile_option,
                       const std::string& region);

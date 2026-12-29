@@ -9,6 +9,7 @@
 #include "options.h"
 #include "s3_url.h"
 #include "session.h"
+#include "transfer.h"
 #include "util.h"
 
 namespace verbs3 {
@@ -23,7 +24,7 @@ bool Test(int argc, char** argv) {
   settings.seconds = ParseSeconds(argv[2]);
   Options options;
   options.nics = argc == 4 ? argv[3] : "";
-  const Session session(options);
+  const Session session(SessionSettingsFor(options));
   std::fputs(session.About().c_str(), stdout);
   return RunSoakTest(TargetOf(session, parent), settings);
 }

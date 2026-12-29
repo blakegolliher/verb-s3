@@ -31,7 +31,7 @@ std::optional<int> CommonNode(const std::vector<Nic>& nics) {
 
 }  // namespace
 
-void StayCloseTo(const std::vector<Nic>& nics) {
+void StayCloseTo(const std::vector<Nic>& nics, const std::string& sysfs) {
   const std::optional<int> node = CommonNode(nics);
   if (!node) {
     return;
@@ -41,7 +41,7 @@ void StayCloseTo(const std::vector<Nic>& nics) {
     return;
   }
   // Such as "0-63,128-191".
-  const std::string list = ReadLine("/sys/devices/system/node/node" +
+  const std::string list = ReadLine(sysfs + "/devices/system/node/node" +
                                     std::to_string(*node) + "/cpulist");
   cpu_set_t cpus;
   CPU_ZERO(&cpus);

@@ -5,6 +5,7 @@
 #ifndef VERBS3_NUMA_H_
 #define VERBS3_NUMA_H_
 
+#include <string>
 #include <vector>
 
 #include "nic.h"
@@ -16,8 +17,9 @@ namespace verbs3 {
 // that it may already use, because somebody may have chosen them, for example
 // with taskset. Nothing changes if the NICs are on several nodes, if nobody
 // knows on which, or if there is no such CPU. This only makes things faster, so
-// it doesn't report a failure.
-void StayCloseTo(const std::vector<Nic>& nics);
+// it doesn't report a failure. Only tests have another `sysfs`.
+void StayCloseTo(const std::vector<Nic>& nics,
+                 const std::string& sysfs = "/sys");
 
 }  // namespace verbs3
 

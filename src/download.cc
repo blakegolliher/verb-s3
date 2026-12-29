@@ -21,6 +21,7 @@
 #include "engine.h"
 #include "file.h"
 #include "interrupt.h"
+#include "options.h"
 #include "plan.h"
 #include "progress.h"
 #include "protocol.h"
@@ -267,24 +268,24 @@ void RequireOneVersion(const S3Url& url, const ObjectInfo& object,
 
 }  // namespace
 
-RunStats DownloadObject(const Session& session, const S3Url& from,
-                        const std::string& path) {
+RunStats DownloadObject(const Options& options, const Session& session,
+                        const S3Url& from, const std::string& path) {
   const double start = Now();
   const std::optional<ObjectInfo> object =
       HeadObject(*OpenControlConnection(session), from.bucket, from.key);
   if (!object) {
     throw Error("no such object: " + FormatS3Url(from.bucket, from.key));
   }
-  const Workload workload = DivideIntoParts(session.options(), {object->size});
+  const Workload workload = DivideIntoParts(options, {object->size});
   RequireOneVersion(from, *object, workload.part_size);
   Engine engine(&session.s3(), EngineConfigFor(session, workload),
                 session.rdma());
-  PrintSetup(session, engine, Now() - start);
+  PrintSetup(options, session, engine, Now() - start);
 
   DownloadSource source(from, *object, path, workload.part_size);
   const TransferTotals totals = {
       .verb = "Downloading", .total_bytes = object->size, .total_files = 1};
-  return RunTransfer(session, engine, source, totals);
+  return RunTransfer(options, session, engine, source, totals);
 }
 
 }  // namespace verbs3

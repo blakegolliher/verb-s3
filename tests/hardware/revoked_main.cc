@@ -7,6 +7,7 @@
 #include "options.h"
 #include "s3_url.h"
 #include "session.h"
+#include "transfer.h"
 #include "util.h"
 
 namespace verbs3 {
@@ -19,7 +20,7 @@ bool Test(int argc, char** argv) {
   const S3Url parent = ParseTestPrefix(argv[1]);
   Options options;
   options.nics = argc == 3 ? argv[2] : "";
-  const Session session(options);
+  const Session session(SessionSettingsFor(options));
   return RunRevokedTest(TargetOf(session, parent));
 }
 

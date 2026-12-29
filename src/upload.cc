@@ -19,6 +19,7 @@
 #include "file_upload.h"
 #include "local_files.h"
 #include "multipart.h"
+#include "options.h"
 #include "plan.h"
 #include "progress.h"
 #include "run_stats.h"
@@ -247,25 +248,25 @@ void UploadSource::Abort(
 
 }  // namespace
 
-RunStats UploadFiles(const Session& session, const FileSet& files,
-                     const S3Url& to) {
+RunStats UploadFiles(const Options& options, const Session& session,
+                     const FileSet& files, const S3Url& to) {
   const double start = Now();
   std::vector<uint64_t> sizes;
   sizes.reserve(files.files().size());
   for (const LocalFile& file : files.files()) {
     sizes.push_back(file.state.size);
   }
-  const Workload workload = DivideIntoParts(session.options(), sizes);
+  const Workload workload = DivideIntoParts(options, sizes);
   Engine engine(&session.s3(), EngineConfigFor(session, workload),
                 session.rdma());
-  PrintSetup(session, engine, Now() - start);
+  PrintSetup(options, session, engine, Now() - start);
 
   UploadSource source(&files, to, workload.part_size);
   try {
     const TransferTotals totals = {.verb = "Uploading",
                                    .total_bytes = workload.bytes,
                                    .total_files = sizes.size()};
-    return RunTransfer(session, engine, source, totals);
+    return RunTransfer(options, session, engine, source, totals);
   } catch (const std::exception& e) {
     std::printf("\n");  // Ends the line with the progress.
     source.CleanUp(session.s3(), /*shown=*/e.what());

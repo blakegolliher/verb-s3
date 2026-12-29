@@ -71,7 +71,8 @@ almost every error ends the command. So verbs3 uses them, with these rules:
   `tests/rdma_commands_test.cc`.
 - **Global state.** `interrupted` is the only global variable of the program that changes, because a signal handler
   can't reach anything else. Only the commands look at it (`src/interrupt.h`): an engine ends early for the flag that
-  its configuration names. Two functions keep something that changes between their calls: the next stamp
+  its configuration names, and a session changes the CPUs of its thread only if its settings ask for that. Two
+  functions keep something that changes between their calls: the next stamp
   (`src/arrival.cc`), and the buffers that the server could still access (`src/buffer.cc`). Two more do something only
   once: they load the RDMA libraries (`src/verbs_loader.cc`) and initialize libcurl (`src/s3_connection.cc`). In the
   tests, what replaces a function or is called through a plain pointer has global state, because there is no object that

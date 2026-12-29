@@ -12,7 +12,6 @@
 #include "memory_limits.h"
 #include "nic.h"
 #include "numa.h"
-#include "options.h"
 #include "plan.h"
 #include "rdma.h"
 #include "route.h"
@@ -29,18 +28,16 @@ std::string TextOf(const std::optional<int>& number) {
 
 }  // namespace
 
-Session::Session(const Options& options)
-    : options_(options),
-      s3_(LoadS3Config(options.endpoints, options.profile, options.region)) {
-  s3_.insecure = options.insecure;
-  s3_.verbosity = options.verbosity;
-  if (options.UsesRdma()) {
+Session::Session(SessionSettings settings) : settings_(std::move(settings)) {
+  if (settings_.uses_rdma) {
     RequireRdmaLibraries();
   }
   ChooseNicsIfPossible();
-  StayCloseTo(nics_);
-  if (options.UsesRdma()) {
-    rdma_ = OpenRdma(nics_, options.rdma_settings);
+  if (settings_.stays_close_to_nics) {
+    StayCloseTo(nics_, settings_.sysfs);
+  }
+  if (settings_.uses_rdma) {
+    rdma_ = OpenRdma(nics_, settings_.rdma);
   }
 }
 
@@ -48,7 +45,7 @@ void Session::ChooseNicsIfPossible() {
   try {
     ChooseNics();
   } catch (const Error&) {
-    if (options_.UsesRdma() || !options_.nics.empty()) {
+    if (settings_.uses_rdma || !settings_.nics.empty()) {
       throw;
     }
     // TCP works without them. Only the counters and the NUMA node stay unknown.
@@ -56,17 +53,18 @@ void Session::ChooseNicsIfPossible() {
 }
 
 void Session::ChooseNics() {
-  const std::vector<Nic> available = RoceNics(options_.sysfs);
-  if (options_.nics.empty()) {
-    Routes routes = FollowRoutes(s3_.paths, available, LocalAddressFor);
+  S3Config& s3 = settings_.s3;
+  const std::vector<Nic> available = RoceNics(settings_.sysfs);
+  if (settings_.nics.empty()) {
+    Routes routes = FollowRoutes(s3.paths, available, LocalAddressFor);
     nics_ = std::move(routes.nics);
-    s3_.paths = std::move(routes.paths);
+    s3.paths = std::move(routes.paths);
   } else {
-    nics_ = NicsNamed(options_.nics, available);
-    s3_.paths = PathsThrough(nics_, s3_.paths);
+    nics_ = NicsNamed(settings_.nics, available);
+    s3.paths = PathsThrough(nics_, s3.paths);
   }
   for (Nic& nic : nics_) {
-    nic = WithDetails(nic, options_.sysfs);
+    nic = WithDetails(nic, settings_.sysfs);
   }
 }
 
@@ -94,8 +92,8 @@ BufferPlan Session::Plan(uint64_t request_size, uint64_t requests) const {
   BufferDemand demand;
   demand.request_size = request_size;
   demand.requests = requests;
-  demand.threads = options_.threads;
-  demand.concurrency = options_.concurrency;
+  demand.threads = settings_.threads;
+  demand.concurrency = settings_.concurrency;
   demand.registrations = rdma_ ? nics_.size() : 0;
   return PlanBuffers(demand, CurrentMemoryLimits());
 }

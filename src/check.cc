@@ -72,7 +72,7 @@ void PrintSummary(const Summary& summary) {
 
 int RunCheck(const Options& options) {
   const S3Url url = ParseS3Prefix(options.arguments[0]);
-  const Session session(options);
+  const Session session(SessionSettingsFor(options));
   std::fputs(session.About().c_str(), stdout);
   RequireUnversionedBucket(*OpenControlConnection(session), url.bucket,
                            url.key + kCheckKeyStart);

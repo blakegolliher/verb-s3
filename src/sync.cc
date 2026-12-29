@@ -125,7 +125,7 @@ int RunSync(const Options& options) {
   const S3Url to = ParseS3Prefix(options.arguments[1]);
   FileSet files = FileSet::OfDirectory(directory);
 
-  const Session session(options);
+  const Session session(SessionSettingsFor(options));
   const std::unique_ptr<S3Connection> connection =
       OpenControlConnection(session);
   const size_t unchanged =
@@ -138,7 +138,7 @@ int RunSync(const Options& options) {
     return 0;
   }
 
-  const RunStats stats = UploadFiles(session, files, to);
+  const RunStats stats = UploadFiles(options, session, files, to);
   size_t wrong = 0;
   AskAfterUpload([&] { wrong = ReportWrongObjects(files, *connection, to); });
   PrintResult("Uploaded", stats, options.transport, file_count);
