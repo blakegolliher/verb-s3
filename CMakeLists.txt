@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: BSD-3-Clause
 # Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 cmake_minimum_required(VERSION 3.20)
 project(verb-s3 VERSION 0.4.1 LANGUAGES CXX)

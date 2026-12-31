@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // The buffer of a request slot, and what a server may still do with it.

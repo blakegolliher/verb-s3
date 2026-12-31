@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: BSD-3-Clause
 # Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 """verb-s3 bench leaves nothing behind, also not as old versions.
 

@@ -362,7 +362,8 @@ and tested.
 ## License
 
 Copyright (C) 2026 Blake Golliher ([blakegolliher](https://github.com/blakegolliher)).
-Licensed under the [GNU General Public License v3.0 only](LICENSE). The release binary also contains OpenSSL, curl and
-the GCC runtime, see `THIRD_PARTY_NOTICES`.
+Licensed under the [BSD 3-Clause License](LICENSE). Releases up to 0.4.1 are under the GNU General Public License v3.0
+only, as their archives say. The release binary also contains OpenSSL, curl and the GCC runtime, see
+`THIRD_PARTY_NOTICES`.
 
 NVIDIA, ConnectX, cuObject and CUDA are trademarks of NVIDIA Corporation.

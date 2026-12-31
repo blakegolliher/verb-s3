@@ -36,6 +36,6 @@ archive has passed on a real one.
 
 If something fails, delete the draft and the tag, fix it, and start again with a new version number.
 
-The tag holds everything that the GPL requires to rebuild the binary: the source, `packaging/`, and the
+The tag holds everything that it takes to rebuild the binary: the source, `packaging/`, and the
 versions and checksums of OpenSSL and curl. The C++ runtime of GCC comes from the packages of AlmaLinux 8. Their
 versions are in the log of the job `archive`, at the start of the build.

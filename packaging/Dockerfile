@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: BSD-3-Clause
 # Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 #
 # Build environment for the release binary. AlmaLinux 8 has glibc 2.28, so the result runs on RHEL 8 and
