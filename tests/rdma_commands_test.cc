@@ -417,7 +417,8 @@ TEST(SessionMovesItsThreadOnlyIfAsked) {
 
   EXPECT(!SessionSettings().stays_close_to_nics);
   SessionSettings settings =
-      SessionSettingsFor(fixture.MakeOptions({"s3://bucket/x/"}));
+      SessionSettingsFor(fixture.MakeOptions({"s3://bucket/x/"}),
+                         /*notes=*/nullptr);
   EXPECT(settings.stays_close_to_nics);
 
   settings.stays_close_to_nics = false;
@@ -452,8 +453,8 @@ TEST(OnlyAllowedCpusAreUsed) {
   CPU_SET(cpu, &allowed);
   EXPECT_EQ(sched_setaffinity(/*pid=*/0, sizeof(allowed), &allowed), 0);
 
-  const Session session(
-      SessionSettingsFor(fixture.MakeOptions({"s3://bucket/x/"})));
+  const Session session(SessionSettingsFor(
+      fixture.MakeOptions({"s3://bucket/x/"}), /*notes=*/nullptr));
   cpu_set_t used;
   EXPECT_EQ(sched_getaffinity(/*pid=*/0, sizeof(used), &used), 0);
   EXPECT(CPU_EQUAL(&used, &allowed));

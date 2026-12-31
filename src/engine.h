@@ -10,7 +10,6 @@
 #include <cstdint>
 #include <functional>
 #include <memory>
-#include <optional>
 #include <string>
 #include <thread>
 #include <vector>
@@ -18,9 +17,9 @@
 #include "cancel.h"
 #include "io_pool.h"
 #include "plan.h"
-#include "progress.h"
 #include "protocol.h"
 #include "rdma.h"
+#include "run_progress.h"
 #include "run_state.h"
 #include "run_stats.h"
 #include "s3_config.h"
@@ -64,11 +63,10 @@ class Engine {
   // objects. Throws Error, or Interrupted.
   void OpenConnections(const std::string& bucket);
 
-  // Runs until the source has no more work. With `totals`, shows the
-  // progress meanwhile. Throws the first error, or Interrupted once
+  // Runs until the source has no more work, and tells `progress` meanwhile how
+  // far it is, unless that is null. Throws the first error, or Interrupted once
   // EngineConfig::interrupt is set. The engine can be used again in every case.
-  RunStats Run(Source& source,
-               const std::optional<TransferTotals>& totals = std::nullopt);
+  RunStats Run(Source& source, RunProgress* progress = nullptr);
   // Does the same for work that has to be done even then, but with an end:
   // throws Error if it takes more than so many seconds.
   void CleanUp(Source& source, double seconds);
@@ -105,8 +103,7 @@ class Engine {
 
   // Runs until the source has no more work or a limit is reached. Throws the
   // first error, or Interrupted.
-  RunStats Execute(Source& source, const std::optional<TransferTotals>& totals,
-                   const Limits& limits);
+  RunStats Execute(Source& source, RunProgress* progress, const Limits& limits);
   // Returns what the workers and the run have counted.
   RunStats CollectStats(double seconds) const;
   // Stops the run if it reached a limit.

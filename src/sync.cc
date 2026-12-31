@@ -12,6 +12,7 @@
 #include <string_view>
 #include <vector>
 
+#include "console_notes.h"
 #include "file.h"
 #include "interrupt.h"
 #include "listing.h"
@@ -125,7 +126,8 @@ int RunSync(const Options& options) {
   const S3Url to = ParseS3Prefix(options.arguments[1]);
   FileSet files = FileSet::OfDirectory(directory);
 
-  const Session session(SessionSettingsFor(options));
+  ConsoleNotes notes(options.verbosity);
+  const Session session(SessionSettingsFor(options, &notes));
   const std::unique_ptr<S3Connection> connection =
       OpenControlConnection(session);
   const size_t unchanged =

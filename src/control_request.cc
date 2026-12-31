@@ -3,7 +3,6 @@
 #include "control_request.h"
 
 #include <algorithm>
-#include <cstdio>
 #include <iterator>
 #include <optional>
 #include <string>
@@ -12,6 +11,7 @@
 
 #include "answer.h"
 #include "cancel.h"
+#include "notes.h"
 #include "s3_connection.h"
 #include "s3_message.h"
 #include "s3_url.h"
@@ -89,11 +89,9 @@ ControlResult RunControlRequest(S3Connection& connection,
         result.attempts == kMaxAttempts || connection.Cancelled()) {
       break;
     }
-    if (connection.IsVerbose()) {
-      std::fprintf(stderr, "retrying %s %s: %s\n", request.method.c_str(),
-                   FormatS3Url(request.bucket, request.key).c_str(),
-                   result.error.c_str());
-    }
+    AddNote(connection.notes(), NoteKind::kRetry,
+            "retrying " + request.method + " " +
+                FormatS3Url(request.bucket, request.key) + ": " + result.error);
     connection.Pause(RetryDelay(result.attempts));
   }
   return result;

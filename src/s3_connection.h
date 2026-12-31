@@ -14,6 +14,7 @@
 
 #include "cancel.h"
 #include "endpoint.h"
+#include "notes.h"
 #include "s3_config.h"
 #include "s3_message.h"
 #include "signing.h"
@@ -76,7 +77,8 @@ class S3Connection {
   // Returns how long all requests and pauses took so far.
   double busy_seconds() const { return busy_seconds_; }
 
-  bool IsVerbose() const { return config_->verbosity > 0; }
+  // Null if nobody takes notes.
+  Notes* notes() const { return config_->notes; }
   const Path& path() const { return path_; }
 
  private:

@@ -3,7 +3,6 @@
 #include "request_log.h"
 
 #include <cinttypes>
-#include <cstdio>
 #include <string>
 #include <variant>
 
@@ -26,8 +25,8 @@ std::string Describe(const Task& task) {
   return text;
 }
 
-void LogRequest(const Task& task, const S3Response& response,
-                bool with_headers) {
+std::string RequestNote(const Task& task, const S3Response& response,
+                        bool with_heads) {
   const S3Request& request = task.request;
   std::string text =
       StrFormat("%s %s part %" PRIu32 ": HTTP %d from %s, %s in %.2f ms",
@@ -44,11 +43,11 @@ void LogRequest(const Task& task, const S3Response& response,
             "; server verb (inferred): RDMA " +
             (task.direction == Direction::kUpload ? "READ" : "WRITE");
   }
-  if (with_headers) {
+  if (with_heads) {
     text +=
         "\n" + response.request_head + response.response_head + response.body;
   }
-  std::puts(text.c_str());
+  return text;
 }
 
 }  // namespace verbs3

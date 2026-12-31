@@ -195,7 +195,7 @@ void S3Connection::ConfigureCallbacks() {
   // Without these two settings, libcurl doesn't call OnProgress() and
   // OnDebug().
   Set(CURLOPT_NOPROGRESS, 0L);
-  Set(CURLOPT_VERBOSE, IsVerbose() || kDebugCountsSends ? 1L : 0L);
+  Set(CURLOPT_VERBOSE, config_->keeps_heads || kDebugCountsSends ? 1L : 0L);
   Set(CURLOPT_XFERINFOFUNCTION, OnProgress);
   Set(CURLOPT_DEBUGFUNCTION, OnDebug);
   Set(CURLOPT_ERRORBUFFER, error_buffer_);
@@ -358,8 +358,8 @@ size_t S3Connection::OnHeader(char* data, size_t size, size_t count,
                               void* self) {
   S3Connection& connection = *static_cast<S3Connection*>(self);
   return connection.Contain([&] {
-    AddHeadLine(std::string(data, size * count), connection.IsVerbose(),
-                connection.flight_.response);
+    AddHeadLine(std::string(data, size * count),
+                connection.config_->keeps_heads, connection.flight_.response);
     return size * count;
   });
 }
@@ -412,7 +412,7 @@ int S3Connection::OnDebug(CURL* /*easy*/, curl_infotype type, char* data,
       text.starts_with(connection.flight_.request->method)) {
     ++connection.flight_.send_count;
   }
-  if (connection.IsVerbose()) {
+  if (connection.config_->keeps_heads) {
     connection.Contain([&] {
       connection.flight_.response.request_head += text;
       return size;

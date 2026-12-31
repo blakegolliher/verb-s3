@@ -27,6 +27,8 @@ struct CheckTarget {
   S3Url parent;
   // Where the counters of the NICs are. Only tests have another one.
   std::string sysfs = "/sys";
+  // See Options::verbosity.
+  int verbosity = 0;
 };
 
 // How many steps of a test didn't pass, and what is left of it.

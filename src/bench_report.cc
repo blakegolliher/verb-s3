@@ -117,7 +117,7 @@ std::vector<Row> Rows() {
 }
 
 // Returns what the user has to know about the numbers.
-std::string Notes(const std::vector<PhaseResult>& results) {
+std::string Footnotes(const std::vector<PhaseResult>& results) {
   std::string notes;
   if (std::any_of(
           results.begin(), results.end(),
@@ -162,7 +162,7 @@ std::string ResultTable(const std::vector<PhaseResult>& results) {
     }
     table += "\n";
   }
-  return table + Notes(results);
+  return table + Footnotes(results);
 }
 
 std::string EncryptionNote(const S3Config& s3, size_t slot_count,

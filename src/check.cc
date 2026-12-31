@@ -7,6 +7,7 @@
 #include <string>
 
 #include "check_object.h"
+#include "console_notes.h"
 #include "endpoint.h"
 #include "exit_code.h"
 #include "interrupt.h"
@@ -71,7 +72,8 @@ void PrintSummary(const Summary& summary) {
 
 int RunCheck(const Options& options) {
   const S3Url url = ParseS3Prefix(options.arguments[0]);
-  const Session session(SessionSettingsFor(options));
+  ConsoleNotes notes(options.verbosity);
+  const Session session(SessionSettingsFor(options, &notes));
   std::fputs(session.About().c_str(), stdout);
   RequireUnversionedBucket(*OpenControlConnection(session), url.bucket,
                            url.key + kCheckKeyStart);
@@ -82,6 +84,7 @@ int RunCheck(const Options& options) {
   target.rdma = session.rdma();
   target.parent = url;
   target.sysfs = options.sysfs;
+  target.verbosity = options.verbosity;
   Summary summary;
   summary.paths = session.s3().paths.size();
   for (size_t i = 0; i < summary.paths; ++i) {

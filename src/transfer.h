@@ -13,6 +13,7 @@
 #include <vector>
 
 #include "engine.h"
+#include "notes.h"
 #include "options.h"
 #include "plan.h"
 #include "progress.h"
@@ -39,8 +40,10 @@ Workload DivideIntoParts(const Options& options,
 
 // Returns what a session needs for these options. The servers and the keys come
 // from LoadS3Config(). A command has the process to itself, so its session
-// keeps the calling thread close to the NICs. Throws Error.
-SessionSettings SessionSettingsFor(const Options& options);
+// keeps the calling thread close to the NICs. `notes` gets what the
+// connections and the engine have to say, and must outlive the session and
+// its engines. Throws Error.
+SessionSettings SessionSettingsFor(const Options& options, Notes* notes);
 
 // Returns the configuration of an engine for this work, which Ctrl-C
 // interrupts. Throws Error if there isn't enough memory for it.
@@ -50,7 +53,8 @@ EngineConfig EngineConfigFor(const Session& session, const Workload& workload);
 // Ctrl-C. The session must outlive it. Throws Error.
 std::unique_ptr<S3Connection> OpenControlConnection(const Session& session);
 
-// Moves the data of the source. With -v, also prints what the slots did and
+// Moves the data of the source, and shows the progress if there are `totals`.
+// With -v, also prints what the slots did and
 // what the NICs counted in `period`. Without it, nothing reads the counters.
 // Throws Error or Interrupted.
 RunStats RunTransfer(const Options& options, const Session& session,

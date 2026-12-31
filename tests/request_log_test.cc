@@ -37,10 +37,10 @@ S3Response MakeResponse() {
   return response;
 }
 
-// Returns what LogRequest() prints.
+// Returns the note as a command prints it.
 std::string LogOf(const Task& task, const S3Response& response,
-                  bool with_headers) {
-  return testing::OutputOf([&] { LogRequest(task, response, with_headers); });
+                  bool with_heads) {
+  return RequestNote(task, response, with_heads) + "\n";
 }
 
 constexpr char kSummary[] =
@@ -57,9 +57,9 @@ TEST(ErrorsNameTheRequest) {
 TEST(HeadersAreOnlyThereIfAskedFor) {
   const Task task = MakeDownload();
   const S3Response response = MakeResponse();
-  EXPECT_EQ(LogOf(task, response, /*with_headers=*/false),
+  EXPECT_EQ(LogOf(task, response, /*with_heads=*/false),
             std::string(kSummary) + "\n");
-  EXPECT_EQ(LogOf(task, response, /*with_headers=*/true),
+  EXPECT_EQ(LogOf(task, response, /*with_heads=*/true),
             std::string(kSummary) + "\n" + response.request_head +
                 response.response_head + "\n");
 }
@@ -77,12 +77,12 @@ TEST(RdmaRequestsShowTokenAndReply) {
   const std::string of_token =
       "\n    " + DescribeToken(token) + "; server verb (inferred): RDMA ";
   EXPECT_EQ(
-      LogOf(task, response, /*with_headers=*/false),
+      LogOf(task, response, /*with_heads=*/false),
       std::string(kSummary) + ", x-amz-rdma-reply=200" + of_token + "WRITE\n");
 
   response.headers["x-amz-rdma-bytes-transferred"] = "1048576";
   task.direction = Direction::kUpload;
-  EXPECT_EQ(LogOf(task, response, /*with_headers=*/false),
+  EXPECT_EQ(LogOf(task, response, /*with_heads=*/false),
             std::string(kSummary) +
                 ", x-amz-rdma-reply=200, x-amz-rdma-bytes-transferred=1048576" +
                 of_token + "READ\n");

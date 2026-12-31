@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <atomic>
 #include <cstddef>
+#include <cstdint>
 #include <map>
 #include <mutex>
 #include <optional>
@@ -15,13 +16,17 @@
 
 #include "bench_source.h"
 #include "cancel.h"
+#include "console_notes.h"
 #include "interrupt.h"
+#include "notes.h"
 #include "protocol.h"
+#include "run_progress.h"
 #include "s3_config.h"
 #include "s3_message.h"
 #include "source.h"
 #include "support/fake_nic.h"
 #include "support/fake_store.h"
+#include "support/kept_notes.h"
 #include "support/testing.h"
 #include "util.h"
 
@@ -364,6 +369,127 @@ TEST(EngineLooksOnlyAtItsOwnFlag) {
   EXPECT_ERROR(engine.Run(source), "interrupted");
   EXPECT_EQ(source.finished(), 0U);
   EXPECT_EQ(store.Count("GET"), 0U);
+}
+
+// Keeps what a run told last.
+class LastProgress : public RunProgress {
+ public:
+  LastProgress() = default;
+
+  void Update(uint64_t /*bytes*/, size_t /*files*/) override {
+    EXPECT_EQ(finishes_, 0U);
+  }
+  void Finish(uint64_t bytes, size_t /*files*/, double seconds) override {
+    ++finishes_;
+    bytes_ = bytes;
+    EXPECT(seconds > 0);
+  }
+  size_t finishes() const { return finishes_; }
+  uint64_t bytes() const { return bytes_; }
+
+ private:
+  size_t finishes_ = 0;
+  uint64_t bytes_ = 0;
+};
+
+// Makes the store refuse one upload each time that `has_failed` is false, so
+// that it has to be sent again. The flag must outlive the store.
+void RefuseOneUpload(FakeStore& store, std::atomic<bool>* has_failed) {
+  store.set_faults([has_failed](const StoreRequest& request) {
+    Fault fault;
+    if (request.method == "PUT" && !has_failed->exchange(true)) {
+      fault.apply = false;
+      fault.reply = EmptyReply(503);
+    }
+    return fault;
+  });
+}
+
+// Returns a configuration that doesn't wait long before it tries again.
+EngineConfig MakeImpatientConfig() {
+  EngineConfig config = MakeSmallConfig();
+  config.retry_delay = testing::RetryAlmostAtOnce;
+  return config;
+}
+
+// A program with other work has its own place for what an engine has to say,
+// and no use for lines among its own output.
+TEST(EngineTellsItsCallerAndPrintsNothing) {
+  FakeNic nic;
+  std::atomic<bool> has_failed = false;
+  FakeStore store(&nic);
+  RefuseOneUpload(store, &has_failed);
+  const Objects objects = {{"first", "some data"}, {"second", "more"}};
+  const size_t all_bytes = 13;
+  const EngineConfig engine_config = MakeImpatientConfig();
+
+  for (const bool wants_requests : {true, false}) {
+    has_failed = false;
+    KeptNotes notes(wants_requests);
+    S3Config config = store.Config();
+    config.notes = &notes;
+    LastProgress progress;
+    const std::string printed = testing::OutputOf([&] {
+      Engine engine(&config, engine_config, &nic);
+      ListSource source(Direction::kUpload, &objects);
+      engine.Run(source, &progress);
+      EXPECT_EQ(source.finished(), 2U);
+    });
+    EXPECT_EQ(printed, "");
+    EXPECT_EQ(progress.finishes(), 1U);
+    EXPECT_EQ(progress.bytes(), all_bytes);
+
+    const std::vector<std::string> retries = notes.Of(NoteKind::kRetry);
+    EXPECT_EQ(retries.size(), 1U);
+    for (const std::string& retry : retries) {
+      EXPECT_CONTAINS(retry, "retrying PUT s3://bucket/");
+      EXPECT_CONTAINS(retry, "HTTP 503");
+    }
+    // One for each answer, also for the one that led to the retry.
+    const std::vector<std::string> requests = notes.Of(NoteKind::kRequest);
+    EXPECT_EQ(requests.size(), wants_requests ? 3U : 0U);
+    for (const std::string& request : requests) {
+      EXPECT_CONTAINS(request, " part 1: HTTP ");
+    }
+    EXPECT(notes.Of(NoteKind::kWarning).empty());
+  }
+}
+
+TEST(EngineNeedsNobodyWhoListens) {
+  FakeNic nic;
+  std::atomic<bool> has_failed = false;
+  FakeStore store(&nic);
+  RefuseOneUpload(store, &has_failed);
+  const Objects objects = {{"object", "some data"}};
+  const S3Config config = store.Config();
+  const std::string printed = testing::OutputOf([&] {
+    Engine engine(&config, MakeImpatientConfig(), &nic);
+    ListSource source(Direction::kUpload, &objects);
+    engine.Run(source);
+    EXPECT_EQ(source.finished(), 1U);
+  });
+  EXPECT_EQ(printed, "");
+  EXPECT_EQ(store.Count("PUT"), 2U);
+}
+
+// What a command does with the notes: without -v, only warnings are made.
+TEST(CommandPrintsItsNotes) {
+  const ConsoleNotes quiet(/*verbosity=*/0);
+  EXPECT(quiet.Wants(NoteKind::kWarning));
+  EXPECT(!quiet.Wants(NoteKind::kRetry));
+  EXPECT(!quiet.Wants(NoteKind::kRequest));
+  ConsoleNotes verbose(/*verbosity=*/1);
+  for (const NoteKind kind :
+       {NoteKind::kWarning, NoteKind::kRetry, NoteKind::kRequest}) {
+    EXPECT(verbose.Wants(kind));
+  }
+  // Standard output has the requests, and standard error the rest.
+  EXPECT_EQ(testing::OutputOf([&verbose] {
+              verbose.Add(NoteKind::kRequest, "a request");
+              verbose.Add(NoteKind::kRetry, "a retry");
+              verbose.Add(NoteKind::kWarning, "a warning");
+            }),
+            "a request\n");
 }
 
 }  // namespace

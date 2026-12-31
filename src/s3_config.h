@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "endpoint.h"
+#include "notes.h"
 
 namespace verbs3 {
 
@@ -31,9 +32,13 @@ struct S3Config {
   // libcurl.
   std::string ca_file;
   bool accepts_any_certificate = false;
-  // How much the program reports about each request: 0 nothing, 1 one line,
-  // 2 also the heads.
-  int verbosity = 0;
+  // Keeps the head of every request and of its response in the S3Response,
+  // for whoever shows them. That takes time.
+  bool keeps_heads = false;
+  // Who gets what the connections and the engine have to say, see notes.h.
+  // Null means nobody, also for warnings. It must outlive everything that
+  // uses this configuration.
+  Notes* notes = nullptr;
 };
 
 // Returns the configuration that these command-line options lead to. Each is
@@ -54,8 +59,8 @@ struct S3Config {
 //   "config"      AWS_CONFIG_FILE, ~/.aws/config
 //
 // A session token comes with its keys, from the same place.
-// `accepts_any_certificate` and `verbosity` are left for the caller, and
-// Path::local_address and Path::rdma_nic for the Session. Looks up the
+// `accepts_any_certificate`, `keeps_heads` and `notes` are left for the caller,
+// and Path::local_address and Path::rdma_nic for the Session. Looks up the
 // addresses of the servers. Throws Error if there are no endpoints or keys.
 S3Config LoadS3Config(const std::string& endpoints,
                       const std::string& profile_option,

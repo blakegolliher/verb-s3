@@ -13,6 +13,7 @@
 #include "bench_cleanup.h"
 #include "bench_report.h"
 #include "bench_source.h"
+#include "console_notes.h"
 #include "cpu_usage.h"
 #include "engine.h"
 #include "interrupt.h"
@@ -63,7 +64,7 @@ PhaseResult RunPhase(const Options& options, const Session& session,
     source.Cancel();  // Otherwise cpu_sampler goes on until the deadline.
     throw;
   }
-  PrintRetries(stats.retries);
+  std::fputs(RetryText(stats.retries).c_str(), stdout);
   result.counts = source.Counts();
   result.cores = cpu_sampler.Wait();
   result.retries = stats.retries.retries;
@@ -140,7 +141,8 @@ void MeasureAndCleanUp(const Options& options, const Session& session,
 int RunBench(const Options& options) {
   const S3Url url = ParseS3Prefix(options.arguments[0]);
   const double start = Now();
-  const Session session(SessionSettingsFor(options));
+  ConsoleNotes notes(options.verbosity);
+  const Session session(SessionSettingsFor(options, &notes));
   BenchSource::Setup setup;
   FillRandom(&setup.seed, sizeof(setup.seed));
   RequireUnversionedBucket(*OpenControlConnection(session), url.bucket,

@@ -11,7 +11,6 @@
 #include <functional>
 #include <limits>
 #include <memory>
-#include <optional>
 #include <string>
 #include <thread>
 #include <vector>
@@ -19,9 +18,9 @@
 #include "cancel.h"
 #include "io_pool.h"
 #include "plan.h"
-#include "progress.h"
 #include "protocol.h"
 #include "rdma.h"
+#include "run_progress.h"
 #include "run_stats.h"
 #include "s3_config.h"
 #include "s3_message.h"
@@ -168,17 +167,15 @@ bool Engine::HasHugePages() const {
 
 // ---- Running ----------------------------------------------------------------
 
-RunStats Engine::Run(Source& source,
-                     const std::optional<TransferTotals>& totals) {
-  return Execute(source, totals, {config_.interrupt, kNoDeadline});
+RunStats Engine::Run(Source& source, RunProgress* progress) {
+  return Execute(source, progress, {config_.interrupt, kNoDeadline});
 }
 
 void Engine::CleanUp(Source& source, double seconds) {
-  Execute(source, std::nullopt, {nullptr, Now() + seconds});
+  Execute(source, /*progress=*/nullptr, {nullptr, Now() + seconds});
 }
 
-RunStats Engine::Execute(Source& source,
-                         const std::optional<TransferTotals>& totals,
+RunStats Engine::Execute(Source& source, RunProgress* progress,
                          const Limits& limits) {
   if (limits.interrupt != nullptr && *limits.interrupt) {
     throw Interrupted();
@@ -197,14 +194,17 @@ RunStats Engine::Execute(Source& source,
         ++finished;
       });
   run_.Contain([&] {
-    ProgressLine line(totals, start);
     while (finished < threads.size()) {
       CheckLimits(limits);
-      line.Update(BytesDone(), source.files_done());
+      if (progress != nullptr) {
+        progress->Update(BytesDone(), source.files_done());
+      }
       std::this_thread::sleep_for(kPollInterval);
     }
     seconds = Now() - start;
-    line.Finish(BytesDone(), source.files_done(), seconds);
+    if (progress != nullptr) {
+      progress->Finish(BytesDone(), source.files_done(), seconds);
+    }
   });
   JoinAll(threads);  // From here on, no thread uses the source any more.
   try {

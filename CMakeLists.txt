@@ -45,6 +45,7 @@ add_library(core STATIC
   src/check_report.cc
   src/control_request.cc
   src/counters.cc
+  src/console_notes.cc
   src/cp.cc
   src/cpu_usage.cc
   src/download.cc

@@ -6,7 +6,6 @@
 
 #include <algorithm>
 #include <cstddef>
-#include <cstdio>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -16,6 +15,7 @@
 #include "answer.h"
 #include "cancel.h"
 #include "io_pool.h"
+#include "notes.h"
 #include "protocol.h"
 #include "request_log.h"
 #include "run_stats.h"
@@ -376,8 +376,12 @@ Worker::Outcome Worker::TakeAnswer(const FinishedRequest& finished) {
       task.direction == Direction::kDownload) {
     outcome.problem = slot.buffer.MissingDataProblem(task.size);
   }
-  if (config_.s3->verbosity > 0 && task.direction != Direction::kNone) {
-    LogRequest(task, response, /*with_headers=*/config_.s3->verbosity > 1);
+  Notes* const notes = config_.s3->notes;
+  if (task.direction != Direction::kNone &&
+      WantsNote(notes, NoteKind::kRequest)) {
+    notes->Add(NoteKind::kRequest,
+               RequestNote(task, response,
+                           /*with_heads=*/config_.s3->keeps_heads));
   }
   if (outcome.problem.empty()) {
     // The server says that it is done, and all of the data is there.
@@ -431,9 +435,7 @@ void Worker::Retry(Slot& slot, const std::string& problem) {
     throw Error(problem + ". It can't be repeated: " + e.what());
   }
   config_.run->AddRetry(slot.failures, problem);
-  if (config_.s3->verbosity > 0) {
-    std::fprintf(stderr, "retrying %s\n", problem.c_str());
-  }
+  AddNote(config_.s3->notes, NoteKind::kRetry, "retrying " + problem);
   slot.backoff_since = Now();
   slot.retry_at = slot.backoff_since + config_.retry_delay(slot.failures);
   Enter(slot, SlotState::kBackoff);

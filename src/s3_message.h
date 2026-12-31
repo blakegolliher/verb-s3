@@ -122,8 +122,8 @@ struct S3Response {
   // The time from S3Connection::Start() to Finish().
   double seconds = 0;
   std::string server_ip;
-  // What went over the connection before the bodies. Only with -v, and without
-  // secrets.
+  // What went over the connection before the bodies. Only with
+  // S3Config::keeps_heads, and without secrets.
   std::string request_head;
   std::string response_head;
 

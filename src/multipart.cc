@@ -2,13 +2,13 @@
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 #include "multipart.h"
 
-#include <cstdio>
 #include <optional>
 #include <string>
 #include <vector>
 
 #include "answer.h"
 #include "control_request.h"
+#include "notes.h"
 #include "s3_connection.h"
 #include "s3_message.h"
 #include "s3_url.h"
@@ -103,11 +103,10 @@ std::string CreateUpload(S3Connection& connection, const std::string& bucket,
       (result.answer == Answer::kSuccess && !problem.empty());
   const std::string url = FormatS3Url(bucket, key);
   if (may_be_left) {
-    std::fprintf(stderr,
-                 "verbs3: a request to start a multipart upload of %s got no "
-                 "clear answer. An empty unfinished upload may be left in the "
-                 "bucket.\n",
-                 url.c_str());
+    AddNote(connection.notes(), NoteKind::kWarning,
+            "a request to start a multipart upload of " + url +
+                " got no clear answer. An empty unfinished upload may be left "
+                "in the bucket.");
   }
   if (!problem.empty()) {
     throw Error("cannot start a multipart upload of " + url + ": " + problem);

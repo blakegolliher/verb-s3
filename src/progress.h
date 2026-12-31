@@ -10,6 +10,8 @@
 #include <optional>
 #include <string>
 
+#include "run_progress.h"
+
 namespace verbs3 {
 
 // How much there is to transfer.
@@ -22,18 +24,16 @@ struct TransferTotals {
 
 // Prints to standard output: on a terminal, one line that changes several times
 // a second, otherwise a new line every few seconds.
-class ProgressLine {
+class ProgressLine : public RunProgress {
  public:
   // Without `totals`, it never prints anything. `start` is a time of Now().
   ProgressLine(const std::optional<TransferTotals>& totals, double start);
-  ProgressLine(const ProgressLine&) = delete;
-  ProgressLine& operator=(const ProgressLine&) = delete;
 
   // Takes how much is done by now, and prints it if it is time to.
-  void Update(uint64_t bytes, size_t files);
+  void Update(uint64_t bytes, size_t files) override;
   // Prints the last state on a terminal, where the line would otherwise stay as
   // it was a moment before the end.
-  void Finish(uint64_t bytes, size_t files, double seconds) const;
+  void Finish(uint64_t bytes, size_t files, double seconds) override;
 
  private:
   // Returns the line. The rates are in bytes per second.

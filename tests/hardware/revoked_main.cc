@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // Usage: revoked_test s3://bucket/prefix/ [nics]
+#include "console_notes.h"
 #include "hardware/hardware_tests.h"
 #include "hardware/revoked.h"
 #include "options.h"
@@ -20,7 +21,8 @@ bool Test(int argc, char** argv) {
   const S3Url parent = ParseTestPrefix(argv[1]);
   Options options;
   options.nics = argc == 3 ? argv[2] : "";
-  const Session session(SessionSettingsFor(options));
+  ConsoleNotes notes(options.verbosity);
+  const Session session(SessionSettingsFor(options, &notes));
   return RunRevokedTest(TargetOf(session, parent));
 }
 

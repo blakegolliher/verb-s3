@@ -4,29 +4,29 @@
 
 #include <algorithm>
 #include <cinttypes>
-#include <cstdio>
 #include <string>
 
 #include "util.h"
 
 namespace verbs3 {
 
-void PrintRetries(const RetryStats& stats) {
+std::string RetryText(const RetryStats& stats) {
   if (stats.retries == 0) {
-    return;
+    return "";
   }
-  std::printf("%" PRIu64 " request%s had to be retried", stats.requests,
-              stats.requests == 1 ? "" : "s");
+  std::string text = StrFormat("%" PRIu64 " request%s had to be retried",
+                               stats.requests, stats.requests == 1 ? "" : "s");
   if (stats.retries > stats.requests) {
-    std::printf(", %" PRIu64 " times in all", stats.retries);
+    text += StrFormat(", %" PRIu64 " times in all", stats.retries);
   }
-  std::printf(":\n");
+  text += ":\n";
   for (const std::string& reason : stats.reasons) {
-    std::printf("  %s\n", reason.c_str());
+    text += "  " + reason + "\n";
   }
   if (stats.retries > stats.reasons.size()) {
-    std::printf("  ...\n");
+    text += "  ...\n";
   }
+  return text;
 }
 
 SlotSeconds& SlotSeconds::operator+=(const SlotSeconds& other) {

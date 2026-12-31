@@ -9,15 +9,18 @@
 #include <cstddef>
 #include <ctime>
 #include <string>
+#include <vector>
 
 #include "answer.h"
 #include "listing.h"
 #include "multipart.h"
+#include "notes.h"
 #include "s3_config.h"
 #include "s3_connection.h"
 #include "s3_message.h"
 #include "s3_operations.h"
 #include "support/fake_store.h"
+#include "support/kept_notes.h"
 #include "support/testing.h"
 #include "xml.h"
 
@@ -126,6 +129,41 @@ TEST(LostRequestIsNotRepeatedInSecret) {
   }
 }
 
+// The server may have started an upload whose ID nobody here knows. Only the
+// user can look for it, so whoever takes the notes has to hear of it.
+TEST(UnclearStartOfAnUploadIsAWarning) {
+  std::atomic<bool> has_closed = false;
+  FakeStore store;
+  store.set_faults([&](const StoreRequest& /*request*/) {
+    Fault fault;
+    fault.answer = has_closed.exchange(true);
+    return fault;
+  });
+  KeptNotes notes(/*wants_requests=*/false);
+  S3Config config = store.Config();
+  config.notes = &notes;
+  S3Connection connection(&config, 0);
+  EXPECT(!CreateUpload(connection, "bucket", "object").empty());
+
+  const std::vector<std::string> warnings = notes.Of(NoteKind::kWarning);
+  EXPECT_EQ(warnings.size(), 1U);
+  for (const std::string& warning : warnings) {
+    EXPECT_CONTAINS(warning, "a multipart upload of s3://bucket/object got");
+    EXPECT_CONTAINS(warning, "may be left in the bucket.");
+  }
+  const std::vector<std::string> retries = notes.Of(NoteKind::kRetry);
+  EXPECT_EQ(retries.size(), 1U);
+  for (const std::string& retry : retries) {
+    EXPECT_CONTAINS(retry, "retrying POST s3://bucket/object: ");
+  }
+
+  // Without anybody who takes notes, the upload starts as well.
+  has_closed = false;
+  const S3Config silent = store.Config();
+  S3Connection other(&silent, 0);
+  EXPECT(!CreateUpload(other, "bucket", "other").empty());
+}
+
 TEST(CompletionWithoutAnAnswerIsUnknown) {
   std::atomic<bool> has_closed = false;
   FakeStore store;
@@ -200,7 +238,7 @@ TEST(HeadsKeepNoSecrets) {
     return fault;
   });
   S3Config config = store.Config();
-  config.verbosity = 1;
+  config.keeps_heads = true;
   config.credentials.session_token = "temporary";
   S3Connection connection(&config, 0);
   const S3Response response = connection.Run(MakeRequest("GET", NoPayload{}));

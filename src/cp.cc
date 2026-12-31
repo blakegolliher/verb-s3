@@ -6,6 +6,7 @@
 #include <optional>
 #include <string>
 
+#include "console_notes.h"
 #include "download.h"
 #include "file.h"
 #include "local_files.h"
@@ -65,7 +66,8 @@ void Upload(const Options& options, const std::string& path, S3Url to) {
   if (to.key.empty() || to.key.ends_with('/')) {
     to.key += BaseName(path);
   }
-  const Session session(SessionSettingsFor(options));
+  ConsoleNotes notes(options.verbosity);
+  const Session session(SessionSettingsFor(options, &notes));
   const FileSet files = FileSet::OfFile(path);
   const RunStats stats = UploadFiles(options, session, files, to);
   CheckStoredSize(session, to, files.files().front().state.size);
@@ -87,7 +89,8 @@ void Download(const Options& options, const S3Url& from,
   if (type != PathType::kMissing && type != PathType::kRegularFile) {
     throw Error(path + " is not a regular file");
   }
-  const Session session(SessionSettingsFor(options));
+  ConsoleNotes notes(options.verbosity);
+  const Session session(SessionSettingsFor(options, &notes));
   const RunStats stats = DownloadObject(options, session, from, path);
   PrintResult("Downloaded", stats, options.transport, /*file_count=*/1);
 }

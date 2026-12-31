@@ -22,8 +22,9 @@ struct RetryStats {
   std::vector<std::string> reasons;
 };
 
-// Prints how many retries there were and why, or nothing if there were none.
-void PrintRetries(const RetryStats& stats);
+// Returns lines that say how many retries there were and why, or nothing if
+// there were none.
+std::string RetryText(const RetryStats& stats);
 
 // What the request slots did, in seconds, added up over all of them. For the
 // rest of the time, the slots had nothing to do.

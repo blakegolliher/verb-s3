@@ -63,6 +63,9 @@ almost every error ends the command. So verbs3 uses them, with these rules:
   and go to interfaces that want it so: the standard library, POSIX, libcurl and the RDMA libraries.
 - **Output goes through `printf`** and `StrFormat()`, which the compiler checks. The guide prefers `absl::StrFormat`,
   but Abseil would be the largest dependency for the smallest gain.
+- **Only the commands print.** The engine, the connections and what they are made of give what they have to say to
+  `Notes` (`src/notes.h`), and how far a run is to `RunProgress` (`src/run_progress.h`). A command prints both, with
+  `ConsoleNotes` and `ProgressLine`.
 - **`long`** occurs once, as `CurlLong`, because libcurl takes the values of its options that way.
 - **Extensions of the compiler and the linker.** The program uses one: the attribute `gnu::format`, which makes the
   compiler check the arguments of `StrFormat()`. The tests replace functions to make them fail or to do without a NIC:

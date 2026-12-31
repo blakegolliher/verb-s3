@@ -126,7 +126,7 @@ PathCheck::PathCheck(const CheckTarget* target, size_t path_index)
       nics_{target->nics->at(connection_.path().rdma_nic)},
       object_(target->s3, target->parent),
       data_(kTestObjectSize),
-      report_(target->s3->verbosity) {
+      report_(target->verbosity) {
   connection_.CancelOn(&interrupted);
   FillRandom(data_.data(), data_.size());
 }

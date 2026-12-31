@@ -4,6 +4,7 @@
 // Usage: soak_test s3://bucket/prefix/ <seconds> [nics]
 #include <cstdio>
 
+#include "console_notes.h"
 #include "hardware/hardware_tests.h"
 #include "hardware/soak.h"
 #include "options.h"
@@ -24,7 +25,8 @@ bool Test(int argc, char** argv) {
   settings.seconds = ParseSeconds(argv[2]);
   Options options;
   options.nics = argc == 4 ? argv[3] : "";
-  const Session session(SessionSettingsFor(options));
+  ConsoleNotes notes(options.verbosity);
+  const Session session(SessionSettingsFor(options, &notes));
   std::fputs(session.About().c_str(), stdout);
   return RunSoakTest(TargetOf(session, parent), settings);
 }

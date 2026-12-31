@@ -53,7 +53,7 @@ void ProgressLine::Update(uint64_t bytes, size_t files) {
   shown_bytes_ = bytes;
 }
 
-void ProgressLine::Finish(uint64_t bytes, size_t files, double seconds) const {
+void ProgressLine::Finish(uint64_t bytes, size_t files, double seconds) {
   if (!has_totals_ || !on_terminal_) {
     return;
   }

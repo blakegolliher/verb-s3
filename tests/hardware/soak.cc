@@ -234,7 +234,7 @@ bool RunSoakTest(const TestTarget& target, const SoakSettings& settings) {
   return RunAndDelete(owned, [&] {
     source.Start(settings.seconds);
     try {
-      PrintRetries(engine.Run(source).retries);
+      std::fputs(RetryText(engine.Run(source).retries).c_str(), stdout);
     } catch (...) {
       report();  // What it did until then is worth knowing, too.
       throw;
