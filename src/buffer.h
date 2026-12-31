@@ -2,8 +2,8 @@
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // The memory for the payload of a request, and how it ends.
-#ifndef VERBS3_BUFFER_H_
-#define VERBS3_BUFFER_H_
+#ifndef VERB_S3_BUFFER_H_
+#define VERB_S3_BUFFER_H_
 
 #include <algorithm>
 #include <cstddef>
@@ -14,7 +14,7 @@
 #include "rdma.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // The size of a huge page on x86_64, in bytes.
 inline constexpr size_t kHugePageSize = 2 * kMib;
@@ -95,6 +95,6 @@ class TransferBuffer {
   TransferBuffer* next_abandoned_ = nullptr;
 };
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_BUFFER_H_
+#endif  // VERB_S3_BUFFER_H_

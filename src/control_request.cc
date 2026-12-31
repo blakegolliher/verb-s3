@@ -18,7 +18,7 @@
 #include "util.h"
 #include "xml.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // Fills in what the response means: the answer, the error and the document.
@@ -111,4 +111,4 @@ std::optional<std::string> OtherBucket(const XmlElement& answer,
                                : Contradiction(answer, element, bucket);
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

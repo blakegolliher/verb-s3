@@ -18,7 +18,7 @@
 #include "util.h"
 #include "verbs_loader.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // Calls a function that returns a pointer, and returns that. Throws Error if it
@@ -234,4 +234,4 @@ std::string RdmaDevice::TokenFor(const ibv_mr& region, uint64_t address,
   return FormatToken(token);
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

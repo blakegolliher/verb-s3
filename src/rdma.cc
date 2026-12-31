@@ -16,7 +16,7 @@
 #include "util.h"
 #include "verbs_loader.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // Memory that is registered with every NIC.
@@ -134,4 +134,4 @@ std::unique_ptr<Rdma> OpenRdma(const std::vector<Nic>& nics,
   return std::make_unique<VerbsRdma>(nics, settings);
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

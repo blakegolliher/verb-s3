@@ -36,7 +36,7 @@
 #include "transfer.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // Returns another path in the same directory, for the content of the file until
@@ -45,7 +45,7 @@ std::string TemporaryPathFor(const std::string& final_path) {
   const std::string name = BaseName(final_path);
   uint64_t number = 0;
   FillRandom(&number, sizeof(number));
-  const std::string ending = StrFormat(".verbs3-%016" PRIx64, number);
+  const std::string ending = StrFormat(".verb-s3-%016" PRIx64, number);
   // A name can have at most NAME_MAX bytes, and the final one may need them.
   return final_path.substr(0, final_path.size() - name.size()) +
          name.substr(0, NAME_MAX - ending.size()) + ending;
@@ -288,4 +288,4 @@ RunStats DownloadObject(const Options& options, const Session& session,
   return RunTransfer(options, session, engine, source, totals);
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

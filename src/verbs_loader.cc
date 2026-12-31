@@ -10,7 +10,7 @@
 
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // A library that stays loaded until the program ends.
@@ -85,4 +85,4 @@ const VerbsFunctions& Verbs() {
   return kFunctions;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

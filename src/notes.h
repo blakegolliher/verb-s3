@@ -4,12 +4,12 @@
 // What the connections and the engine have to say while they work. They print
 // nothing themselves: a command has standard output and standard error for it,
 // and a program with other work has its own place.
-#ifndef VERBS3_NOTES_H_
-#define VERBS3_NOTES_H_
+#ifndef VERB_S3_NOTES_H_
+#define VERB_S3_NOTES_H_
 
 #include <string>
 
-namespace verbs3 {
+namespace verb_s3 {
 
 enum class NoteKind {
   // What the user has to know, such as an upload that may be left in the
@@ -53,6 +53,6 @@ inline void AddNote(Notes* notes, NoteKind kind, const std::string& text) {
   }
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_NOTES_H_
+#endif  // VERB_S3_NOTES_H_

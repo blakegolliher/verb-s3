@@ -15,7 +15,7 @@
 #include "rdma.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // Returns MAP_FAILED if there is no such memory, and sets errno.
@@ -105,4 +105,4 @@ void TransferBuffer::Abandon(std::unique_ptr<TransferBuffer> buffer) noexcept {
   first = buffer.release();
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

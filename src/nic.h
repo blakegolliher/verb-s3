@@ -2,8 +2,8 @@
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // The RDMA NICs of this machine, as sysfs describes them.
-#ifndef VERBS3_NIC_H_
-#define VERBS3_NIC_H_
+#ifndef VERB_S3_NIC_H_
+#define VERB_S3_NIC_H_
 
 #include <array>
 #include <cstdint>
@@ -11,7 +11,7 @@
 #include <string>
 #include <vector>
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // The largest traffic class. It is a byte of the IP header.
 inline constexpr int kMaxTrafficClass = 255;
@@ -60,6 +60,6 @@ bool IsSameNic(const Nic& left, const Nic& right);
 // Returns the RoCE GID of an IPv4 address. Throws Error if it isn't one.
 std::array<uint8_t, 16> GidOf(const std::string& ipv4);
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_NIC_H_
+#endif  // VERB_S3_NIC_H_

@@ -12,7 +12,7 @@
 #include "util.h"
 #include "xml.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // Returns true for what could change how a terminal shows the rest.
@@ -79,4 +79,4 @@ std::string S3Response::ErrorText() const {
   return text;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

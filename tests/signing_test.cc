@@ -11,7 +11,7 @@
 #include "s3_config.h"
 #include "support/testing.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // Returns the signature of "GET Object" in the documentation, on this date.
@@ -123,4 +123,4 @@ TEST(NamesAreEncodedForUrls) {
 }
 
 }  // namespace
-}  // namespace verbs3
+}  // namespace verb_s3

@@ -14,7 +14,7 @@
 #include "nic.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // One of the counters that a port can have.
@@ -207,4 +207,4 @@ std::string CounterText(const std::vector<PortChanges>& changes,
   return text;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

@@ -24,7 +24,7 @@
 #include "support/testing.h"
 #include "xml.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // Returns a request for the only object of these tests.
@@ -498,4 +498,4 @@ TEST(DatesOfEveryCenturyAreRead) {
 }
 
 }  // namespace
-}  // namespace verbs3
+}  // namespace verb_s3

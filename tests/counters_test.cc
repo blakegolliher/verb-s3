@@ -13,7 +13,7 @@
 #include "support/testing.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 constexpr char kReceived[] = "counters/port_rcv_data";
@@ -124,4 +124,4 @@ TEST(TextSaysWhatItKnows) {
 }
 
 }  // namespace
-}  // namespace verbs3
+}  // namespace verb_s3

@@ -14,7 +14,7 @@
 #include "s3_config.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 constexpr size_t kHashSize = 32;
@@ -232,4 +232,4 @@ void Signer::UseDay(std::string_view day) {
   key_ = std::move(key);
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

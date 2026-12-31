@@ -2,8 +2,8 @@
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // What the threads of an engine have in common during a run.
-#ifndef VERBS3_RUN_STATE_H_
-#define VERBS3_RUN_STATE_H_
+#ifndef VERB_S3_RUN_STATE_H_
+#define VERB_S3_RUN_STATE_H_
 
 #include <exception>
 #include <mutex>
@@ -12,7 +12,7 @@
 #include "cancel.h"
 #include "run_stats.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // Whether the run goes on, why it ended, and how often a request had to be
 // repeated. Every function can be called from any thread, except Reset().
@@ -61,6 +61,6 @@ class RunState {
   RetryStats retries_;          // Guarded by mutex_.
 };
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_RUN_STATE_H_
+#endif  // VERB_S3_RUN_STATE_H_

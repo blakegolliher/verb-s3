@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
-#ifndef VERBS3_THREAD_H_
-#define VERBS3_THREAD_H_
+#ifndef VERB_S3_THREAD_H_
+#define VERB_S3_THREAD_H_
 
 #include <string>
 #include <system_error>
@@ -10,7 +10,7 @@
 
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // Starts a thread like the constructor of std::jthread, but throws an Error
 // that says what failed. The function must not throw.
@@ -23,6 +23,6 @@ std::jthread StartThread(Function&& function) {
   }
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_THREAD_H_
+#endif  // VERB_S3_THREAD_H_

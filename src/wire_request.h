@@ -3,8 +3,8 @@
 //
 // The form in which a request goes over the wire. What is signed must be what
 // is sent, so the URL, the headers and the signature are made in one place.
-#ifndef VERBS3_WIRE_REQUEST_H_
-#define VERBS3_WIRE_REQUEST_H_
+#ifndef VERB_S3_WIRE_REQUEST_H_
+#define VERB_S3_WIRE_REQUEST_H_
 
 #include <string>
 
@@ -14,7 +14,7 @@
 #include "signing.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 struct WireRequest {
   std::string url;
@@ -27,6 +27,6 @@ struct WireRequest {
 WireRequest SignRequest(const S3Request& request, const S3Config& config,
                         const Path& path, Signer& signer);
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_WIRE_REQUEST_H_
+#endif  // VERB_S3_WIRE_REQUEST_H_

@@ -2,8 +2,8 @@
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // One thread of an engine, and the request slots that it drives.
-#ifndef VERBS3_WORKER_H_
-#define VERBS3_WORKER_H_
+#ifndef VERB_S3_WORKER_H_
+#define VERB_S3_WORKER_H_
 
 #include <curl/curl.h>
 
@@ -31,7 +31,7 @@
 #include "slot_buffer.h"
 #include "source.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // What all workers of an engine have in common. What the pointers point to must
 // outlive the workers.
@@ -264,6 +264,6 @@ class Worker {
   SlotSeconds io_seconds_;  // Guarded by mutex_.
 };
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_WORKER_H_
+#endif  // VERB_S3_WORKER_H_

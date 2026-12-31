@@ -2,14 +2,14 @@
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // How much memory the buffers may take.
-#ifndef VERBS3_MEMORY_LIMITS_H_
-#define VERBS3_MEMORY_LIMITS_H_
+#ifndef VERB_S3_MEMORY_LIMITS_H_
+#define VERB_S3_MEMORY_LIMITS_H_
 
 #include <cstdint>
 #include <istream>
 #include <optional>
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // How much memory this process can still use.
 struct MemoryLimits {
@@ -30,6 +30,6 @@ MemoryLimits CurrentMemoryLimits();
 // /proc/meminfo.
 std::optional<uint64_t> ParseAvailableMemory(std::istream& meminfo);
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_MEMORY_LIMITS_H_
+#endif  // VERB_S3_MEMORY_LIMITS_H_

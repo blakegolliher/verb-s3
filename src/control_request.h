@@ -4,8 +4,8 @@
 // Requests that move no data of objects: they ask the server something, or tell
 // it to do something. They block, and are repeated a few times if that can
 // help.
-#ifndef VERBS3_CONTROL_REQUEST_H_
-#define VERBS3_CONTROL_REQUEST_H_
+#ifndef VERB_S3_CONTROL_REQUEST_H_
+#define VERB_S3_CONTROL_REQUEST_H_
 
 #include <optional>
 #include <string>
@@ -16,7 +16,7 @@
 #include "s3_message.h"
 #include "xml.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // A control request after its last attempt.
 struct ControlResult {
@@ -59,6 +59,6 @@ std::optional<std::string> OtherBucket(const XmlElement& answer,
                                        std::string_view element,
                                        const std::string& bucket);
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_CONTROL_REQUEST_H_
+#endif  // VERB_S3_CONTROL_REQUEST_H_

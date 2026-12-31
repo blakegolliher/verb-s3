@@ -20,7 +20,7 @@
 #include <system_error>
 #include <vector>
 
-namespace verbs3 {
+namespace verb_s3 {
 
 void ThrowSystemError(int error, const std::string& what) {
   throw Error(what + ": " + std::generic_category().message(error));
@@ -133,4 +133,4 @@ void FillRandom(void* data, size_t size) {
   }
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

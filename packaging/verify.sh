@@ -7,7 +7,7 @@
 # when the RDMA packages are missing. Needs docker (or set DOCKER=podman), but
 # no NIC.
 #
-# Usage: packaging/verify.sh dist/verbs3-*.tar.gz
+# Usage: packaging/verify.sh dist/verb-s3-*.tar.gz
 #
 # VERBOSE=1 shows the output of the containers.
 #
@@ -38,16 +38,16 @@ readonly CHECK_IN_CONTAINER='
 
   check_fails_with() {
     local output code
-    output="$(/v/verbs3 check s3://b/ --nics 127.0.0.1 2>&1)"
+    output="$(/v/verb-s3 check s3://b/ --nics 127.0.0.1 2>&1)"
     code=$?
     echo "${output}"
-    ((code == 1)) || die "verbs3 check ended with ${code} instead of 1"
-    grep -qF "$1" <<< "${output}" || die "verbs3 check did not say: $1"
+    ((code == 1)) || die "verb-s3 check ended with ${code} instead of 1"
+    grep -qF "$1" <<< "${output}" || die "verb-s3 check did not say: $1"
   }
 
   export AWS_ACCESS_KEY_ID=x AWS_SECRET_ACCESS_KEY=x
   export AWS_ENDPOINT_URL=http://127.0.0.1:1
-  /v/verbs3 --version || die "verbs3 does not start"
+  /v/verb-s3 --version || die "verb-s3 does not start"
   echo "== without the RDMA packages"
   check_fails_with "the RDMA libraries are not installed"
 
@@ -183,24 +183,24 @@ at_most_glibc_2_28() {
 #   Writes the results to stdout.
 check_files() {
   local name
-  for name in verbs3 README.md LICENSE THIRD_PARTY_NOTICES; do
+  for name in verb-s3 README.md LICENSE THIRD_PARTY_NOTICES; do
     check "contains ${name}" is_not_empty "${FILES}/${name}"
   done
 
   local needed
-  needed="$(readelf -d "${FILES}/verbs3" \
+  needed="$(readelf -d "${FILES}/verb-s3" \
     | sed -n 's/.*NEEDED.*\[\(.*\)\]/\1/p')" \
     || die "readelf can't read the binary"
   echo "      needs: $(tr '\n' ' ' <<< "${needed}")"
   check "needs nothing but glibc" only_glibc "${needed}"
 
-  strings "${FILES}/verbs3" > "${FILES}/strings.txt" \
+  strings "${FILES}/verb-s3" > "${FILES}/strings.txt" \
     || die "strings can't read the binary"
   check "no trace of cuObject, cuFile or CUDA" \
     no_nvidia_code "${FILES}/strings.txt"
 
   local version
-  version="$(readelf --version-info "${FILES}/verbs3" \
+  version="$(readelf --version-info "${FILES}/verb-s3" \
     | grep -o 'GLIBC_[0-9.]*' | sort -V | tail -n 1)"
   check "runs with glibc 2.28 (needs ${version:-unknown})" \
     at_most_glibc_2_28 "${version}"

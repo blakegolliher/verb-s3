@@ -14,7 +14,7 @@
 #include "nic.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // Returns "There are: mlx5_0 (10.0.0.7), mlx5_1 (10.0.1.7)."
@@ -137,4 +137,4 @@ Routes FollowRoutes(
   return routes;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

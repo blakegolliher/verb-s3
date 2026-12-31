@@ -29,7 +29,7 @@
 #include "util.h"
 #include "worker.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 constexpr double kNoDeadline = std::numeric_limits<double>::infinity();
@@ -248,4 +248,4 @@ uint64_t Engine::BytesDone() const {
   return sum;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
-#ifndef VERBS3_TESTS_SUPPORT_TEMPORARY_DIRECTORY_H_
-#define VERBS3_TESTS_SUPPORT_TEMPORARY_DIRECTORY_H_
+#ifndef VERB_S3_TESTS_SUPPORT_TEMPORARY_DIRECTORY_H_
+#define VERB_S3_TESTS_SUPPORT_TEMPORARY_DIRECTORY_H_
 
 #include <string>
 #include <string_view>
 #include <vector>
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // A new directory below /tmp, which the destructor removes with everything in
 // it. Names are relative to it. The functions that create, change or read
@@ -44,6 +44,6 @@ class TemporaryDirectory {
   std::string path_;
 };
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_TESTS_SUPPORT_TEMPORARY_DIRECTORY_H_
+#endif  // VERB_S3_TESTS_SUPPORT_TEMPORARY_DIRECTORY_H_

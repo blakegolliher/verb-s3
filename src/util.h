@@ -2,8 +2,8 @@
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // Errors, text, numbers and time: what the standard library leaves out.
-#ifndef VERBS3_UTIL_H_
-#define VERBS3_UTIL_H_
+#ifndef VERB_S3_UTIL_H_
+#define VERB_S3_UTIL_H_
 
 #include <chrono>
 #include <compare>
@@ -17,7 +17,7 @@
 #include <string_view>
 #include <vector>
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // What went wrong, in words for the user. CONTRIBUTING.md says how this program
 // uses exceptions.
@@ -99,6 +99,6 @@ inline double Now() {
   return std::chrono::duration<double>(time).count();
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_UTIL_H_
+#endif  // VERB_S3_UTIL_H_

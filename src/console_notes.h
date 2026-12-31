@@ -2,14 +2,14 @@
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // Where the notes of a command go.
-#ifndef VERBS3_CONSOLE_NOTES_H_
-#define VERBS3_CONSOLE_NOTES_H_
+#ifndef VERB_S3_CONSOLE_NOTES_H_
+#define VERB_S3_CONSOLE_NOTES_H_
 
 #include <string>
 
 #include "notes.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // Prints warnings and retries to standard error, and requests to standard
 // output. Without -v, only the warnings are wanted.
@@ -25,6 +25,6 @@ class ConsoleNotes : public Notes {
   const int verbosity_;
 };
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_CONSOLE_NOTES_H_
+#endif  // VERB_S3_CONSOLE_NOTES_H_

@@ -19,7 +19,7 @@
 #include "support/testing.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // One path to a store, with a NIC that has no counters.
@@ -322,4 +322,4 @@ TEST(CtrlCEndsItAndTheObjectGoes) {
 }
 
 }  // namespace
-}  // namespace verbs3
+}  // namespace verb_s3

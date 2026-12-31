@@ -18,7 +18,7 @@
 #include "scratch.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // How long deleting the object may take.
@@ -93,4 +93,4 @@ void CheckObject::DeleteOrThrow() const {
   }
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

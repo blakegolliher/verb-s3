@@ -15,7 +15,7 @@
 
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // S3 needs 5. The limit protects the stack.
@@ -326,4 +326,4 @@ std::string XmlEscape(std::string_view text) {
   return escaped;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

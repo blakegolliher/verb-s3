@@ -14,7 +14,7 @@
 #include "nic.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 std::string DeviceDirectory(const std::string& device) {
@@ -71,4 +71,4 @@ void FakeSystem::Set(const std::string& path, const std::string& line) {
 
 void FakeSystem::Remove(const std::string& path) { directory_.Remove(path); }
 
-}  // namespace verbs3
+}  // namespace verb_s3

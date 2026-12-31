@@ -15,7 +15,7 @@
 #include "s3_config.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // The widths of the columns, in characters.
@@ -103,7 +103,7 @@ std::vector<Row> Rows() {
       CoresRow("  interrupts",
                [](const CpuCores& cores) { return cores.interrupts; }),
       {"CPU cores per 10 GB/s", 2, CoresPer10GigabytesPerSecond},
-      CoresRow("CPU cores, verbs3 only",
+      CoresRow("CPU cores, verb-s3 only",
                [](const CpuCores& cores) { return cores.process; }),
       {"Different objects", 0,
        [](const PhaseResult& result) {
@@ -195,4 +195,4 @@ std::string EncryptionNote(const S3Config& s3, size_t slot_count,
   return note;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

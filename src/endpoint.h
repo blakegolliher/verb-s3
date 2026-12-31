@@ -2,14 +2,14 @@
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // The servers of the store, and the ways that connections take to them.
-#ifndef VERBS3_ENDPOINT_H_
-#define VERBS3_ENDPOINT_H_
+#ifndef VERB_S3_ENDPOINT_H_
+#define VERB_S3_ENDPOINT_H_
 
 #include <cstddef>
 #include <string>
 #include <vector>
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // A server of the store as the user named it in a URL. One host name can
 // stand for several servers.
@@ -69,6 +69,6 @@ std::vector<Path> SpreadOverEndpoints(
 // Throws Error.
 std::vector<Path> FindPaths(const std::string& endpoint_urls);
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_ENDPOINT_H_
+#endif  // VERB_S3_ENDPOINT_H_

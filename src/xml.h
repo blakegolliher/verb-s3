@@ -2,8 +2,8 @@
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // The part of XML that S3 uses: elements and text.
-#ifndef VERBS3_XML_H_
-#define VERBS3_XML_H_
+#ifndef VERB_S3_XML_H_
+#define VERB_S3_XML_H_
 
 #include <initializer_list>
 #include <optional>
@@ -11,7 +11,7 @@
 #include <string_view>
 #include <vector>
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // An element without its attributes, which mean nothing here.
 struct XmlElement {
@@ -49,6 +49,6 @@ std::optional<XmlElement> ParseXml(std::string_view document);
 // Returns the text in the form in which it can stand in an element.
 std::string XmlEscape(std::string_view text);
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_XML_H_
+#endif  // VERB_S3_XML_H_

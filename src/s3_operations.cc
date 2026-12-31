@@ -19,7 +19,7 @@
 #include "util.h"
 #include "xml.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // Much more than a page with 1,000 keys can take.
@@ -144,4 +144,4 @@ std::string DeleteObject(S3Connection& connection, const std::string& bucket,
   return problem.empty() ? "" : FirstNonEmpty({result.error, problem});
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

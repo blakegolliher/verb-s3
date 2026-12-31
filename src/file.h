@@ -3,8 +3,8 @@
 //
 // Files and directories: access by descriptor, and what is at a path. Which
 // files an upload consists of is decided in local_files.h.
-#ifndef VERBS3_FILE_H_
-#define VERBS3_FILE_H_
+#ifndef VERB_S3_FILE_H_
+#define VERB_S3_FILE_H_
 
 #include <dirent.h>
 #include <sys/types.h>
@@ -17,7 +17,7 @@
 
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // Owns an open file descriptor, or none.
 class FileDescriptor {
@@ -108,6 +108,6 @@ std::string JoinPath(const std::string& directory, const std::string& name);
 // Returns what follows the last slash.
 std::string BaseName(const std::string& path);
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_FILE_H_
+#endif  // VERB_S3_FILE_H_

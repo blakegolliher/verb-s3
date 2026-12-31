@@ -2,8 +2,8 @@
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // Reads what a server says about the objects in a bucket.
-#ifndef VERBS3_LISTING_H_
-#define VERBS3_LISTING_H_
+#ifndef VERB_S3_LISTING_H_
+#define VERB_S3_LISTING_H_
 
 #include <cstdint>
 #include <ctime>
@@ -12,7 +12,7 @@
 
 #include "xml.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // What a listing says about an object.
 struct ListedObject {
@@ -32,6 +32,6 @@ struct ListingPage {
 // is missing or makes no sense.
 ListingPage ParseListingPage(const XmlElement& root);
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_LISTING_H_
+#endif  // VERB_S3_LISTING_H_

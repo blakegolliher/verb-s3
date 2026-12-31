@@ -11,7 +11,7 @@
 #include "support/testing.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // A download in which every byte arrives but those of one gap. Arriving bytes
@@ -155,4 +155,4 @@ TEST(EveryRequestHasOtherStamps) {
 }
 
 }  // namespace
-}  // namespace verbs3
+}  // namespace verb_s3

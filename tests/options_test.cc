@@ -12,7 +12,7 @@
 #include "support/testing.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // ---- Sizes ----
@@ -282,13 +282,13 @@ TEST(CommandsAndTheirArguments) {
   EXPECT(ParseArguments({"cp", "--help"}).command == Command::kHelp);
   EXPECT(ParseArguments({"version"}).command == Command::kVersion);
   EXPECT(ParseArguments({"--version"}).command == Command::kVersion);
-  EXPECT_ERROR(ParseArguments({"cp", "a"}), "usage: verbs3 cp");
+  EXPECT_ERROR(ParseArguments({"cp", "a"}), "usage: verb-s3 cp");
   EXPECT_ERROR(ParseArguments({"cp", "a", "s3://b/c", "d"}),
-               "usage: verbs3 cp");
-  EXPECT_ERROR(ParseArguments({"sync", "a"}), "usage: verbs3 sync");
-  EXPECT_ERROR(ParseArguments({"bench"}), "usage: verbs3 bench");
+               "usage: verb-s3 cp");
+  EXPECT_ERROR(ParseArguments({"sync", "a"}), "usage: verb-s3 sync");
+  EXPECT_ERROR(ParseArguments({"bench"}), "usage: verb-s3 bench");
   EXPECT_ERROR(ParseArguments({"check", "s3://a/", "s3://b/"}),
-               "usage: verbs3 check");
+               "usage: verb-s3 check");
   for (const char* unknown : {"--thread=5", "-x", "--", "-vvv", "-v=1"}) {
     EXPECT_ERROR(ParseCp({unknown}), "unknown option");
   }
@@ -297,4 +297,4 @@ TEST(CommandsAndTheirArguments) {
 }
 
 }  // namespace
-}  // namespace verbs3
+}  // namespace verb_s3

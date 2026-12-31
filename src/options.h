@@ -2,8 +2,8 @@
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // The command line.
-#ifndef VERBS3_OPTIONS_H_
-#define VERBS3_OPTIONS_H_
+#ifndef VERB_S3_OPTIONS_H_
+#define VERB_S3_OPTIONS_H_
 
 #include <cstdint>
 #include <string>
@@ -13,7 +13,7 @@
 #include "rdma.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 enum class Command {
   // There is none, or one that doesn't exist. Then that is the first of
@@ -94,6 +94,6 @@ std::string Usage();
 // down to whole bytes. Throws Error, also for 0 and for more than 64 bits.
 uint64_t ParseSize(const std::string& text);
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_OPTIONS_H_
+#endif  // VERB_S3_OPTIONS_H_

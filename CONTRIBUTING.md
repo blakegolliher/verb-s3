@@ -41,7 +41,7 @@ The code follows the style guides of Google for [C++](https://google.github.io/s
 ### Exceptions
 
 The guide advises against C++ exceptions, mainly because old code isn't ready for them. There is no old code here, and
-almost every error ends the command. So verbs3 uses them, with these rules:
+almost every error ends the command. So verb-s3 uses them, with these rules:
 
 - There are three: `Error` for the user, `Interrupted` for Ctrl-C, and `OutcomeUnknown` if nobody can say whether a
   write took place. The last two are kinds of `Error`. The standard library adds its own, such as `std::bad_alloc`.
@@ -81,7 +81,7 @@ almost every error ends the command. So verbs3 uses them, with these rules:
   tests, what replaces a function or is called through a plain pointer has global state, because there is no object that
   could hold it. So does their framework, with the list of the tests and the number of failures.
 - **The tests have their own small framework** (`tests/support/testing.h`), so that building them needs nothing that
-  the program doesn't need. `TEST` and those that start with `EXPECT` are the only macros, except `VERBS3_VERSION`,
+  the program doesn't need. `TEST` and those that start with `EXPECT` are the only macros, except `VERB_S3_VERSION`,
   through which CMake passes the version to `src/main.cc`.
 - **The Python tests have no type annotations.** The modules that they share have them (`cli_test.py`, `fake_s3.py` and
   the two servers), and `.mypy.ini` makes `scripts/lint.sh` insist on it.
@@ -96,7 +96,7 @@ almost every error ends the command. So verbs3 uses them, with these rules:
 
 - A buffer that was in a failed request is never used again, and its address never gets registered again. The server can
   still access it. `SlotBuffer` and `TransferBuffer` take care of that.
-- verbs3 never falls back to TCP on its own.
+- verb-s3 never falls back to TCP on its own.
 - Success is what the reply and the buffer prove, and not what the status alone says.
 - The code comes from the published descriptions in the README. Don't add code by NVIDIA, or anything that was learned
   by taking NVIDIA's libraries apart.

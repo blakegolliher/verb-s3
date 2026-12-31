@@ -2,15 +2,15 @@
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // Puts a response together from the pieces in which it arrives.
-#ifndef VERBS3_RESPONSE_PARSER_H_
-#define VERBS3_RESPONSE_PARSER_H_
+#ifndef VERB_S3_RESPONSE_PARSER_H_
+#define VERB_S3_RESPONSE_PARSER_H_
 
 #include <cstddef>
 #include <string>
 
 #include "s3_message.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // Adds a line of the head. If it is a status line, it begins the response anew:
 // what came before was only a 100 Continue. S3Response::response_head gets a
@@ -26,6 +26,6 @@ void AddHeadLine(const std::string& line, bool keeps_head,
 bool AddBodyPiece(const S3Request& request, const char* data, size_t size,
                   S3Response& response);
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_RESPONSE_PARSER_H_
+#endif  // VERB_S3_RESPONSE_PARSER_H_

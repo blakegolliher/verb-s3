@@ -28,7 +28,7 @@
 #include "transfer.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // How much a phase writes at least before it uses the objects again, so that
@@ -120,7 +120,7 @@ void MeasureAndCleanUp(const Options& options, const Session& session,
     // The user has to know both, but this failure stays the one that counts.
     const std::string left_over = DeleteBenchObjects(engine, source, url);
     if (!left_over.empty()) {
-      std::fprintf(stderr, "verbs3: %s\n", left_over.c_str());
+      std::fprintf(stderr, "verb-s3: %s\n", left_over.c_str());
     }
     throw;
   }
@@ -164,4 +164,4 @@ int RunBench(const Options& options) {
   return 0;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

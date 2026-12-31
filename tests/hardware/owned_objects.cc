@@ -17,7 +17,7 @@
 #include "scratch.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 constexpr int kDeleteAttempts = 3;
@@ -96,4 +96,4 @@ bool OwnedObjects::DeleteAll(double seconds) {
   return left == 0;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

@@ -20,7 +20,7 @@
 
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // Returns the bytes that programs can still get. Throws Error.
@@ -105,4 +105,4 @@ std::optional<uint64_t> ParseAvailableMemory(std::istream& meminfo) {
   return std::nullopt;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

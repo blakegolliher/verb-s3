@@ -20,7 +20,7 @@
 #include "session.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // Deleting some hundred objects takes much less, unless the server is gone.
@@ -97,4 +97,4 @@ int HardwareTestMain(const char* name, const std::function<bool()>& test) {
   return has_passed ? 0 : kFailureExitCode;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

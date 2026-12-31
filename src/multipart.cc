@@ -15,7 +15,7 @@
 #include "util.h"
 #include "xml.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // Returns true for errors that rule out that an earlier attempt completed the
@@ -171,4 +171,4 @@ void AbortUpload(S3Connection& connection, const std::string& bucket,
   throw Error(problem);
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

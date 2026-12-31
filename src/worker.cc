@@ -25,7 +25,7 @@
 #include "source.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // A worker looks around at least this often: to see that the run is stopped,
@@ -441,4 +441,4 @@ void Worker::Retry(Slot& slot, const std::string& problem) {
   Enter(slot, SlotState::kBackoff);
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

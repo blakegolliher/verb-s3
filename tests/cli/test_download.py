@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
-"""verbs3 cp from the store: a file appears only if it is complete and right."""
+"""verb-s3 cp from the store: a file appears only if it is whole and right."""
 
 import dataclasses
 import re

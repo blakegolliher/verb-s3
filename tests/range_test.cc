@@ -12,7 +12,7 @@
 #include "s3_operations.h"
 #include "support/testing.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 TEST(ContentRangesMustBeCompleteAndPossible) {
@@ -173,4 +173,4 @@ TEST(OnlyOneStrongEtagIdentifiesAVersion) {
 }
 
 }  // namespace
-}  // namespace verbs3
+}  // namespace verb_s3

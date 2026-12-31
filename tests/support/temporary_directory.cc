@@ -23,7 +23,7 @@
 #include "file.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 void Check(bool ok, const std::string& what) {
@@ -45,7 +45,7 @@ int RemoveTree(const std::string& path) {
 }  // namespace
 
 TemporaryDirectory::TemporaryDirectory() {
-  char path[] = "/tmp/verbs3-test-XXXXXX";
+  char path[] = "/tmp/verb-s3-test-XXXXXX";
   Check(mkdtemp(path) != nullptr, "cannot create a directory in /tmp");
   path_ = path;
 }
@@ -122,4 +122,4 @@ std::vector<std::string> TemporaryDirectory::Names() const {
   return names;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

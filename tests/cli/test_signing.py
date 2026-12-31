@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
-"""The signatures of verbs3, with botocore as the reference.
+"""The signatures of verb-s3, with botocore as the reference.
 
 The fake store calculates the signature of every request again.
 """

@@ -79,7 +79,7 @@ CheckOptions:
   readability-identifier-naming.GlobalConstantPrefix: k
   readability-identifier-naming.MacroDefinitionCase: UPPER_CASE
   # Header guards end with an underscore.
-  readability-identifier-naming.MacroDefinitionIgnoredRegexp: '^VERBS3_[A-Z0-9_]*_H_$'
+  readability-identifier-naming.MacroDefinitionIgnoredRegexp: '^VERB_S3_[A-Z0-9_]*_H_$'
   readability-identifier-naming.MethodCase: CamelCase
   # Accessors are named like the variables that they stand for. The tool can't
   # tell them from methods that do something, which need a name in CamelCase, so

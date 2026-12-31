@@ -19,7 +19,7 @@
 #include "file.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // The kernel's number for a port, and the size of its GID table, have 8 bits.
@@ -167,4 +167,4 @@ std::array<uint8_t, 16> GidOf(const std::string& ipv4) {
   return gid;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

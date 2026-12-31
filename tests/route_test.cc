@@ -47,7 +47,7 @@ extern "C" int bind(int fd, const sockaddr* addr, socklen_t len) noexcept {
   return bind_does_nothing ? 0 : kReal(fd, addr, len);
 }
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // Adds two NICs like those of a real host, with the entries that don't count.
@@ -459,4 +459,4 @@ TEST(RdmaIsNotTrustedIfTheConnectionUsesAnotherAddress) {
 }
 
 }  // namespace
-}  // namespace verbs3
+}  // namespace verb_s3

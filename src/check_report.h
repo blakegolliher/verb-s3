@@ -2,14 +2,14 @@
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // What the user gets to see of the test of a path.
-#ifndef VERBS3_CHECK_REPORT_H_
-#define VERBS3_CHECK_REPORT_H_
+#ifndef VERB_S3_CHECK_REPORT_H_
+#define VERB_S3_CHECK_REPORT_H_
 
 #include <string>
 
 #include "s3_message.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // Prints the steps of a test, and counts those that didn't pass.
 class CheckReport {
@@ -39,6 +39,6 @@ class CheckReport {
   int unconfirmed_ = 0;
 };
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_CHECK_REPORT_H_
+#endif  // VERB_S3_CHECK_REPORT_H_

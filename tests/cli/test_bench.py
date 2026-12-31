@@ -13,7 +13,7 @@ import fake_s3
 
 
 class BenchTest(cli_test.CliTest):
-    """Lets verbs3 bench run for a second."""
+    """Lets verb-s3 bench run for a second."""
 
     def test_table_and_retries(self):
         failures = {"PUT": 2, "GET": 1}
@@ -32,7 +32,7 @@ class BenchTest(cli_test.CliTest):
         for label in ("Throughput (GB/s)", "Throughput (Gb/s)",
                       "Latency p50 (ms)", "Latency p99 (ms)",
                       "CPU cores, whole machine", "CPU cores per 10 GB/s",
-                      "CPU cores, verbs3 only"):
+                      "CPU cores, verb-s3 only"):
             self.assertRegex(result.out,
                              "(?m)^" + re.escape(label) + number + number + "$")
         self.assertRegex(result.out, r"(?m)^Retries +2 +1$")

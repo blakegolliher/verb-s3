@@ -34,7 +34,7 @@
 #include "util.h"
 #include "xml.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 constexpr char kHost[] = "127.0.0.1";
@@ -566,8 +566,8 @@ StoreReply FakeStore::Get(const StoreRequest& request, const Fault& fault) {
 }
 
 // Makes an object of the parts that the document lists. It must list all of
-// them in order, because that is what verbs3 has to do. S3 would allow to leave
-// some out.
+// them in order, because that is what verb-s3 has to do. S3 would allow to
+// leave some out.
 StoreReply FakeStore::CompleteUpload(const std::string& id,
                                      const std::string& document) {
   const std::optional<XmlElement> list = ParseXml(document);
@@ -609,4 +609,4 @@ S3Config ClosedPort::Config() const {
   return ConfigFor(port_, /*path_count=*/1);
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

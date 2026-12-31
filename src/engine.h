@@ -3,8 +3,8 @@
 //
 // The transfer engine: takes tasks from a Source and runs many of them at a
 // time, on the threads of its workers.
-#ifndef VERBS3_ENGINE_H_
-#define VERBS3_ENGINE_H_
+#ifndef VERB_S3_ENGINE_H_
+#define VERB_S3_ENGINE_H_
 
 #include <cstddef>
 #include <cstdint>
@@ -26,7 +26,7 @@
 #include "source.h"
 #include "worker.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // How an engine works, whatever the work is.
 struct EngineConfig {
@@ -121,6 +121,6 @@ class Engine {
   std::unique_ptr<IoPool> io_pool_;
 };
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_ENGINE_H_
+#endif  // VERB_S3_ENGINE_H_

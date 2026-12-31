@@ -15,7 +15,7 @@
 #include "signing.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // The most of a body that is hashed for the signature.
@@ -89,4 +89,4 @@ WireRequest SignRequest(const S3Request& request, const S3Config& config,
           .headers = std::move(headers)};
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

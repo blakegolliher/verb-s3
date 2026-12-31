@@ -26,7 +26,7 @@
 #include "s3_message.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 constexpr size_t kTestObjectSize = 4 * kMib;
@@ -270,4 +270,4 @@ bool RunRevokedTest(const TestTarget& target) {
   });
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

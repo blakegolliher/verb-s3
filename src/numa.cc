@@ -13,7 +13,7 @@
 #include "nic.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // Returns the NUMA node of the NICs, or nothing if they are on several nodes,
@@ -61,4 +61,4 @@ void StayCloseTo(const std::vector<Nic>& nics, const std::string& sysfs) {
   sched_setaffinity(/*pid=*/0, sizeof(cpus), &cpus);
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

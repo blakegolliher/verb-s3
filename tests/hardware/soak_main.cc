@@ -13,7 +13,7 @@
 #include "transfer.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 bool Test(int argc, char** argv) {
@@ -32,9 +32,9 @@ bool Test(int argc, char** argv) {
 }
 
 }  // namespace
-}  // namespace verbs3
+}  // namespace verb_s3
 
 int main(int argc, char** argv) {
-  return verbs3::HardwareTestMain("soak_test",
-                                  [&] { return verbs3::Test(argc, argv); });
+  return verb_s3::HardwareTestMain("soak_test",
+                                   [&] { return verb_s3::Test(argc, argv); });
 }

@@ -2,8 +2,8 @@
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // Sends requests to an S3 server, with libcurl.
-#ifndef VERBS3_S3_CONNECTION_H_
-#define VERBS3_S3_CONNECTION_H_
+#ifndef VERB_S3_S3_CONNECTION_H_
+#define VERB_S3_S3_CONNECTION_H_
 
 #include <curl/curl.h>
 
@@ -20,7 +20,7 @@
 #include "signing.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // Sends one request at a time to one address of the server. The connection
 // stays open in between, and if it closes, the next request opens another one.
@@ -185,6 +185,6 @@ class S3Connection {
   double busy_seconds_ = 0;
 };
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_S3_CONNECTION_H_
+#endif  // VERB_S3_S3_CONNECTION_H_

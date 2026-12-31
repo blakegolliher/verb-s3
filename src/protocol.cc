@@ -13,7 +13,7 @@
 
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // The only version of the format, which stands in front of the GID.
@@ -144,4 +144,4 @@ RdmaReply ClassifyReply(const std::string& text) {
   return text == "501" ? RdmaReply::kDeclined : RdmaReply::kFailed;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

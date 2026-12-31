@@ -3,8 +3,8 @@
 //
 // Threads for work that can block: the disk, and control requests in the middle
 // of a transfer.
-#ifndef VERBS3_IO_POOL_H_
-#define VERBS3_IO_POOL_H_
+#ifndef VERB_S3_IO_POOL_H_
+#define VERB_S3_IO_POOL_H_
 
 #include <condition_variable>
 #include <cstddef>
@@ -20,7 +20,7 @@
 #include "s3_config.h"
 #include "s3_connection.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // Runs jobs in the order in which they come, as many at a time as there are
 // threads.
@@ -56,6 +56,6 @@ class IoPool {
   std::vector<std::jthread> threads_;
 };
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_IO_POOL_H_
+#endif  // VERB_S3_IO_POOL_H_

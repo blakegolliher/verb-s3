@@ -12,8 +12,8 @@
 //   CheckAfterUpload()  the file still has to be the same, again
 //
 // If the run ends earlier, object_state() says what is left to do.
-#ifndef VERBS3_FILE_UPLOAD_H_
-#define VERBS3_FILE_UPLOAD_H_
+#ifndef VERB_S3_FILE_UPLOAD_H_
+#define VERB_S3_FILE_UPLOAD_H_
 
 #include <atomic>
 #include <cstddef>
@@ -28,7 +28,7 @@
 #include "s3_url.h"
 #include "source.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // What is known about the object of a file.
 enum class ObjectState {
@@ -133,6 +133,6 @@ class FileUpload {
   ObjectState object_state_ = ObjectState::kNotStored;
 };
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_FILE_UPLOAD_H_
+#endif  // VERB_S3_FILE_UPLOAD_H_

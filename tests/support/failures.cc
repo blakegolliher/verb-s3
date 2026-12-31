@@ -17,7 +17,7 @@
 #include <system_error>
 #include <thread>
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // The function whose calls are counted.
@@ -105,10 +105,10 @@ Resources LiveResources() {
   return {mapped_bytes, reserved_bytes, multi_handles, easy_handles};
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-using verbs3::FailingFunction;
-using verbs3::MustFail;
+using verb_s3::FailingFunction;
+using verb_s3::MustFail;
 
 // The linker sends calls of f() to __wrap_f(), and calls of __real_f() to f().
 //
@@ -143,17 +143,17 @@ void* __wrap_mmap(void* address, size_t size, int protection, int flags, int fd,
   if (result != MAP_FAILED) {
     const auto bytes = static_cast<int64_t>(size);
     if (reserve) {
-      verbs3::mapped_bytes -= bytes;
-      verbs3::reserved_bytes += bytes;
+      verb_s3::mapped_bytes -= bytes;
+      verb_s3::reserved_bytes += bytes;
     } else {
-      verbs3::mapped_bytes += bytes;
+      verb_s3::mapped_bytes += bytes;
     }
   }
   return result;
 }
 
 int __wrap_munmap(void* address, size_t size) {
-  verbs3::mapped_bytes -= static_cast<int64_t>(size);
+  verb_s3::mapped_bytes -= static_cast<int64_t>(size);
   return __real_munmap(address, size);
 }
 
@@ -161,12 +161,12 @@ CURLM* __wrap_curl_multi_init() {
   if (MustFail(FailingFunction::kMultiInit)) {
     return nullptr;
   }
-  ++verbs3::multi_handles;
+  ++verb_s3::multi_handles;
   return __real_curl_multi_init();
 }
 
 CURLMcode __wrap_curl_multi_cleanup(CURLM* handle) {
-  --verbs3::multi_handles;
+  --verb_s3::multi_handles;
   return __real_curl_multi_cleanup(handle);
 }
 
@@ -174,12 +174,12 @@ CURL* __wrap_curl_easy_init() {
   if (MustFail(FailingFunction::kEasyInit)) {
     return nullptr;
   }
-  ++verbs3::easy_handles;
+  ++verb_s3::easy_handles;
   return __real_curl_easy_init();
 }
 
 void __wrap_curl_easy_cleanup(CURL* handle) {
-  --verbs3::easy_handles;
+  --verb_s3::easy_handles;
   __real_curl_easy_cleanup(handle);
 }
 

@@ -22,7 +22,7 @@
 #include "support/fake_store.h"
 #include "support/testing.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // The same time twice.
@@ -267,4 +267,4 @@ TEST(TextHasItsUnitAndDenominator) {
 }
 
 }  // namespace
-}  // namespace verbs3
+}  // namespace verb_s3

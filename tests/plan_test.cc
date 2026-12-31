@@ -32,7 +32,7 @@
 #include "support/testing.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 constexpr uint64_t kPart = 128 * kMib;
@@ -318,7 +318,7 @@ bool SuitsTheDemand(const BufferPlan& plan, const BufferDemand& demand) {
           concurrency == std::min(wanted_concurrency, useful_concurrency));
 }
 
-// Returns true if nobody but verbs3 decides about the size of this plan, and a
+// Returns true if nobody but verb-s3 decides about the size of this plan, and a
 // single request would fit.
 bool CouldBeSmaller(BufferDemand demand, const MemoryLimits& limits) {
   if (demand.threads != 0 || demand.concurrency != 0) {
@@ -453,4 +453,4 @@ TEST(ReplacingFailedBuffersStaysWithinThePlan) {
 }
 
 }  // namespace
-}  // namespace verbs3
+}  // namespace verb_s3

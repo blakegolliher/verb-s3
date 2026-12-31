@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
-// What verbs3 believes about the memory of this machine is what the kernel
+// What verb-s3 believes about the memory of this machine is what the kernel
 // says, and nothing is made up if the kernel doesn't say it.
 #include "memory_limits.h"
 
@@ -21,7 +21,7 @@
 #include "support/testing.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // Returns the result as text, so that a failed check can show it.
@@ -97,4 +97,4 @@ TEST(AUserNamespaceDoesNotLiftTheLimit) {
 }
 
 }  // namespace
-}  // namespace verbs3
+}  // namespace verb_s3

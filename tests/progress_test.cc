@@ -23,7 +23,7 @@
 #include "support/testing.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 constexpr uint64_t kGigabyte = 1'000'000'000;
@@ -143,4 +143,4 @@ TEST(ATerminalHasOneLineThatStays) {
 }
 
 }  // namespace
-}  // namespace verbs3
+}  // namespace verb_s3

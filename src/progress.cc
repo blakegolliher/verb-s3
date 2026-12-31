@@ -12,7 +12,7 @@
 
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // The seconds between two lines, on a terminal and elsewhere.
@@ -75,4 +75,4 @@ std::string ProgressLine::Text(uint64_t bytes, size_t files,
       average_rate / 1.0e9, files, totals_.total_files);
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

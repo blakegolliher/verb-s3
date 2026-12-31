@@ -8,7 +8,7 @@
 
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 std::string RetryText(const RetryStats& stats) {
   if (stats.retries == 0) {
@@ -66,4 +66,4 @@ std::string SlotTimeText(const RunStats& stats) {
   return text;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

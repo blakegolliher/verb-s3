@@ -8,12 +8,12 @@
 // After Ctrl-C a command deletes what it left unfinished, and exits with code
 // 130. What is already published stays: an uploaded object, also if it isn't
 // verified yet, or a downloaded file with its final name.
-#ifndef VERBS3_INTERRUPT_H_
-#define VERBS3_INTERRUPT_H_
+#ifndef VERB_S3_INTERRUPT_H_
+#define VERB_S3_INTERRUPT_H_
 
 #include "cancel.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 static_assert(CancelFlag::is_always_lock_free, "The signal handler sets one.");
 
@@ -34,6 +34,6 @@ void InstallSignalHandlers();
 // Throws Interrupted if `interrupted` is set.
 void ThrowIfInterrupted();
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_INTERRUPT_H_
+#endif  // VERB_S3_INTERRUPT_H_

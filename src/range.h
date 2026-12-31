@@ -4,8 +4,8 @@
 // What a download asks for, and whether that is what the server sent. Whether
 // all of the bytes arrived is another question, see PayloadProblem() in
 // answer.h.
-#ifndef VERBS3_RANGE_H_
-#define VERBS3_RANGE_H_
+#ifndef VERB_S3_RANGE_H_
+#define VERB_S3_RANGE_H_
 
 #include <cstdint>
 #include <optional>
@@ -17,7 +17,7 @@
 #include "s3_operations.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // A part of one version of an object, for downloads in several requests.
 struct ObjectRange {
@@ -62,6 +62,6 @@ struct ContentRange {
 // if any of it is missing, unknown or impossible.
 std::optional<ContentRange> ParseContentRange(std::string_view text);
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_RANGE_H_
+#endif  // VERB_S3_RANGE_H_

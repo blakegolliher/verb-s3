@@ -5,8 +5,8 @@
 // prove anything about RDMA. Their logic also runs offline, in
 // tests/hardware_model_test.cc, against a fake store and a fake NIC: that shows
 // what they do to a bucket.
-#ifndef VERBS3_TESTS_HARDWARE_HARDWARE_TESTS_H_
-#define VERBS3_TESTS_HARDWARE_HARDWARE_TESTS_H_
+#ifndef VERB_S3_TESTS_HARDWARE_HARDWARE_TESTS_H_
+#define VERB_S3_TESTS_HARDWARE_HARDWARE_TESTS_H_
 
 #include <cstddef>
 #include <functional>
@@ -21,7 +21,7 @@
 #include "s3_url.h"
 #include "session.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // Where a test runs. It doesn't own what the pointers lead to.
 struct TestTarget {
@@ -60,6 +60,6 @@ TestTarget TargetOf(const Session& session, const S3Url& parent);
 // the exit code, which is kInterruptedExitCode after Ctrl-C.
 int HardwareTestMain(const char* name, const std::function<bool()>& test);
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_TESTS_HARDWARE_HARDWARE_TESTS_H_
+#endif  // VERB_S3_TESTS_HARDWARE_HARDWARE_TESTS_H_

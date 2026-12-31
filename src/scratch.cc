@@ -9,7 +9,7 @@
 #include "s3_operations.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 void RequireUnversionedBucket(S3Connection& connection,
                               const std::string& bucket,
@@ -39,4 +39,4 @@ void RefuseVersionedBucket(const std::string& reason) {
               "are deleted. Use a bucket without versioning.");
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

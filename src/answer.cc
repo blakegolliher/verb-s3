@@ -14,7 +14,7 @@
 #include "s3_message.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // Returns the reason why this success isn't the one that the request needs.
@@ -232,4 +232,4 @@ bool CanAskAgain(Answer answer, const S3Response& response) {
   return answer == Answer::kUnclear || answer == Answer::kTransientError;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

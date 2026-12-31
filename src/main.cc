@@ -11,7 +11,7 @@
 #include "options.h"
 #include "sync.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // Runs the command. Returns the exit code of the program.
@@ -29,13 +29,13 @@ int Run(const Options& options) {
       std::fputs(Usage().c_str(), stdout);
       return 0;
     case Command::kVersion:
-      std::printf("verbs3 %s\n", VERBS3_VERSION);
+      std::printf("verb-s3 %s\n", VERB_S3_VERSION);
       return 0;
     case Command::kNone:
       break;
   }
   if (!options.arguments.empty()) {
-    std::fprintf(stderr, "verbs3: unknown command '%s'\n\n",
+    std::fprintf(stderr, "verb-s3: unknown command '%s'\n\n",
                  options.arguments.front().c_str());
   }
   std::fputs(Usage().c_str(), stderr);
@@ -43,16 +43,16 @@ int Run(const Options& options) {
 }
 
 }  // namespace
-}  // namespace verbs3
+}  // namespace verb_s3
 
 int main(int argc, char** argv) {
-  verbs3::InstallSignalHandlers();
+  verb_s3::InstallSignalHandlers();
   try {
-    return verbs3::Run(verbs3::ParseArguments({argv + 1, argv + argc}));
+    return verb_s3::Run(verb_s3::ParseArguments({argv + 1, argv + argc}));
   } catch (const std::exception& e) {
     std::fflush(stdout);
-    std::fprintf(stderr, "verbs3: %s\n", e.what());
-    return verbs3::interrupted ? verbs3::kInterruptedExitCode
-                               : verbs3::kFailureExitCode;
+    std::fprintf(stderr, "verb-s3: %s\n", e.what());
+    return verb_s3::interrupted ? verb_s3::kInterruptedExitCode
+                                : verb_s3::kFailureExitCode;
   }
 }

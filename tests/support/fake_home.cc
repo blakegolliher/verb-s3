@@ -5,7 +5,7 @@
 #include <cstdlib>
 #include <string>
 
-namespace verbs3 {
+namespace verb_s3 {
 
 FakeHome::FakeHome() {
   for (const char* const name :
@@ -27,4 +27,4 @@ void FakeHome::SetKeys() const {
   Set("AWS_SECRET_ACCESS_KEY", "fake");
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

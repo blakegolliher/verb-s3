@@ -2,15 +2,15 @@
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // Moves threads to the CPUs and the memory that are close to the NICs.
-#ifndef VERBS3_NUMA_H_
-#define VERBS3_NUMA_H_
+#ifndef VERB_S3_NUMA_H_
+#define VERB_S3_NUMA_H_
 
 #include <string>
 #include <vector>
 
 #include "nic.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // Keeps the calling thread, and so all threads that it starts later and the
 // memory that they touch first, on the NUMA node of the NICs. Uses only CPUs
@@ -21,6 +21,6 @@ namespace verbs3 {
 void StayCloseTo(const std::vector<Nic>& nics,
                  const std::string& sysfs = "/sys");
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_NUMA_H_
+#endif  // VERB_S3_NUMA_H_

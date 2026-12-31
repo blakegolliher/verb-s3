@@ -5,8 +5,8 @@
 // server in a token. The rest is passive. Every NIC gets a DC target, through
 // which the server reads and writes that memory by itself. Nothing is sent,
 // received or polled for here.
-#ifndef VERBS3_RDMA_H_
-#define VERBS3_RDMA_H_
+#ifndef VERB_S3_RDMA_H_
+#define VERB_S3_RDMA_H_
 
 #include <cstddef>
 #include <cstdint>
@@ -18,7 +18,7 @@
 #include "nic.h"
 #include "protocol.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // What the user can choose for the DC targets.
 struct RdmaSettings {
@@ -76,6 +76,6 @@ std::unique_ptr<Rdma> OpenRdma(const std::vector<Nic>& nics,
 // missing.
 void RequireRdmaLibraries();
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_RDMA_H_
+#endif  // VERB_S3_RDMA_H_

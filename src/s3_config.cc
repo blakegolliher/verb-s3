@@ -14,7 +14,7 @@
 #include "endpoint.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // The settings of a profile, by name.
@@ -157,4 +157,4 @@ S3Config LoadS3Config(const std::string& endpoints,
   return config;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

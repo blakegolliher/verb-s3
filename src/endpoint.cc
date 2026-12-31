@@ -18,7 +18,7 @@
 
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 constexpr std::string_view kHttpScheme = "http://";
@@ -164,4 +164,4 @@ std::vector<Path> FindPaths(const std::string& endpoint_urls) {
   return SpreadOverEndpoints(paths_of_endpoints);
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

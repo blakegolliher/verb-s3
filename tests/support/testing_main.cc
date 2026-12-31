@@ -7,5 +7,5 @@
 #include "support/testing.h"
 
 int main(int argc, char** argv) {
-  return verbs3::testing::RunTests(argc, argv);
+  return verb_s3::testing::RunTests(argc, argv);
 }

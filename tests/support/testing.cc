@@ -22,7 +22,7 @@
 
 #include "util.h"
 
-namespace verbs3::testing {
+namespace verb_s3::testing {
 namespace {
 
 // What TEST() makes known.
@@ -257,4 +257,4 @@ int RunTests(int argc, char** argv) {
   return totals.skipped > 0 ? kSkippedExitCode : 0;
 }
 
-}  // namespace verbs3::testing
+}  // namespace verb_s3::testing

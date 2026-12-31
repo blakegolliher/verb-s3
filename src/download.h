@@ -2,8 +2,8 @@
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // Downloads an object into a file.
-#ifndef VERBS3_DOWNLOAD_H_
-#define VERBS3_DOWNLOAD_H_
+#ifndef VERB_S3_DOWNLOAD_H_
+#define VERB_S3_DOWNLOAD_H_
 
 #include <string>
 
@@ -12,7 +12,7 @@
 #include "s3_url.h"
 #include "session.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // Downloads one object. Only when all of it has arrived, the file at `path`
 // gets replaced, or appears if there is none. Throws Error or Interrupted, and
@@ -20,6 +20,6 @@ namespace verbs3 {
 RunStats DownloadObject(const Options& options, const Session& session,
                         const S3Url& from, const std::string& path);
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_DOWNLOAD_H_
+#endif  // VERB_S3_DOWNLOAD_H_

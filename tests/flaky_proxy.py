@@ -33,7 +33,7 @@ import urllib.parse
 
 END_OF_HEAD = b"\r\n\r\n"
 END_OF_CHUNKS = b"0\r\n\r\n"
-# verbs3 sends a request at most four times. So it always has to get through.
+# verb-s3 sends a request at most four times. So it always has to get through.
 MAX_FAULTS_PER_REQUEST = 2
 
 

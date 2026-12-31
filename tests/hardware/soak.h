@@ -4,15 +4,15 @@
 // Mixed uploads and downloads for a long time, with every byte verified.
 // Every slot owns some objects. It keeps overwriting them with new contents and
 // reads random ranges back, so stale, misplaced and missing data are noticed.
-#ifndef VERBS3_TESTS_HARDWARE_SOAK_H_
-#define VERBS3_TESTS_HARDWARE_SOAK_H_
+#ifndef VERB_S3_TESTS_HARDWARE_SOAK_H_
+#define VERB_S3_TESTS_HARDWARE_SOAK_H_
 
 #include <cstddef>
 
 #include "hardware/hardware_tests.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // How long a run takes, and how much it does at the same time.
 struct SoakSettings {
@@ -26,6 +26,6 @@ struct SoakSettings {
 // Throws Error if it can't start.
 bool RunSoakTest(const TestTarget& target, const SoakSettings& settings);
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_TESTS_HARDWARE_SOAK_H_
+#endif  // VERB_S3_TESTS_HARDWARE_SOAK_H_

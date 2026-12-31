@@ -3,8 +3,8 @@
 //
 // What the ports of the NICs counted, from sysfs. A port counts everything that
 // goes through it, so other traffic shows up here, too.
-#ifndef VERBS3_COUNTERS_H_
-#define VERBS3_COUNTERS_H_
+#ifndef VERB_S3_COUNTERS_H_
+#define VERB_S3_COUNTERS_H_
 
 #include <cstdint>
 #include <map>
@@ -14,7 +14,7 @@
 
 #include "nic.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // What the counters of a port said at some moment.
 struct PortCounters {
@@ -51,6 +51,6 @@ std::vector<PortChanges> ChangesBetween(const std::vector<PortCounters>& before,
 std::string CounterText(const std::vector<PortChanges>& changes,
                         const std::string& period);
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_COUNTERS_H_
+#endif  // VERB_S3_COUNTERS_H_

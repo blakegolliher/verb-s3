@@ -18,7 +18,7 @@
 #include "s3_config.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // Returns the number for the user.
@@ -98,4 +98,4 @@ BufferPlan Session::Plan(uint64_t request_size, uint64_t requests) const {
   return PlanBuffers(demand, CurrentMemoryLimits());
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

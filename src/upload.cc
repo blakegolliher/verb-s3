@@ -32,7 +32,7 @@
 #include "transfer.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // How long the cleanup after a failed upload may take, for all files together.
@@ -194,7 +194,7 @@ void UploadSource::ReportDoubts() const noexcept {
     upload->PrintDoubt();
   }
   if (small_files > kMaxNamed) {
-    std::fprintf(stderr, "verbs3: the same goes for %zu more uploads\n",
+    std::fprintf(stderr, "verb-s3: the same goes for %zu more uploads\n",
                  small_files - kMaxNamed);
   }
 }
@@ -208,7 +208,7 @@ void UploadSource::ReportChanges(const std::string& shown) const noexcept {
       upload->CheckAfterUpload();
     } catch (const std::exception& e) {
       if (e.what() != shown) {
-        std::fprintf(stderr, "verbs3: %s\n", e.what());
+        std::fprintf(stderr, "verb-s3: %s\n", e.what());
       }
     }
   }
@@ -237,11 +237,11 @@ void UploadSource::Abort(
       connection->CancelAt(Now() + kAbortSeconds);
     }
     AbortUpload(*connection, to_.bucket, upload.key(), upload.upload_id());
-    std::fprintf(stderr, "verbs3: aborted the unfinished upload of %s\n", key);
+    std::fprintf(stderr, "verb-s3: aborted the unfinished upload of %s\n", key);
   } catch (const std::exception& e) {
     std::fprintf(
         stderr,
-        "verbs3: could NOT abort the upload of s3://%s/%s, upload ID %s: %s\n",
+        "verb-s3: could NOT abort the upload of s3://%s/%s, upload ID %s: %s\n",
         to_.bucket.c_str(), key, id, e.what());
   }
 }
@@ -286,4 +286,4 @@ void AskAfterUpload(const std::function<void()>& ask) {
   }
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

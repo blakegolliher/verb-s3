@@ -20,7 +20,7 @@
 #include "interrupt.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // Returns true if both are the same moment.
@@ -216,4 +216,4 @@ size_t FileSet::RemoveUnchanged(const std::vector<bool>& can_skip) {
   return removed;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

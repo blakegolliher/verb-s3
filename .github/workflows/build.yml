@@ -79,13 +79,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: The tag must match the version in CMakeLists.txt
         if: startsWith(github.ref, 'refs/tags/v')
-        run: grep -qF "project(verbs3 VERSION ${GITHUB_REF_NAME#v} " CMakeLists.txt
+        run: grep -qF "project(verb-s3 VERSION ${GITHUB_REF_NAME#v} " CMakeLists.txt
       - run: packaging/build.sh
-      - run: VERBOSE=1 packaging/verify.sh dist/verbs3-*.tar.gz
+      - run: VERBOSE=1 packaging/verify.sh dist/verb-s3-*.tar.gz
       # With the binary that people download. It has other versions of the libraries than the one of the job "test".
       - run: sudo apt-get update && sudo apt-get install -y python3-botocore
-      - run: mkdir release && tar -xzf dist/verbs3-*.tar.gz -C release --strip-components=1
-      - run: VERBS3=release/verbs3 python3 tests/cli/run.py
+      - run: mkdir release && tar -xzf dist/verb-s3-*.tar.gz -C release --strip-components=1
+      - run: VERB_S3=release/verb-s3 python3 tests/cli/run.py
       # What gets published has to be what was built and tested.
       - run: cd dist && sha256sum --check --strict SHA256SUMS
       # A draft, because these runners have no RDMA NIC. See RELEASING.md for what has to happen next.
@@ -94,5 +94,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: >
-          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "verbs3 ${GITHUB_REF_NAME#v}"
-          --generate-notes dist/verbs3-*.tar.gz dist/SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "verb-s3 ${GITHUB_REF_NAME#v}"
+          --generate-notes dist/verb-s3-*.tar.gz dist/SHA256SUMS

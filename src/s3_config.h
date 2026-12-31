@@ -2,8 +2,8 @@
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // Where the store is, and as whom to use it.
-#ifndef VERBS3_S3_CONFIG_H_
-#define VERBS3_S3_CONFIG_H_
+#ifndef VERB_S3_S3_CONFIG_H_
+#define VERB_S3_S3_CONFIG_H_
 
 #include <string>
 #include <vector>
@@ -11,7 +11,7 @@
 #include "endpoint.h"
 #include "notes.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // The keys of one user of the store.
 struct Credentials {
@@ -66,6 +66,6 @@ S3Config LoadS3Config(const std::string& endpoints,
                       const std::string& profile_option,
                       const std::string& region);
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_S3_CONFIG_H_
+#endif  // VERB_S3_S3_CONFIG_H_

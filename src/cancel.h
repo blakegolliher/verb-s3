@@ -5,15 +5,15 @@
 // long looks at a flag: requests, waiting, disk access. Whoever starts the work
 // chooses the flag. The engine has one more of its own for each run, which it
 // also sets after an error. interrupt.h has the flag that Ctrl-C sets.
-#ifndef VERBS3_CANCEL_H_
-#define VERBS3_CANCEL_H_
+#ifndef VERB_S3_CANCEL_H_
+#define VERB_S3_CANCEL_H_
 
 #include <atomic>
 #include <string>
 
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // Tells work that takes long to end early. Any thread can set it.
 using CancelFlag = std::atomic<bool>;
@@ -34,6 +34,6 @@ inline constexpr int kMaxAttempts = 4;
 // ones: 0.1, 0.4, 1.6, and then 5 every time.
 double RetryDelay(int failures);
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_CANCEL_H_
+#endif  // VERB_S3_CANCEL_H_

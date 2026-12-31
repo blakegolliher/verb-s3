@@ -30,7 +30,7 @@
 #include "support/testing.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // By key, their contents.
@@ -493,4 +493,4 @@ TEST(CommandPrintsItsNotes) {
 }
 
 }  // namespace
-}  // namespace verbs3
+}  // namespace verb_s3

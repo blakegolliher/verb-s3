@@ -2,15 +2,15 @@
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // What an engine measures in a run, and how the user gets to see it.
-#ifndef VERBS3_RUN_STATS_H_
-#define VERBS3_RUN_STATS_H_
+#ifndef VERB_S3_RUN_STATS_H_
+#define VERB_S3_RUN_STATS_H_
 
 #include <cstddef>
 #include <cstdint>
 #include <string>
 #include <vector>
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // How often requests failed for a reason that passed.
 struct RetryStats {
@@ -58,6 +58,6 @@ struct RunStats {
 // Returns several lines for the user, or nothing if nothing was measured.
 std::string SlotTimeText(const RunStats& stats);
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_RUN_STATS_H_
+#endif  // VERB_S3_RUN_STATS_H_

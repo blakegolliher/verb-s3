@@ -12,7 +12,7 @@
 #include "source.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 std::string Describe(const Task& task) {
   const S3Request& request = task.request;
@@ -50,4 +50,4 @@ std::string RequestNote(const Task& task, const S3Response& response,
   return text;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

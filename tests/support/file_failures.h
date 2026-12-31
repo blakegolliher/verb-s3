@@ -4,12 +4,12 @@
 // Makes calls for files fail on demand. It replaces these functions with the
 // linker option --wrap, so the code under test has no traces of it. See
 // CMakeLists.txt.
-#ifndef VERBS3_TESTS_SUPPORT_FILE_FAILURES_H_
-#define VERBS3_TESTS_SUPPORT_FILE_FAILURES_H_
+#ifndef VERB_S3_TESTS_SUPPORT_FILE_FAILURES_H_
+#define VERB_S3_TESTS_SUPPORT_FILE_FAILURES_H_
 
 #include <cstddef>
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // The functions that can fail.
 enum class FileCall {
@@ -59,6 +59,6 @@ int TimesClosed();
 // action that is still waiting for its call is forgotten.
 void BeforeFileCall(FileCall call, void (*action)());
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_TESTS_SUPPORT_FILE_FAILURES_H_
+#endif  // VERB_S3_TESTS_SUPPORT_FILE_FAILURES_H_

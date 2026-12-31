@@ -26,7 +26,7 @@
 #include "s3_message.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // The size of the test object.
@@ -338,4 +338,4 @@ CheckResult CheckPath(const CheckTarget& target, size_t path_index) {
   return PathCheck(&target, path_index).Run();
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

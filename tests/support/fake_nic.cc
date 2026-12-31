@@ -17,7 +17,7 @@
 #include "rdma.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 constexpr size_t kNicCount = 2;
@@ -173,4 +173,4 @@ size_t FakeNic::live_registrations() const {
   return ranges_.size();
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

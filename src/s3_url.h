@@ -2,13 +2,13 @@
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // How the user names buckets and objects: s3://bucket/key
-#ifndef VERBS3_S3_URL_H_
-#define VERBS3_S3_URL_H_
+#ifndef VERB_S3_S3_URL_H_
+#define VERB_S3_S3_URL_H_
 
 #include <string>
 #include <string_view>
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // The parts of an S3 URL.
 struct S3Url {
@@ -28,6 +28,6 @@ S3Url ParseS3Url(const std::string& url);
 // Does the same, but the key of the result is empty or ends with '/'.
 S3Url ParseS3Prefix(const std::string& url);
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_S3_URL_H_
+#endif  // VERB_S3_S3_URL_H_

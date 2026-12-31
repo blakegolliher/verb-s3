@@ -10,7 +10,7 @@
 
 #include "support/testing.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // Returns the text of this child of the root element, without spaces around it.
@@ -131,4 +131,4 @@ TEST(EscapedTextComesBack) {
 }
 
 }  // namespace
-}  // namespace verbs3
+}  // namespace verb_s3

@@ -22,7 +22,7 @@
 #include "source.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 constexpr size_t kPage = 4096;
@@ -315,4 +315,4 @@ bool RunFaultsTest(const TestTarget& target, const FaultsSettings& settings) {
   });
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

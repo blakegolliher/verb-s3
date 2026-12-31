@@ -2,8 +2,8 @@
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // What the commands that move data have in common.
-#ifndef VERBS3_TRANSFER_H_
-#define VERBS3_TRANSFER_H_
+#ifndef VERB_S3_TRANSFER_H_
+#define VERB_S3_TRANSFER_H_
 
 #include <cstddef>
 #include <cstdint>
@@ -23,7 +23,7 @@
 #include "session.h"
 #include "source.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // How much there is to transfer, and in which pieces.
 struct Workload {
@@ -71,6 +71,6 @@ void PrintLimit(const BufferPlan& plan);
 void PrintResult(const std::string& verb, const RunStats& stats,
                  Transport transport, size_t file_count);
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_TRANSFER_H_
+#endif  // VERB_S3_TRANSFER_H_

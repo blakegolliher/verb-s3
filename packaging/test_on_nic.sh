@@ -5,10 +5,10 @@
 # Tests a release archive on a host with a ConnectX NIC, against a bucket with
 # S3 over RDMA.
 #
-# Usage: packaging/test_on_nic.sh verbs3-<version>-linux-x86_64.tar.gz
+# Usage: packaging/test_on_nic.sh verb-s3-<version>-linux-x86_64.tar.gz
 #            s3://bucket/prefix/
 #
-# "verbs3 check" and "verbs3 bench" run in a clean container, where no NVIDIA
+# "verb-s3 check" and "verb-s3 bench" run in a clean container, where no NVIDIA
 # library exists. The correctness tests run on the host, because they need the
 # aws command. Needs AWS_PROFILE and AWS_ENDPOINT_URL, docker (or set
 # DOCKER=podman), and 10 GiB of space in the directory for temporary files,
@@ -24,7 +24,7 @@
 set -uo pipefail
 
 readonly DOCKER="${DOCKER:-docker}"
-readonly IMAGE=verbs3-nic-test
+readonly IMAGE=verb-s3-nic-test
 readonly STORE_GROUPS=(sizes sync interrupt errors retries notoken tls bench)
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 readonly HERE
@@ -106,9 +106,9 @@ test_in_container() {
   echo "== NVIDIA libraries in the container"
   run_in_container bash -c "${FIND_LIBRARIES}" || failed=1
   echo "== check"
-  run_in_container /v/verbs3 check "${PREFIX}/check/" || failed=1
+  run_in_container /v/verb-s3 check "${PREFIX}/check/" || failed=1
   echo "== bench"
-  run_in_container /v/verbs3 bench "${PREFIX}/bench/" --compare || failed=1
+  run_in_container /v/verb-s3 bench "${PREFIX}/bench/" --compare || failed=1
 }
 
 # Runs all groups of tests/store.sh at the same time, and waits for all of them,
@@ -133,7 +133,7 @@ test_on_host() {
   # Those that still run, with the indexes of STORE_GROUPS.
   local -a pids=()
   for group in "${STORE_GROUPS[@]}"; do
-    "${HERE}/tests/store.sh" "${FILES}/verbs3" "${PREFIX}/${group}" \
+    "${HERE}/tests/store.sh" "${FILES}/verb-s3" "${PREFIX}/${group}" \
       "${FILES}" "${group}" > "${FILES}/${group}.log" 2>&1 &
     pids+=($!)
   done

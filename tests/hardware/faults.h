@@ -5,15 +5,15 @@
 // notices every time. One request in five gets a token that claims the whole
 // buffer although only a part of it, or nothing, is registered. The server can
 // then move only that part. All data is compared byte for byte at the end.
-#ifndef VERBS3_TESTS_HARDWARE_FAULTS_H_
-#define VERBS3_TESTS_HARDWARE_FAULTS_H_
+#ifndef VERB_S3_TESTS_HARDWARE_FAULTS_H_
+#define VERB_S3_TESTS_HARDWARE_FAULTS_H_
 
 #include <cstddef>
 
 #include "hardware/hardware_tests.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // How much a run moves.
 struct FaultsSettings {
@@ -27,6 +27,6 @@ struct FaultsSettings {
 // Throws Error if it can't start.
 bool RunFaultsTest(const TestTarget& target, const FaultsSettings& settings);
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_TESTS_HARDWARE_FAULTS_H_
+#endif  // VERB_S3_TESTS_HARDWARE_FAULTS_H_

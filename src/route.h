@@ -12,8 +12,8 @@
 // That is an address and not a cable. The routing policy of the system can send
 // packets with this address out through another port, and a bond decides by
 // itself which of its ports it uses. No program can see that from here.
-#ifndef VERBS3_ROUTE_H_
-#define VERBS3_ROUTE_H_
+#ifndef VERB_S3_ROUTE_H_
+#define VERB_S3_ROUTE_H_
 
 #include <functional>
 #include <string>
@@ -22,7 +22,7 @@
 #include "endpoint.h"
 #include "nic.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // Returns the NICs of a comma-separated list of names, such as "mlx5_1", and
 // IPv4 addresses. Throws Error if one of them is unknown, if it could mean more
@@ -51,6 +51,6 @@ Routes FollowRoutes(
     const std::vector<Path>& servers, const std::vector<Nic>& available,
     const std::function<std::string(const std::string&)>& local_address);
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_ROUTE_H_
+#endif  // VERB_S3_ROUTE_H_

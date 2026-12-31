@@ -20,7 +20,7 @@
 #include "transfer.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // How many paths had which problem.
@@ -101,4 +101,4 @@ int RunCheck(const Options& options) {
   return summary.failed > 0 || summary.objects_left > 0 ? kFailureExitCode : 0;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

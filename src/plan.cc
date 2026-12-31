@@ -13,7 +13,7 @@
 #include "protocol.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // The queues of a NIC are locked memory, too: a few pages. This is an estimate
@@ -39,7 +39,7 @@ uint64_t BufferSizeFor(uint64_t request_size) {
 struct Room {
   // Into 90% of the memory. The rest is for everything that isn't a buffer.
   uint64_t in_memory = UINT64_MAX;
-  // Into half of it. verbs3 doesn't take more on its own, because other
+  // Into half of it. verb-s3 doesn't take more on its own, because other
   // programs may need the memory a moment later.
   uint64_t in_half_of_memory = UINT64_MAX;
   uint64_t in_locked_memory = UINT64_MAX;
@@ -185,4 +185,4 @@ BufferPlan PlanBuffers(const BufferDemand& demand, const MemoryLimits& limits) {
   return plan;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

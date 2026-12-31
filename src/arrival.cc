@@ -9,7 +9,7 @@
 
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // Returns a number that is different every time.
@@ -73,4 +73,4 @@ size_t UnchangedStamps(const char* buffer, size_t size, uint64_t seed) {
   return unchanged;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

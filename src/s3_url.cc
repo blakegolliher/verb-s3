@@ -8,7 +8,7 @@
 
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 constexpr std::string_view kScheme = "s3://";
@@ -45,4 +45,4 @@ S3Url ParseS3Prefix(const std::string& url) {
   return result;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

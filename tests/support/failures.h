@@ -4,12 +4,12 @@
 // Makes calls to the system and to libcurl fail on demand, and counts what was
 // acquired and not released. It replaces these functions with the linker option
 // --wrap, so the code under test has no traces of it. See CMakeLists.txt.
-#ifndef VERBS3_TESTS_SUPPORT_FAILURES_H_
-#define VERBS3_TESTS_SUPPORT_FAILURES_H_
+#ifndef VERB_S3_TESTS_SUPPORT_FAILURES_H_
+#define VERB_S3_TESTS_SUPPORT_FAILURES_H_
 
 #include <cstdint>
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // The functions that can fail.
 enum class FailingFunction {
@@ -72,6 +72,6 @@ struct Resources {
 // Returns what exists at this moment.
 Resources LiveResources();
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_TESTS_SUPPORT_FAILURES_H_
+#endif  // VERB_S3_TESTS_SUPPORT_FAILURES_H_

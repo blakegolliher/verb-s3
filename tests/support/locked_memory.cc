@@ -12,7 +12,7 @@
 
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 void SetLockLimit(uint64_t bytes) {
   const rlimit limit = {bytes, bytes};
@@ -26,4 +26,4 @@ bool TryToLock(const void* memory, size_t size) {
   return syscall(SYS_mlock, memory, size) == 0;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

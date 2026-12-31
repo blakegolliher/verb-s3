@@ -21,7 +21,7 @@
 #include "source.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // Raises the number to `minimum` if it is less.
@@ -42,7 +42,7 @@ BenchSource::BenchSource(const S3Url& url, const Setup& setup)
       counts_(setup.slot_count) {}
 
 std::string BenchSource::PrefixOf(const S3Url& url, uint64_t seed) {
-  return url.key + StrFormat("verbs3-bench-%016" PRIx64 "/", seed);
+  return url.key + StrFormat("verb-s3-bench-%016" PRIx64 "/", seed);
 }
 
 std::string BenchSource::KeyOf(size_t object) const {
@@ -191,4 +191,4 @@ std::string BenchSource::DataProblem(const Task& task,
        has_mark ? "" : "reported success, but delivered the wrong data"});
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

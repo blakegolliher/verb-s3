@@ -17,7 +17,7 @@
 #include "thread.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // Returns the time in seconds.
@@ -102,4 +102,4 @@ std::optional<CpuCores> CpuSampler::Wait() {
   return CoresBetween(before_, after_);
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

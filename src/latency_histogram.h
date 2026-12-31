@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
-#ifndef VERBS3_LATENCY_HISTOGRAM_H_
-#define VERBS3_LATENCY_HISTOGRAM_H_
+#ifndef VERB_S3_LATENCY_HISTOGRAM_H_
+#define VERB_S3_LATENCY_HISTOGRAM_H_
 
 #include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <vector>
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // Holds the latencies of any number of requests in 36 KiB. It only counts how
 // many there are in each of many small ranges. So a result can differ from the
@@ -56,6 +56,6 @@ class LatencyHistogram {
   uint64_t count_ = 0;
 };
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_LATENCY_HISTOGRAM_H_
+#endif  // VERB_S3_LATENCY_HISTOGRAM_H_

@@ -2,8 +2,8 @@
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // The test of a single path between this machine and the server.
-#ifndef VERBS3_PATH_CHECK_H_
-#define VERBS3_PATH_CHECK_H_
+#ifndef VERB_S3_PATH_CHECK_H_
+#define VERB_S3_PATH_CHECK_H_
 
 #include <cstddef>
 #include <string>
@@ -14,7 +14,7 @@
 #include "s3_config.h"
 #include "s3_url.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // What to test. What the pointers point to must outlive the test.
 struct CheckTarget {
@@ -45,6 +45,6 @@ struct CheckResult {
 // Prints every step. Throws Error if there is no way to go on, or Interrupted.
 CheckResult CheckPath(const CheckTarget& target, size_t path_index);
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_PATH_CHECK_H_
+#endif  // VERB_S3_PATH_CHECK_H_

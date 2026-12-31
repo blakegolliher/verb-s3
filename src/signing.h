@@ -3,8 +3,8 @@
 //
 // Signature Version 4 of S3 requests:
 // https://docs.aws.amazon.com/AmazonS3/latest/developerguide/sig-v4-header-based-auth.html
-#ifndef VERBS3_SIGNING_H_
-#define VERBS3_SIGNING_H_
+#ifndef VERB_S3_SIGNING_H_
+#define VERB_S3_SIGNING_H_
 
 #include <cstddef>
 #include <string>
@@ -13,7 +13,7 @@
 #include "s3_config.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // Returns the text as a part of a URL.
 std::string UriEncode(std::string_view text);
@@ -58,6 +58,6 @@ class Signer {
   std::string key_;
 };
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_SIGNING_H_
+#endif  // VERB_S3_SIGNING_H_

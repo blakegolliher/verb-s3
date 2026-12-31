@@ -33,7 +33,7 @@
 #include "sync.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 constexpr int kThreads = 2;
@@ -418,4 +418,4 @@ TEST(OneFailureDoesNotKeepOtherUploadsFromBeingAborted) {
 }
 
 }  // namespace
-}  // namespace verbs3
+}  // namespace verb_s3

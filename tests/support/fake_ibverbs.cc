@@ -15,7 +15,7 @@
 
 #include "support/fake_verbs.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // The only device. It stands for a NIC, and nobody looks into it.
@@ -67,12 +67,12 @@ bool HasToFail(const std::string& function) {
   return true;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-using verbs3::Create;
-using verbs3::HasToFail;
-using verbs3::Release;
-using verbs3::TheFakeVerbs;
+using verb_s3::Create;
+using verb_s3::HasToFail;
+using verb_s3::Release;
+using verb_s3::TheFakeVerbs;
 
 // verbs.h has macros with these names.
 #undef ibv_query_port
@@ -86,7 +86,7 @@ ibv_device** ibv_get_device_list(int* num_devices) {
   auto* const list =
       Create<ibv_device*>("ibv_get_device_list", "ibv_free_device_list");
   if (list != nullptr) {
-    *list = &verbs3::device;
+    *list = &verb_s3::device;
   }
   return list;
 }
@@ -110,7 +110,7 @@ int ibv_query_port(ibv_context*, uint8_t, _compat_ibv_port_attr* port_attr) {
     return errno;
   }
   auto* const port = reinterpret_cast<ibv_port_attr*>(port_attr);
-  port->lid = verbs3::kFakeLid;
+  port->lid = verb_s3::kFakeLid;
   port->active_mtu = IBV_MTU_1024;
   return 0;
 }
@@ -162,7 +162,7 @@ int ibv_modify_qp(ibv_qp* qp, ibv_qp_attr* attr, int attr_mask) {
 int ibv_destroy_qp(ibv_qp* qp) { return Release(qp, "ibv_destroy_qp"); }
 
 ibv_mr* ibv_reg_mr(ibv_pd*, void* addr, size_t length, int access) {
-  static uint32_t next_key = verbs3::kFirstFakeKey;
+  static uint32_t next_key = verb_s3::kFirstFakeKey;
   ibv_mr* const region = Create<ibv_mr>("ibv_reg_mr", "ibv_dereg_mr");
   if (region != nullptr) {
     region->addr = addr;

@@ -2,8 +2,8 @@
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // Notes that a test can read afterwards.
-#ifndef VERBS3_TESTS_SUPPORT_KEPT_NOTES_H_
-#define VERBS3_TESTS_SUPPORT_KEPT_NOTES_H_
+#ifndef VERB_S3_TESTS_SUPPORT_KEPT_NOTES_H_
+#define VERB_S3_TESTS_SUPPORT_KEPT_NOTES_H_
 
 #include <map>
 #include <mutex>
@@ -12,7 +12,7 @@
 
 #include "notes.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // Keeps the notes, and wants those about requests only if it is told to.
 class KeptNotes : public Notes {
@@ -39,6 +39,6 @@ class KeptNotes : public Notes {
   std::map<NoteKind, std::vector<std::string>> notes_;
 };
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_TESTS_SUPPORT_KEPT_NOTES_H_
+#endif  // VERB_S3_TESTS_SUPPORT_KEPT_NOTES_H_

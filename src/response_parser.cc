@@ -11,7 +11,7 @@
 #include "s3_message.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // Returns the number in a line like "HTTP/1.1 200 OK", or 0 if there is none.
@@ -73,4 +73,4 @@ bool AddBodyPiece(const S3Request& request, const char* data, size_t size,
   return true;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

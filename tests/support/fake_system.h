@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
-#ifndef VERBS3_TESTS_SUPPORT_FAKE_SYSTEM_H_
-#define VERBS3_TESTS_SUPPORT_FAKE_SYSTEM_H_
+#ifndef VERB_S3_TESTS_SUPPORT_FAKE_SYSTEM_H_
+#define VERB_S3_TESTS_SUPPORT_FAKE_SYSTEM_H_
 
 #include <string>
 #include <vector>
@@ -9,7 +9,7 @@
 #include "nic.h"
 #include "support/temporary_directory.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // A directory with what sysfs says about the NICs of a machine.
 class FakeSystem {
@@ -41,6 +41,6 @@ class FakeSystem {
   TemporaryDirectory directory_;
 };
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_TESTS_SUPPORT_FAKE_SYSTEM_H_
+#endif  // VERB_S3_TESTS_SUPPORT_FAKE_SYSTEM_H_

@@ -2,8 +2,8 @@
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // The work of an engine: tasks, and the source that hands them out.
-#ifndef VERBS3_SOURCE_H_
-#define VERBS3_SOURCE_H_
+#ifndef VERB_S3_SOURCE_H_
+#define VERB_S3_SOURCE_H_
 
 #include <cstddef>
 #include <cstdint>
@@ -13,7 +13,7 @@
 #include "s3_connection.h"
 #include "s3_message.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // One S3 request and, for data requests, the object range that moves with it.
 struct Task {
@@ -134,6 +134,6 @@ class Source {
   Source() = default;
 };
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_SOURCE_H_
+#endif  // VERB_S3_SOURCE_H_

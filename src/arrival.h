@@ -16,14 +16,14 @@
 //
 // What it doesn't find: smaller gaps between two stamps, a missing end of 1 to
 // 7 bytes, and wrong data. It is no checksum. Only comparing the content can
-// show that a download is right, as "verbs3 check" does.
-#ifndef VERBS3_ARRIVAL_H_
-#define VERBS3_ARRIVAL_H_
+// show that a download is right, as "verb-s3 check" does.
+#ifndef VERB_S3_ARRIVAL_H_
+#define VERB_S3_ARRIVAL_H_
 
 #include <cstddef>
 #include <cstdint>
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // The size of a stamp in bytes.
 inline constexpr size_t kStampSize = 8;
@@ -45,6 +45,6 @@ uint64_t StampBuffer(char* buffer, size_t size);
 // for StampBuffer().
 size_t UnchangedStamps(const char* buffer, size_t size, uint64_t seed);
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_ARRIVAL_H_
+#endif  // VERB_S3_ARRIVAL_H_

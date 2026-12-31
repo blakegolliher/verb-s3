@@ -2,18 +2,18 @@
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // libibverbs and libmlx5 have to match the user's system, and they may be
-// missing. So verbs3 isn't linked to them but loads them when it needs RDMA.
+// missing. So verb-s3 isn't linked to them but loads them when it needs RDMA.
 // Without them it still starts, can use TCP, and can say which package to
 // install.
-#ifndef VERBS3_VERBS_LOADER_H_
-#define VERBS3_VERBS_LOADER_H_
+#ifndef VERB_S3_VERBS_LOADER_H_
+#define VERB_S3_VERBS_LOADER_H_
 
 #include <infiniband/mlx5dv.h>
 #include <infiniband/verbs.h>
 
-namespace verbs3 {
+namespace verb_s3 {
 
-// All functions of these libraries that verbs3 calls. The names are those of
+// All functions of these libraries that verb-s3 calls. The names are those of
 // the libraries without "ibv_" and "mlx5dv_", because verbs.h has macros for
 // some of the full ones.
 struct VerbsFunctions {
@@ -46,6 +46,6 @@ struct VerbsFunctions {
 // something with these functions can also release it. Later calls can't fail.
 const VerbsFunctions& Verbs();
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_VERBS_LOADER_H_
+#endif  // VERB_S3_VERBS_LOADER_H_

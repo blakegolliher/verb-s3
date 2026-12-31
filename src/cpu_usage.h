@@ -2,14 +2,14 @@
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // How much CPU time something takes.
-#ifndef VERBS3_CPU_USAGE_H_
-#define VERBS3_CPU_USAGE_H_
+#ifndef VERB_S3_CPU_USAGE_H_
+#define VERB_S3_CPU_USAGE_H_
 
 #include <functional>
 #include <optional>
 #include <thread>
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // Seconds of CPU time.
 //
@@ -75,6 +75,6 @@ class CpuSampler {
   std::jthread thread_;
 };
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_CPU_USAGE_H_
+#endif  // VERB_S3_CPU_USAGE_H_

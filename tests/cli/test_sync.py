@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
-"""What verbs3 sync uploads, what it skips, and what it believes."""
+"""What verb-s3 sync uploads, what it skips, and what it believes."""
 
 import calendar
 import os
@@ -226,7 +226,7 @@ class Links(SyncTest):
 
 
 class SkipUnchanged(SyncTest):
-    """verbs3 sync --skip-unchanged."""
+    """verb-s3 sync --skip-unchanged."""
 
     def skip(self):
         return self.sync("--skip-unchanged")

@@ -4,8 +4,8 @@
 // How a job is divided into requests, how many of them are in flight, and the
 // memory that takes. This is decided here, once, before anything is allocated.
 // What the engine allocates and what the user gets to see follow from the plan.
-#ifndef VERBS3_PLAN_H_
-#define VERBS3_PLAN_H_
+#ifndef VERB_S3_PLAN_H_
+#define VERB_S3_PLAN_H_
 
 #include <cstddef>
 #include <cstdint>
@@ -13,7 +13,7 @@
 
 #include "memory_limits.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 inline constexpr int kDefaultThreads = 8;
 // A limit of S3 for one object.
@@ -81,6 +81,6 @@ struct BufferPlan {
 // the new one is registered. Without that room, such a retry can fail.
 BufferPlan PlanBuffers(const BufferDemand& demand, const MemoryLimits& limits);
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_PLAN_H_
+#endif  // VERB_S3_PLAN_H_

@@ -9,7 +9,7 @@
 #include <cstdint>
 #include <optional>
 
-namespace verbs3 {
+namespace verb_s3 {
 
 size_t LatencyHistogram::BucketOf(uint64_t nanoseconds) {
   if (nanoseconds < kSteps) {
@@ -61,4 +61,4 @@ std::optional<double> LatencyHistogram::Percentile(double share) const {
   return MiddleOf(bucket) / 1.0e9;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

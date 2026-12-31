@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 cmake_minimum_required(VERSION 3.20)
-project(verbs3 VERSION 0.4.1 LANGUAGES CXX)
+project(verb-s3 VERSION 0.4.1 LANGUAGES CXX)
 
 if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
@@ -97,11 +97,11 @@ target_include_directories(core PUBLIC ${CMAKE_SOURCE_DIR}/src)
 target_include_directories(core SYSTEM PUBLIC ${VERBS_INCLUDE})
 target_link_libraries(core PUBLIC deps Threads::Threads ${CMAKE_DL_LIBS})
 
-add_executable(verbs3 src/main.cc)
-target_compile_options(verbs3 PRIVATE ${WARNINGS})
-target_compile_definitions(verbs3 PRIVATE VERBS3_VERSION="${PROJECT_VERSION}")
-target_link_libraries(verbs3 PRIVATE core)
-install(TARGETS verbs3 RUNTIME DESTINATION bin)
+add_executable(verb-s3 src/main.cc)
+target_compile_options(verb-s3 PRIVATE ${WARNINGS})
+target_compile_definitions(verb-s3 PRIVATE VERB_S3_VERSION="${PROJECT_VERSION}")
+target_link_libraries(verb-s3 PRIVATE core)
+install(TARGETS verb-s3 RUNTIME DESTINATION bin)
 
 enable_testing()
 
@@ -244,6 +244,6 @@ if(NOT STATIC_DEPS)
     get_filename_component(t ${source} NAME_WE)
     add_test(NAME cli_${t} COMMAND Python3::Interpreter ${CMAKE_SOURCE_DIR}/tests/cli/run.py ${t})
     set_tests_properties(cli_${t} PROPERTIES TIMEOUT 300
-                         ENVIRONMENT "VERBS3=$<TARGET_FILE:verbs3>;PYTHONDONTWRITEBYTECODE=1")
+                         ENVIRONMENT "VERB_S3=$<TARGET_FILE:verb-s3>;PYTHONDONTWRITEBYTECODE=1")
   endforeach()
 endif()

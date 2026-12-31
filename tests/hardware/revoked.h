@@ -10,17 +10,17 @@
 // usually gets the same key, and then the old token is valid again. So the
 // engine moves to a new address, registers that first, and never uses the old
 // address again. This test does the same.
-#ifndef VERBS3_TESTS_HARDWARE_REVOKED_H_
-#define VERBS3_TESTS_HARDWARE_REVOKED_H_
+#ifndef VERB_S3_TESTS_HARDWARE_REVOKED_H_
+#define VERB_S3_TESTS_HARDWARE_REVOKED_H_
 
 #include "hardware/hardware_tests.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // Runs the test through every NIC and prints what it finds. Returns true if
 // everything passed. Throws Error if it can't start.
 bool RunRevokedTest(const TestTarget& target);
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_TESTS_HARDWARE_REVOKED_H_
+#endif  // VERB_S3_TESTS_HARDWARE_REVOKED_H_

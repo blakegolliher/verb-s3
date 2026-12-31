@@ -2,8 +2,8 @@
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // The line that shows how far a transfer is.
-#ifndef VERBS3_PROGRESS_H_
-#define VERBS3_PROGRESS_H_
+#ifndef VERB_S3_PROGRESS_H_
+#define VERB_S3_PROGRESS_H_
 
 #include <cstddef>
 #include <cstdint>
@@ -12,7 +12,7 @@
 
 #include "run_progress.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // How much there is to transfer.
 struct TransferTotals {
@@ -49,6 +49,6 @@ class ProgressLine : public RunProgress {
   uint64_t shown_bytes_ = 0;
 };
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_PROGRESS_H_
+#endif  // VERB_S3_PROGRESS_H_

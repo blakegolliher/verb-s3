@@ -25,7 +25,7 @@
 #include "support/temporary_directory.h"
 #include "support/testing.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // Returns the first bytes of a file that may have been opened for direct I/O.
@@ -255,4 +255,4 @@ TEST(NamesWhatItCannotRead) {
 }
 
 }  // namespace
-}  // namespace verbs3
+}  // namespace verb_s3

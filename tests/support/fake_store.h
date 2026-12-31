@@ -5,8 +5,8 @@
 // server. It serves one bucket, keeps the objects in memory, records every
 // request, and fails where a test tells it to. With a FakeNic it also moves
 // payloads by "RDMA".
-#ifndef VERBS3_TESTS_SUPPORT_FAKE_STORE_H_
-#define VERBS3_TESTS_SUPPORT_FAKE_STORE_H_
+#ifndef VERB_S3_TESTS_SUPPORT_FAKE_STORE_H_
+#define VERB_S3_TESTS_SUPPORT_FAKE_STORE_H_
 
 #include <atomic>
 #include <chrono>
@@ -25,7 +25,7 @@
 #include "support/fake_nic.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // What a client sent.
 struct StoreRequest {
@@ -184,6 +184,6 @@ class ClosedPort {
   const int port_;
 };
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_TESTS_SUPPORT_FAKE_STORE_H_
+#endif  // VERB_S3_TESTS_SUPPORT_FAKE_STORE_H_

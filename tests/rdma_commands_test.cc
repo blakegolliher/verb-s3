@@ -42,7 +42,7 @@
 #include "transfer.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 constexpr size_t kPart = 5 * kMib;
@@ -476,7 +476,7 @@ void PrepareComparison(Fixture& fixture) {
 }
 
 // Returns the options for a comparison of RDMA and TCP. 0 leaves the choice to
-// verbs3.
+// verb-s3.
 Options MakeComparison(const Fixture& fixture, int threads, int concurrency) {
   Options options = fixture.MakeOptions({"s3://bucket/x/"});
   options.compare = true;
@@ -552,4 +552,4 @@ TEST(CountersAreReadOnlyForTheLog) {
 }
 
 }  // namespace
-}  // namespace verbs3
+}  // namespace verb_s3

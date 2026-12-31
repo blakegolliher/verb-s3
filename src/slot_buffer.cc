@@ -15,7 +15,7 @@
 #include "source.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 void SlotBuffer::Allocate() {
   if (!buffer_) {
@@ -74,4 +74,4 @@ void SlotBuffer::ReplaceIfExposed(size_t kept_bytes) {
   buffer_ = std::move(fresh);
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

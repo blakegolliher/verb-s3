@@ -13,7 +13,7 @@
 #include "s3_connection.h"
 #include "thread.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 IoPool::IoPool(const S3Config* s3, size_t thread_count,
                const CancelFlag* cancel) {
@@ -56,4 +56,4 @@ void IoPool::Work(const std::stop_token& stop, S3Connection& control) {
   }
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

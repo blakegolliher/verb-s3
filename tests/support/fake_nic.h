@@ -7,8 +7,8 @@
 // 127.0.0.2.
 //
 // It says nothing about the behavior or the ordering of real hardware.
-#ifndef VERBS3_TESTS_SUPPORT_FAKE_NIC_H_
-#define VERBS3_TESTS_SUPPORT_FAKE_NIC_H_
+#ifndef VERB_S3_TESTS_SUPPORT_FAKE_NIC_H_
+#define VERB_S3_TESTS_SUPPORT_FAKE_NIC_H_
 
 #include <atomic>
 #include <cstddef>
@@ -23,7 +23,7 @@
 #include "protocol.h"
 #include "rdma.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // Any thread can call the functions.
 class FakeNic : public Rdma {
@@ -91,6 +91,6 @@ class FakeNic : public Rdma {
   uint64_t locked_ = 0;
 };
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_TESTS_SUPPORT_FAKE_NIC_H_
+#endif  // VERB_S3_TESTS_SUPPORT_FAKE_NIC_H_

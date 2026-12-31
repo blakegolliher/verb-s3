@@ -10,7 +10,7 @@
 
 #include "support/fake_verbs.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // Returns true if this describes a DC target. It needs a domain and both
@@ -26,27 +26,29 @@ bool DescribesTarget(const ibv_qp_init_attr_ex& attributes,
 }
 
 }  // namespace
-}  // namespace verbs3
+}  // namespace verb_s3
 
 extern "C" {
 
-bool mlx5dv_is_supported(ibv_device*) { return verbs3::TheFakeVerbs().is_mlx5; }
+bool mlx5dv_is_supported(ibv_device*) {
+  return verb_s3::TheFakeVerbs().is_mlx5;
+}
 
 ibv_qp* mlx5dv_create_qp(ibv_context*, ibv_qp_init_attr_ex* qp_attr,
                          mlx5dv_qp_init_attr* mlx5_qp_attr) {
-  if (verbs3::HasToFail("mlx5dv_create_qp")) {
+  if (verb_s3::HasToFail("mlx5dv_create_qp")) {
     return nullptr;
   }
-  if (!verbs3::DescribesTarget(*qp_attr, *mlx5_qp_attr)) {
+  if (!verb_s3::DescribesTarget(*qp_attr, *mlx5_qp_attr)) {
     errno = EINVAL;
     return nullptr;
   }
-  verbs3::FakeVerbs& verbs = verbs3::TheFakeVerbs();
+  verb_s3::FakeVerbs& verbs = verb_s3::TheFakeVerbs();
   verbs.existing.push_back("ibv_destroy_qp");
   verbs.dc_key =
       static_cast<uint32_t>(mlx5_qp_attr->dc_init_attr.dct_access_key);
   auto* const target = new ibv_qp();
-  target->qp_num = verbs3::kFakeTarget;
+  target->qp_num = verb_s3::kFakeTarget;
   return target;
 }
 

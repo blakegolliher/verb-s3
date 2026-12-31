@@ -9,7 +9,7 @@
 #include "cancel.h"
 #include "exit_code.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 void OnSignal(int signal) {
@@ -45,4 +45,4 @@ void ThrowIfInterrupted() {
   }
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
-#ifndef VERBS3_SESSION_H_
-#define VERBS3_SESSION_H_
+#ifndef VERB_S3_SESSION_H_
+#define VERB_S3_SESSION_H_
 
 #include <cstdint>
 #include <memory>
@@ -13,7 +13,7 @@
 #include "rdma.h"
 #include "s3_config.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // What a session needs to know. None of it has to come from a command line.
 struct SessionSettings {
@@ -79,6 +79,6 @@ class Session {
   std::unique_ptr<Rdma> rdma_;
 };
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_SESSION_H_
+#endif  // VERB_S3_SESSION_H_

@@ -3,8 +3,8 @@
 //
 // Stand-ins for libibverbs and libmlx5, which are libraries with the same file
 // names. They have one NIC, and remember what exists on it.
-#ifndef VERBS3_TESTS_SUPPORT_FAKE_VERBS_H_
-#define VERBS3_TESTS_SUPPORT_FAKE_VERBS_H_
+#ifndef VERB_S3_TESTS_SUPPORT_FAKE_VERBS_H_
+#define VERB_S3_TESTS_SUPPORT_FAKE_VERBS_H_
 
 #include <infiniband/mlx5dv.h>
 #include <infiniband/verbs.h>
@@ -13,7 +13,7 @@
 #include <string>
 #include <vector>
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // One call of ibv_modify_qp().
 struct TargetStep {
@@ -63,6 +63,6 @@ FakeVerbs& TheFakeVerbs();
 // Returns true if this function has to fail now, and sets errno.
 bool HasToFail(const std::string& function);
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_TESTS_SUPPORT_FAKE_VERBS_H_
+#endif  // VERB_S3_TESTS_SUPPORT_FAKE_VERBS_H_

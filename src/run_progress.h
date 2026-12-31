@@ -2,13 +2,13 @@
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // How far a run of the engine is, for whoever shows it.
-#ifndef VERBS3_RUN_PROGRESS_H_
-#define VERBS3_RUN_PROGRESS_H_
+#ifndef VERB_S3_RUN_PROGRESS_H_
+#define VERB_S3_RUN_PROGRESS_H_
 
 #include <cstddef>
 #include <cstdint>
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // Engine::Run() calls these on the thread that called it. What they throw
 // ends the run as its first error.
@@ -29,6 +29,6 @@ class RunProgress {
   RunProgress() = default;
 };
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_RUN_PROGRESS_H_
+#endif  // VERB_S3_RUN_PROGRESS_H_

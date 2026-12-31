@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
-// One RDMA NIC, and what verbs3 has it do.
-#ifndef VERBS3_RDMA_DEVICE_H_
-#define VERBS3_RDMA_DEVICE_H_
+// One RDMA NIC, and what verb-s3 has it do.
+#ifndef VERB_S3_RDMA_DEVICE_H_
+#define VERB_S3_RDMA_DEVICE_H_
 
 #include <infiniband/verbs.h>
 
@@ -17,7 +17,7 @@
 #include "util.h"
 #include "verbs_loader.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // Releases an object of the library with the function that this member of
 // VerbsFunctions points to. The result is ignored, as nothing could be done
@@ -76,6 +76,6 @@ class RdmaDevice {
   QueuePair target_;
 };
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_RDMA_DEVICE_H_
+#endif  // VERB_S3_RDMA_DEVICE_H_

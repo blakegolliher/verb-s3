@@ -1,6 +1,6 @@
-THIRD-PARTY NOTICES FOR VERBS3
+THIRD-PARTY NOTICES FOR VERB-S3
 
-verbs3 is licensed under the GNU General Public License, version 3 only. See LICENSE. Its source code contains
+verb-s3 is licensed under the GNU General Public License, version 3 only. See LICENSE. Its source code contains
 no works by others. The release binary is linked with the following ones.
 
 ----------------------------------------------------------------------------------------------------
@@ -49,7 +49,7 @@ See LICENSE for the GPL and https://www.gnu.org/licenses/gcc-exception-3.1.html 
 
 ----------------------------------------------------------------------------------------------------
 Not included: libibverbs and libmlx5 (rdma-core) and the C library come from your system and are loaded at
-run time. verbs3 contains no code, headers or libraries by NVIDIA.
+run time. verb-s3 contains no code, headers or libraries by NVIDIA.
 
 ----------------------------------------------------------------------------------------------------
 APACHE LICENSE, VERSION 2.0

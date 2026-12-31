@@ -11,7 +11,7 @@
 #include "support/fake_home.h"
 #include "support/testing.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 constexpr char kUrl[] = "http://127.0.0.1:9000";
@@ -280,4 +280,4 @@ TEST(FilesAreReadLikeTheAwsCliDoes) {
 }
 
 }  // namespace
-}  // namespace verbs3
+}  // namespace verb_s3

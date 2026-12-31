@@ -12,7 +12,7 @@
 #include "nic.h"
 #include "support/testing.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // Returns a token for a common NIC.
@@ -115,4 +115,4 @@ TEST(RepliesHaveFourMeanings) {
 }
 
 }  // namespace
-}  // namespace verbs3
+}  // namespace verb_s3

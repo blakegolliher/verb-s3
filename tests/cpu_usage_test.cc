@@ -9,7 +9,7 @@
 
 #include "support/testing.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // Keeps the CPU busy until this process has used so much time of it. So it
@@ -59,4 +59,4 @@ TEST(CoresAreSecondsPerSecond) {
 }
 
 }  // namespace
-}  // namespace verbs3
+}  // namespace verb_s3

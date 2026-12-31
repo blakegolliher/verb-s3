@@ -2,8 +2,8 @@
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // The buffer of a request slot, and what a server may still do with it.
-#ifndef VERBS3_SLOT_BUFFER_H_
-#define VERBS3_SLOT_BUFFER_H_
+#ifndef VERB_S3_SLOT_BUFFER_H_
+#define VERB_S3_SLOT_BUFFER_H_
 
 #include <cstddef>
 #include <cstdint>
@@ -16,7 +16,7 @@
 #include "s3_message.h"
 #include "source.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // Holds one buffer that many requests use, one after the other. An RDMA request
 // exposes it: from then on the server may read or write it at any time, until
@@ -73,6 +73,6 @@ class SlotBuffer {
   uint64_t stamp_seed_ = 0;
 };
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_SLOT_BUFFER_H_
+#endif  // VERB_S3_SLOT_BUFFER_H_

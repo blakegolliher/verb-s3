@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
-// What verbs3 asks an S3 server about objects and buckets, and how it deletes
+// What verb-s3 asks an S3 server about objects and buckets, and how it deletes
 // an object. Multipart uploads are in multipart.h. The functions block, and
 // repeat a request a few times if that can help.
-#ifndef VERBS3_S3_OPERATIONS_H_
-#define VERBS3_S3_OPERATIONS_H_
+#ifndef VERB_S3_S3_OPERATIONS_H_
+#define VERB_S3_S3_OPERATIONS_H_
 
 #include <cstdint>
 #include <functional>
@@ -15,7 +15,7 @@
 #include "listing.h"
 #include "s3_connection.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // What a server says about an object without sending it.
 struct ObjectInfo {
@@ -68,6 +68,6 @@ std::string DeleteObject(S3Connection& connection, const std::string& bucket,
                          const std::string& key,
                          const std::string& version = "");
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_S3_OPERATIONS_H_
+#endif  // VERB_S3_S3_OPERATIONS_H_

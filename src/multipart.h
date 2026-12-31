@@ -2,8 +2,8 @@
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // Multipart uploads: everything about them except the parts themselves.
-#ifndef VERBS3_MULTIPART_H_
-#define VERBS3_MULTIPART_H_
+#ifndef VERB_S3_MULTIPART_H_
+#define VERB_S3_MULTIPART_H_
 
 #include <string>
 #include <vector>
@@ -11,7 +11,7 @@
 #include "s3_connection.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // Starts a multipart upload. Returns its ID, which only the server understands.
 // Throws Error, also if the answer is about another object. If an attempt gets
@@ -40,6 +40,6 @@ void CompleteUpload(S3Connection& connection, const std::string& bucket,
 void AbortUpload(S3Connection& connection, const std::string& bucket,
                  const std::string& key, const std::string& id);
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_MULTIPART_H_
+#endif  // VERB_S3_MULTIPART_H_

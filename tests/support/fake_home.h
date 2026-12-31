@@ -2,14 +2,14 @@
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // An environment for commands that doesn't depend on who runs the tests.
-#ifndef VERBS3_TESTS_SUPPORT_FAKE_HOME_H_
-#define VERBS3_TESTS_SUPPORT_FAKE_HOME_H_
+#ifndef VERB_S3_TESTS_SUPPORT_FAKE_HOME_H_
+#define VERB_S3_TESTS_SUPPORT_FAKE_HOME_H_
 
 #include <string>
 
 #include "support/temporary_directory.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // What a command finds when a new user runs it: an empty home directory, and
 // nothing about S3 in the environment. The environment stays like that, because
@@ -32,6 +32,6 @@ class FakeHome {
   const TemporaryDirectory directory_;
 };
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_TESTS_SUPPORT_FAKE_HOME_H_
+#endif  // VERB_S3_TESTS_SUPPORT_FAKE_HOME_H_

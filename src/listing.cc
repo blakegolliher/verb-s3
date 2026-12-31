@@ -15,7 +15,7 @@
 #include "util.h"
 #include "xml.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // Returns a key as it is, from the form that "encoding-type=url" asks for.
@@ -154,4 +154,4 @@ ListingPage ParseListingPage(const XmlElement& root) {
   return page;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

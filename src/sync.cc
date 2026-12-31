@@ -27,7 +27,7 @@
 #include "upload.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // Calls `visit` for every object below `to` that belongs to a file of the set,
@@ -95,7 +95,7 @@ size_t ReportWrongObjects(const FileSet& files, S3Connection& connection,
         stored ? "stored with " + std::to_string(*stored) +
                      " bytes instead of " + std::to_string(file.state.size)
                : "missing in the bucket";
-    std::fprintf(stderr, "verbs3: %s%s is %s\n", to.key.c_str(),
+    std::fprintf(stderr, "verb-s3: %s%s is %s\n", to.key.c_str(),
                  file.name.c_str(), problem.c_str());
   }
   return wrong;
@@ -118,7 +118,7 @@ int RunSync(const Options& options) {
   const std::string& directory = options.arguments[0];
   if (IsS3Url(directory)) {
     throw Error(
-        "sync only uploads: verbs3 sync <directory> s3://bucket/prefix/");
+        "sync only uploads: verb-s3 sync <directory> s3://bucket/prefix/");
   }
   if (TypeOf(directory) != PathType::kDirectory) {
     throw Error("not a directory: " + directory);
@@ -154,4 +154,4 @@ int RunSync(const Options& options) {
   return 0;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

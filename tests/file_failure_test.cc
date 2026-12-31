@@ -32,7 +32,7 @@
 #include "sync.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 constexpr size_t kPart = 5 * kMib;
@@ -180,7 +180,7 @@ TEST(DownloadsWorkWithoutReservedSpace) {
 TEST(DownloadsWorkNextToAnOldTemporaryFile) {
   Fixture fixture;
   fixture.store().Put("object", "data");
-  const std::string old_name = "file.verbs3-" + std::to_string(getpid());
+  const std::string old_name = "file.verb-s3-" + std::to_string(getpid());
   fixture.directory().Write(old_name, "left over");
   fixture.Download();
   EXPECT_EQ(fixture.ReadFile(), "data");
@@ -363,4 +363,4 @@ TEST(InterruptedCallsAreRepeated) {
 }
 
 }  // namespace
-}  // namespace verbs3
+}  // namespace verb_s3

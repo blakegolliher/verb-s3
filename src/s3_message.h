@@ -2,8 +2,8 @@
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // Requests to an S3 server and its responses.
-#ifndef VERBS3_S3_MESSAGE_H_
-#define VERBS3_S3_MESSAGE_H_
+#ifndef VERB_S3_S3_MESSAGE_H_
+#define VERB_S3_S3_MESSAGE_H_
 
 #include <curl/curl.h>
 
@@ -14,7 +14,7 @@
 
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // Why a download stopped, for the user.
 inline constexpr char kObjectChanged[] =
@@ -140,6 +140,6 @@ struct S3Response {
   std::string ErrorText() const;
 };
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_S3_MESSAGE_H_
+#endif  // VERB_S3_S3_MESSAGE_H_

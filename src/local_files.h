@@ -2,8 +2,8 @@
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // The files that an upload consists of.
-#ifndef VERBS3_LOCAL_FILES_H_
-#define VERBS3_LOCAL_FILES_H_
+#ifndef VERB_S3_LOCAL_FILES_H_
+#define VERB_S3_LOCAL_FILES_H_
 
 #include <cstddef>
 #include <cstdint>
@@ -15,7 +15,7 @@
 
 #include "file.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // What tells whether somebody changed a file or put another one in its place.
 struct FileState {
@@ -121,6 +121,6 @@ class FileSet {
 // `path` is for the error message.
 FileState StateOf(const FileDescriptor& file, const std::string& path);
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_LOCAL_FILES_H_
+#endif  // VERB_S3_LOCAL_FILES_H_

@@ -3,8 +3,8 @@
 //
 // What client and server tell each other about an RDMA transfer: the client's
 // token and the server's reply. https://seaweedfs.com/docs/reference/s3_rdma/
-#ifndef VERBS3_PROTOCOL_H_
-#define VERBS3_PROTOCOL_H_
+#ifndef VERB_S3_PROTOCOL_H_
+#define VERB_S3_PROTOCOL_H_
 
 #include <array>
 #include <cstdint>
@@ -13,7 +13,7 @@
 
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // How payloads move. The requests themselves always use TCP.
 enum class Transport { kTcp, kRdma };
@@ -67,6 +67,6 @@ enum class RdmaReply {
 // Returns the meaning of this value of the header.
 RdmaReply ClassifyReply(const std::string& text);
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_PROTOCOL_H_
+#endif  // VERB_S3_PROTOCOL_H_

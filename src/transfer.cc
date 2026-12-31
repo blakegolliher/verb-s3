@@ -27,7 +27,7 @@
 #include "source.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 Workload DivideIntoParts(const Options& options,
                          const std::vector<uint64_t>& file_sizes) {
@@ -142,4 +142,4 @@ void PrintResult(const std::string& verb, const RunStats& stats,
   std::fputs(RetryText(stats.retries).c_str(), stdout);
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

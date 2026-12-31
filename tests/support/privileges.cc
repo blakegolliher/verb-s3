@@ -11,7 +11,7 @@
 
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 void DropPrivilege(int capability) {
   __user_cap_header_struct header = {_LINUX_CAPABILITY_VERSION_3, 0};
@@ -26,4 +26,4 @@ void DropPrivilege(int capability) {
   }
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

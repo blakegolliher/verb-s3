@@ -15,7 +15,7 @@
 #include "s3_operations.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // Returns "first-last", without the unit.
@@ -123,4 +123,4 @@ std::string WholeDownloadProblem(const ObjectInfo& object,
                         sent + "'";
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

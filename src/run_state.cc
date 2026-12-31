@@ -12,7 +12,7 @@
 #include "run_stats.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // How many retries are explained to the user.
@@ -73,4 +73,4 @@ RetryStats RunState::retries() const {
   return retries_;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

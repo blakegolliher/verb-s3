@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 #include "cancel.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 double RetryDelay(int failures) {
   switch (failures) {
@@ -17,4 +17,4 @@ double RetryDelay(int failures) {
   }
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
-"""verbs3 cp of a file in several parts: success only if the store says so."""
+"""verb-s3 cp of a file in several parts: success only if the store says so."""
 
 import dataclasses
 import os

@@ -17,7 +17,7 @@
 
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 int FileDescriptor::Release() { return std::exchange(descriptor_, -1); }
 
@@ -109,4 +109,4 @@ std::string BaseName(const std::string& path) {
   return path.substr(path.rfind('/') + 1);  // npos + 1 is 0.
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

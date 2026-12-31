@@ -20,7 +20,7 @@
 #include "util.h"
 #include "wire_request.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // The type of most of libcurl's numbers.
@@ -421,4 +421,4 @@ int S3Connection::OnDebug(CURL* /*easy*/, curl_infotype type, char* data,
   return 0;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

@@ -19,7 +19,7 @@
 #include "upload.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // Returns what is wrong with the object, or an empty string if it has this
@@ -57,7 +57,7 @@ void Upload(const Options& options, const std::string& path, S3Url to) {
     case PathType::kRegularFile:
       break;
     case PathType::kDirectory:
-      throw Error(path + " is a directory. Use: verbs3 sync");
+      throw Error(path + " is a directory. Use: verb-s3 sync");
     case PathType::kMissing:
       throw Error("no such file: " + path);
     case PathType::kOther:
@@ -111,4 +111,4 @@ int RunCp(const Options& options) {
   return 0;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

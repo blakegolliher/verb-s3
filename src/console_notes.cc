@@ -7,7 +7,7 @@
 
 #include "notes.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 bool ConsoleNotes::Wants(NoteKind kind) const {
   return kind == NoteKind::kWarning || verbosity_ > 0;
@@ -16,7 +16,7 @@ bool ConsoleNotes::Wants(NoteKind kind) const {
 void ConsoleNotes::Add(NoteKind kind, const std::string& text) {
   switch (kind) {
     case NoteKind::kWarning:
-      std::fprintf(stderr, "verbs3: %s\n", text.c_str());
+      std::fprintf(stderr, "verb-s3: %s\n", text.c_str());
       break;
     case NoteKind::kRetry:
       std::fprintf(stderr, "%s\n", text.c_str());
@@ -27,4 +27,4 @@ void ConsoleNotes::Add(NoteKind kind, const std::string& text) {
   }
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

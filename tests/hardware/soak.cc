@@ -26,7 +26,7 @@
 #include "source.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 constexpr size_t kObjectsPerSlot = 3;
@@ -248,4 +248,4 @@ bool RunSoakTest(const TestTarget& target, const SoakSettings& settings) {
   });
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

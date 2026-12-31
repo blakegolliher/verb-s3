@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
-// How verbs3 uses libibverbs and libmlx5, with stand-ins for both: what it asks
-// for, that every failure has a clear message, and that nothing is left over.
-// tests/cli/test_rdma_libraries.py is about libraries that are missing or too
-// old.
+// How verb-s3 uses libibverbs and libmlx5, with stand-ins for both: what it
+// asks for, that every failure has a clear message, and that nothing is left
+// over. tests/cli/test_rdma_libraries.py is about libraries that are missing
+// or too old.
 #include "rdma.h"
 
 #include <infiniband/verbs.h>
@@ -23,7 +23,7 @@
 #include "support/fake_verbs.h"
 #include "support/testing.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // What still exists after the setup, in the order in which it is released. That
@@ -298,4 +298,4 @@ TEST(DestructorsIgnoreErrors) {
 }
 
 }  // namespace
-}  // namespace verbs3
+}  // namespace verb_s3

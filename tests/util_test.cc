@@ -9,7 +9,7 @@
 
 #include "support/testing.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 TEST(NumbersAreDecimalDigitsAndNothingElse) {
@@ -25,4 +25,4 @@ TEST(NumbersAreDecimalDigitsAndNothingElse) {
 }
 
 }  // namespace
-}  // namespace verbs3
+}  // namespace verb_s3

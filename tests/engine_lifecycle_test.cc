@@ -32,7 +32,7 @@
 #include "support/testing.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 constexpr size_t kSize = 5000;
@@ -661,4 +661,4 @@ TEST(CleaningUpEndsAfterItsTime) {
 }
 
 }  // namespace
-}  // namespace verbs3
+}  // namespace verb_s3
