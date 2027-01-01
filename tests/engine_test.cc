@@ -14,10 +14,7 @@
 #include <string>
 #include <vector>
 
-#include "bench_source.h"
 #include "cancel.h"
-#include "console_notes.h"
-#include "interrupt.h"
 #include "notes.h"
 #include "protocol.h"
 #include "run_progress.h"
@@ -256,53 +253,6 @@ TEST(TransportCanChangeBetweenRuns) {
   EXPECT_EQ(log.at(2).headers.count("x-amz-rdma-token"), 1U);
 }
 
-// A clock that goes on by a millisecond whenever somebody looks at it. So the
-// speed of the machine doesn't decide how much fits into a phase.
-double CountingNow() {
-  static std::atomic<int> calls{0};
-  return ++calls * 0.001;
-}
-
-// "bench --compare" starts with RDMA. It must not matter which one is first.
-TEST(BenchmarksCanMeasureTheTransportsInAnyOrder) {
-  for (const Transport first : {Transport::kRdma, Transport::kTcp}) {
-    FakeNic nic;
-    const FakeStore store(&nic);
-    const S3Config config = store.Config();
-    Engine engine(&config, MakeSmallConfig(), &nic);
-    BenchSource::Setup setup;
-    setup.capacity = 4;
-    setup.object_size = 4096;
-    setup.slot_count = engine.slots();
-    setup.clock = CountingNow;
-    BenchSource source({.bucket = "bucket", .key = "prefix/"}, setup);
-    const Transport second =
-        first == Transport::kRdma ? Transport::kTcp : Transport::kRdma;
-    size_t logged = 0;
-    for (const Transport transport : {first, second}) {
-      for (const Direction direction :
-           {Direction::kUpload, Direction::kDownload}) {
-        engine.SetTransport(transport);
-        source.StartPhase(direction, /*warmup_seconds=*/0,
-                          /*measured_seconds=*/0.2);
-        engine.Run(source);
-        const PhaseCounts counts = source.Counts();
-        EXPECT(counts.requests > 0);
-        EXPECT_EQ(counts.bytes, counts.requests * setup.object_size);
-
-        const std::vector<StoreRequest> log = store.log();
-        EXPECT(log.size() >= logged + counts.requests);
-        for (; logged < log.size(); ++logged) {
-          EXPECT_EQ(log[logged].method,
-                    direction == Direction::kUpload ? "PUT" : "GET");
-          EXPECT_EQ(log[logged].headers.count("x-amz-rdma-token"),
-                    transport == Transport::kRdma ? 1U : 0U);
-        }
-      }
-    }
-  }
-}
-
 // Hands out one task that no slot can do.
 class ImpossibleSource : public Source {
  public:
@@ -341,24 +291,25 @@ TEST(TasksHaveToFitIntoTheBuffer) {
   EXPECT_EQ(largest.finished(), 1U);
 }
 
-// Another program may have given Ctrl-C a meaning of its own. So an engine ends
-// early only for the flag that it got, and never for `interrupted`.
+// Whoever starts an engine chooses the flag that ends its work early. No
+// other flag does, and an engine without one goes on until its work is done.
 TEST(EngineLooksOnlyAtItsOwnFlag) {
   FakeNic nic;
   const FakeStore store(&nic);
   const Objects objects = {{"object", "some data"}};
   const S3Config config = store.Config();
 
-  interrupted = true;
+  CancelFlag flag{true};
   {
-    Engine engine(&config, MakeSmallConfig(), &nic);
+    // This engine looks at a flag that nobody sets.
+    const CancelFlag other{false};
+    EngineConfig with_other = MakeSmallConfig();
+    with_other.interrupt = &other;
+    Engine engine(&config, with_other, &nic);
     ListSource source(Direction::kUpload, &objects);
     engine.Run(source);
     EXPECT_EQ(source.finished(), 1U);
   }
-  interrupted = false;
-
-  CancelFlag flag{true};
   EngineConfig with_flag = MakeSmallConfig();
   with_flag.interrupt = &flag;
   EXPECT_ERROR(Engine(&config, with_flag, &nic), "interrupted");
@@ -470,26 +421,6 @@ TEST(EngineNeedsNobodyWhoListens) {
   });
   EXPECT_EQ(printed, "");
   EXPECT_EQ(store.Count("PUT"), 2U);
-}
-
-// What a command does with the notes: without -v, only warnings are made.
-TEST(CommandPrintsItsNotes) {
-  const ConsoleNotes quiet(/*verbosity=*/0);
-  EXPECT(quiet.Wants(NoteKind::kWarning));
-  EXPECT(!quiet.Wants(NoteKind::kRetry));
-  EXPECT(!quiet.Wants(NoteKind::kRequest));
-  ConsoleNotes verbose(/*verbosity=*/1);
-  for (const NoteKind kind :
-       {NoteKind::kWarning, NoteKind::kRetry, NoteKind::kRequest}) {
-    EXPECT(verbose.Wants(kind));
-  }
-  // Standard output has the requests, and standard error the rest.
-  EXPECT_EQ(testing::OutputOf([&verbose] {
-              verbose.Add(NoteKind::kRequest, "a request");
-              verbose.Add(NoteKind::kRetry, "a retry");
-              verbose.Add(NoteKind::kWarning, "a warning");
-            }),
-            "a request\n");
 }
 
 }  // namespace

@@ -149,9 +149,11 @@ target_include_directories(test_support PUBLIC ${CMAKE_SOURCE_DIR}/tests)
 target_link_libraries(test_support PUBLIC core)
 set(TESTS
   arrival_test
+  bench_engine_test
   bench_test
   cancel_test
   check_test
+  console_notes_test
   counters_test
   cpu_usage_test
   engine_failure_test
@@ -160,6 +162,7 @@ set(TESTS
   file_failure_test
   file_upload_test
   hardware_model_test
+  interrupt_test
   local_files_test
   memory_limits_test
   options_test
@@ -175,6 +178,7 @@ set(TESTS
   s3_test
   signing_test
   slot_time_test
+  sync_failure_test
   util_test
   xml_test)
 # No test can be forgotten here, and none can get lost unnoticed.
@@ -220,13 +224,15 @@ target_link_options(rdma_commands_test PRIVATE LINKER:--allow-multiple-definitio
 
 if(NOT STATIC_DEPS)
   # Lets calls to the system and to libcurl fail, see tests/support/failures.h.
-  target_sources(engine_failure_test PRIVATE tests/support/failures.cc)
-  foreach(f mmap munmap curl_multi_init curl_multi_cleanup curl_easy_init curl_easy_cleanup curl_easy_setopt
-    curl_slist_append curl_multi_add_handle curl_multi_remove_handle curl_multi_perform curl_multi_poll
-    curl_multi_wakeup
-    # Starts a std::thread.
-    _ZNSt6thread15_M_start_threadESt10unique_ptrINS_6_StateESt14default_deleteIS1_EEPFvvE)
-    target_link_options(engine_failure_test PRIVATE LINKER:--wrap=${f})
+  foreach(t engine_failure_test sync_failure_test)
+    target_sources(${t} PRIVATE tests/support/failures.cc)
+    foreach(f mmap munmap curl_multi_init curl_multi_cleanup curl_easy_init curl_easy_cleanup curl_easy_setopt
+      curl_slist_append curl_multi_add_handle curl_multi_remove_handle curl_multi_perform curl_multi_poll
+      curl_multi_wakeup
+      # Starts a std::thread.
+      _ZNSt6thread15_M_start_threadESt10unique_ptrINS_6_StateESt14default_deleteIS1_EEPFvvE)
+      target_link_options(${t} PRIVATE LINKER:--wrap=${f})
+    endforeach()
   endforeach()
   set_tests_properties(engine_failure_test PROPERTIES TIMEOUT 300)
   target_sources(file_failure_test PRIVATE tests/support/file_failures.cc)
