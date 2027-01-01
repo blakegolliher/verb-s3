@@ -16,6 +16,8 @@
 #include "interrupt.h"
 #include "memory_limits.h"
 #include "plan.h"
+#include "protocol.h"
+#include "s3_message.h"
 #include "s3_url.h"
 #include "session.h"
 #include "util.h"
@@ -70,6 +72,23 @@ bool RunAndDelete(OwnedObjects& owned, const std::function<bool()>& test) {
     std::printf("  FAIL  %s\n", e.what());
   }
   return owned.DeleteAll(kCleanupSeconds) && has_passed;
+}
+
+bool TriedRdma(const S3Response& response) {
+  const RdmaReply reply = ClassifyReply(response.Header(kRdmaReplyHeader));
+  return response.status == 500 ||
+         (response.HasSuccessStatus() &&
+          (reply == RdmaReply::kMoved || reply == RdmaReply::kFailed));
+}
+
+std::string DescribeAnswer(const S3Response& response, double seconds) {
+  std::string text =
+      StrFormat("HTTP %d, x-amz-rdma-reply '%s' (%.3f s)", response.status,
+                response.Header(kRdmaReplyHeader).c_str(), seconds);
+  if (!response.HasSuccessStatus()) {
+    text += " - " + response.ErrorText();
+  }
+  return text;
 }
 
 TestTarget TargetOf(const Session& session, const S3Url& parent) {

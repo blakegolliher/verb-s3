@@ -346,9 +346,10 @@ Tests against a real bucket and NIC, with more detail at the top of each file:
 
 ```bash
 tests/store.sh build/verb-s3 s3://mybucket/test /scratch/dir sizes big sync interrupt errors retries notoken tls bench
-cmake --build build --target faults_test revoked_test soak_test
+cmake --build build --target buffers_test faults_test revoked_test soak_test
 build/faults_test s3://mybucket/test/           # makes RDMA transfers fail: is every failure noticed?
 build/revoked_test s3://mybucket/test/          # late access to the buffer of a failed request
+build/buffers_test s3://mybucket/test/          # buffers that a program keeps, before and after a failure
 build/soak_test s3://mybucket/test/ 600         # mixed uploads and downloads, every byte verified
 ```
 

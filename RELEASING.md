@@ -27,9 +27,10 @@ archive has passed on a real one.
    ```bash
    mkdir release && tar -xzf verb-s3-0.4.1-linux-x86_64.tar.gz -C release --strip-components=1
    tests/store.sh release/verb-s3 s3://mybucket/test /scratch/dir big
-   cmake -S . -B build && cmake --build build -j --target faults_test revoked_test soak_test
+   cmake -S . -B build && cmake --build build -j --target buffers_test faults_test revoked_test soak_test
    build/faults_test s3://mybucket/test/ mlx5_0,mlx5_1
    build/revoked_test s3://mybucket/test/ mlx5_0,mlx5_1
+   build/buffers_test s3://mybucket/test/ mlx5_0,mlx5_1
    build/soak_test s3://mybucket/test/ 600 mlx5_0,mlx5_1
    ```
 6. Compare the throughput with the table in the README. Look into it if it is more than 3% lower.

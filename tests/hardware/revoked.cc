@@ -107,26 +107,6 @@ std::string Changes(const char* buffer) {
   return changed > 0 ? std::to_string(changed) + " bytes changed" : "";
 }
 
-// Returns true if the server used the token. Its RDMA operation failed then,
-// and it says so, or it claims success, see arrival.h. Any other answer
-// would be the same with a good token, so it proves nothing.
-bool TriedRdma(const S3Response& response) {
-  const RdmaReply reply = ClassifyReply(response.Header(kRdmaReplyHeader));
-  return response.status == 500 ||
-         (response.HasSuccessStatus() &&
-          (reply == RdmaReply::kMoved || reply == RdmaReply::kFailed));
-}
-
-std::string Describe(const S3Response& response, double seconds) {
-  std::string text =
-      StrFormat("HTTP %d, x-amz-rdma-reply '%s' (%.3f s)", response.status,
-                response.Header(kRdmaReplyHeader).c_str(), seconds);
-  if (!response.HasSuccessStatus()) {
-    text += " - " + response.ErrorText();
-  }
-  return text;
-}
-
 bool RevokedTest::Run() {
   char* const data = NewBuffer();
   FillRandom(data, kTestObjectSize);
@@ -213,7 +193,7 @@ void RevokedTest::UseStaleToken(const std::string& stale,
   double start = Now();
   const S3Response download = Send(Direction::kDownload, object_, stale);
   Check(TriedRdma(download), "the server tried to download with it:",
-        Describe(download, Now() - start));
+        DescribeAnswer(download, Now() - start));
   const std::string old_changes = Changes(old_buffer);
   Check(old_changes.empty(), "the old buffer is untouched", old_changes);
   const std::string new_changes = Changes(new_buffer);
@@ -226,7 +206,7 @@ void RevokedTest::UseStaleToken(const std::string& stale,
       !RdmaProblem(upload, Direction::kUpload, kTestObjectSize).empty();
   Check(TriedRdma(upload) && has_failed,
         "the server tried to upload with it, and failed:",
-        Describe(upload, Now() - start));
+        DescribeAnswer(upload, Now() - start));
 }
 
 void RevokedTest::CheckNextDownload(const std::string& token,

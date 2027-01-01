@@ -18,6 +18,7 @@
 #include "nic.h"
 #include "rdma.h"
 #include "s3_config.h"
+#include "s3_message.h"
 #include "s3_url.h"
 #include "session.h"
 
@@ -51,6 +52,14 @@ S3Url ParseTestPrefix(const std::string& url);
 
 // Reads a number of seconds. Throws Error unless it is finite and above 0.
 double ParseSeconds(const std::string& text);
+
+// Returns true if the server used the token of the request. Its RDMA operation
+// failed then, and it says so, or it claims success, see arrival.h. Any other
+// answer would be the same with a good token, so it proves nothing.
+bool TriedRdma(const S3Response& response);
+
+// Returns what a server answered after so many seconds, for the user.
+std::string DescribeAnswer(const S3Response& response, double seconds);
 
 // Returns the target for a test program with this session, which must outlive
 // it.

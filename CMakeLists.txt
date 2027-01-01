@@ -98,12 +98,12 @@ add_library(header_checks OBJECT ${HEADER_CHECKS})
 target_compile_options(header_checks PRIVATE ${WARNINGS})
 target_link_libraries(header_checks PRIVATE core)
 
-add_library(hardware_tests STATIC EXCLUDE_FROM_ALL tests/hardware/faults.cc tests/hardware/hardware_tests.cc
-  tests/hardware/owned_objects.cc tests/hardware/revoked.cc tests/hardware/soak.cc)
+add_library(hardware_tests STATIC EXCLUDE_FROM_ALL tests/hardware/buffers.cc tests/hardware/faults.cc
+  tests/hardware/hardware_tests.cc tests/hardware/owned_objects.cc tests/hardware/revoked.cc tests/hardware/soak.cc)
 target_compile_options(hardware_tests PRIVATE ${WARNINGS})
 target_include_directories(hardware_tests PUBLIC ${CMAKE_SOURCE_DIR}/tests)
 target_link_libraries(hardware_tests PUBLIC core)
-foreach(t revoked faults soak) # These need an object store and an RDMA NIC.
+foreach(t buffers revoked faults soak) # These need an object store and an RDMA NIC.
   add_executable(${t}_test EXCLUDE_FROM_ALL tests/hardware/${t}_main.cc)
   target_compile_options(${t}_test PRIVATE ${WARNINGS})
   target_link_libraries(${t}_test PRIVATE hardware_tests)

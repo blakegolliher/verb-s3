@@ -32,7 +32,7 @@ jobs:
       - run: sudo build/libverb-s3/memory_limits_test
       - run: "! grep '\\*\\*\\*Skipped' ctest.log | grep -v ' memory_limits_test '"
       # They need a NIC and a bucket, so they are only compiled here.
-      - run: cmake --build build -j"$(nproc)" --target faults_test revoked_test soak_test
+      - run: cmake --build build -j"$(nproc)" --target buffers_test faults_test revoked_test soak_test
 
   style:
     runs-on: ubuntu-24.04

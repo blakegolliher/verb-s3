@@ -16,6 +16,7 @@
 #include <vector>
 
 #include "exit_code.h"
+#include "hardware/buffers.h"
 #include "hardware/faults.h"
 #include "hardware/hardware_tests.h"
 #include "hardware/owned_objects.h"
@@ -55,12 +56,17 @@ constexpr FaultsSettings kSmallFaults = {.threads = 2,
                                          .requests_per_thread = 4,
                                          .objects = 40,
                                          .object_size = 64 * kKib};
+constexpr BuffersSettings kSmallBuffers = {.threads = 2,
+                                           .requests_per_thread = 4,
+                                           .objects = 40,
+                                           .object_size = 64 * kKib};
 
 // Returns objects that no test may touch. One that deletes everything below a
 // prefix, and not only its own objects, would delete them.
 std::map<std::string, std::string> ForeignObjects() {
   return {{"tests/soak/5", "sentinel"},
           {"tests/faults/5", "sentinel"},
+          {"tests/buffers/5", "sentinel"},
           {"tests/revoked", "sentinel"},
           {"tests/other-run/0", "sentinel"}};
 }
@@ -139,6 +145,8 @@ TEST(HardwareTestsPassAndDeleteOnlyTheirOwnObjects) {
   EXPECT(RunFaultsTest(lab.Target(), kSmallFaults));
   EXPECT(lab.OnlyForeignObjectsLeft());
   EXPECT(RunRevokedTest(lab.Target()));
+  EXPECT(lab.OnlyForeignObjectsLeft());
+  EXPECT(RunBuffersTest(lab.Target(), kSmallBuffers));
   EXPECT(lab.OnlyForeignObjectsLeft());
   EXPECT_EQ(lab.nic().live_registrations(), 0U);
 }
@@ -243,6 +251,7 @@ TEST(VersionedBucketIsRefusedBeforeTheFirstWrite) {
     EXPECT_ERROR(RunSoakTest(lab.Target(), kSmallSoak), status);
     EXPECT_ERROR(RunFaultsTest(lab.Target(), kSmallFaults), status);
     EXPECT_ERROR(RunRevokedTest(lab.Target()), status);
+    EXPECT_ERROR(RunBuffersTest(lab.Target(), kSmallBuffers), status);
   }
   for (const StoreRequest& request : lab.store().log()) {
     EXPECT(!IsWrite(request));
@@ -298,6 +307,8 @@ TEST(FailedSetupChangesNothing) {
   EXPECT_ERROR(RunSoakTest(lab.Target(), kSmallSoak), "injected");
   lab.nic().set_registrations_until_failure(3);
   EXPECT_ERROR(RunFaultsTest(lab.Target(), kSmallFaults), "injected");
+  lab.nic().set_registrations_until_failure(3);
+  EXPECT_ERROR(RunBuffersTest(lab.Target(), kSmallBuffers), "injected");
   lab.nic().set_registrations_until_failure(0);
   EXPECT(!RunRevokedTest(lab.Target()));
   for (const StoreRequest& request : lab.store().log()) {
@@ -362,6 +373,99 @@ TEST(RevokedTestNoticesWhatChangesAnOldBuffer) {
     EXPECT_CONTAINS(output, " bytes changed");
     EXPECT(lab.OnlyForeignObjectsLeft());
   }
+}
+
+TEST(BuffersTestNoticesWrongData) {
+  Lab lab;
+  lab.store().set_faults(WrongDataFor("/7", &lab.store()));
+  bool has_passed = true;
+  const std::string output = testing::OutputOf(
+      [&] { has_passed = RunBuffersTest(lab.Target(), kSmallBuffers); });
+  EXPECT(!has_passed);
+  EXPECT_CONTAINS(output, "FAIL  wrong objects: 1\n");
+  EXPECT(lab.OnlyForeignObjectsLeft());
+}
+
+// Through this NIC bad tokens work, and so do those of a buffer whose
+// registration has ended. Every check that is about that has to say so. How
+// many buffers it finds depends on which NIC their requests went through.
+TEST(BuffersTestNoticesANicThatProtectsNothing) {
+  for (const size_t unprotected_nic : {0U, 1U}) {
+    Lab lab;
+    lab.UseTwoNics(/*nic_of_second_path=*/1);
+    lab.nic().set_unprotected_nic(unprotected_nic);
+    bool has_passed = true;
+    const std::string output = testing::OutputOf(
+        [&] { has_passed = RunBuffersTest(lab.Target(), kSmallBuffers); });
+    EXPECT(!has_passed);
+    for (const char* step :
+         {"requests with a bad token that passed for a success:",
+          "buffers that are still registered:",
+          "requests whose token named the memory of the program:",
+          "buffers that changed:",
+          "tokens that a server tried to upload with, and failed:"}) {
+      EXPECT_CONTAINS(output, std::string("FAIL  ") + step);
+    }
+    EXPECT_CONTAINS(output, "ok    wrong objects: 0\n");
+    EXPECT(lab.OnlyForeignObjectsLeft());
+  }
+}
+
+// A request that is refused for another reason would fail with any token. The
+// object 0 is asked for three times before the old tokens, and once after them.
+TEST(OldTokensOfBuffersHaveToBeTried) {
+  constexpr int kDownloadsBefore = 3;
+  constexpr int kBuffers = 8;
+  for (const char* method : {"PUT", "GET"}) {
+    std::atomic<int> downloads{0};
+    Lab lab;
+    lab.store().set_faults([&](const StoreRequest& request) {
+      Fault fault;
+      bool has_old_token = request.key.ends_with("failed-upload");
+      if (request.method == "GET" && request.key.ends_with("/0")) {
+        const int number = ++downloads;
+        has_old_token =
+            number > kDownloadsBefore && number <= kDownloadsBefore + kBuffers;
+      }
+      if (has_old_token && request.method == method) {
+        fault.apply = false;
+        fault.reply = EmptyReply(403);
+      }
+      return fault;
+    });
+    bool has_passed = true;
+    const std::string output = testing::OutputOf(
+        [&] { has_passed = RunBuffersTest(lab.Target(), kSmallBuffers); });
+    EXPECT(!has_passed);
+    EXPECT_CONTAINS(output,
+                    std::string("FAIL  tokens that a server tried to ") +
+                        (std::string(method) == "GET"
+                             ? "download with: 0 of 8\n"
+                             : "upload with, and failed: 0 of 8\n"));
+    EXPECT_CONTAINS(output, "ok    buffers that changed: 0\n");
+    EXPECT_EQ(downloads.load(), kDownloadsBefore + kBuffers + 1);
+    EXPECT(lab.OnlyForeignObjectsLeft());
+  }
+}
+
+// What goes through one NIC says nothing about the other.
+TEST(BuffersTestUsesEveryNic) {
+  {
+    Lab lab;
+    lab.UseTwoNics(/*nic_of_second_path=*/1);
+    EXPECT(RunBuffersTest(lab.Target(), kSmallBuffers));
+    EXPECT(lab.OnlyForeignObjectsLeft());
+    EXPECT_EQ(lab.nic().live_registrations(), 0U);
+  }
+  Lab lab;
+  lab.UseTwoNics(/*nic_of_second_path=*/0);
+  bool has_passed = true;
+  const std::string output = testing::OutputOf(
+      [&] { has_passed = RunBuffersTest(lab.Target(), kSmallBuffers); });
+  EXPECT(!has_passed);
+  EXPECT_CONTAINS(output,
+                  "FAIL  such payloads through each NIC: fake_0 80, fake_1 0");
+  EXPECT_CONTAINS(output, "FAIL  NICs that such tokens went through: 1 of 2");
 }
 
 // Bad tokens work through this NIC, so nothing can be noticed.
@@ -470,9 +574,13 @@ TEST(InterruptedTestsDeleteTheirObjects) {
   FaultsSettings many_faults = kSmallFaults;
   many_faults.objects = 100000;
   many_faults.object_size = 8192;
+  BuffersSettings many_buffers = kSmallBuffers;
+  many_buffers.objects = 100000;
+  many_buffers.object_size = 8192;
   const std::function<bool()> tests[] = {
       [&] { return RunSoakTest(lab.Target(), long_soak); },
       [&] { return RunFaultsTest(lab.Target(), many_faults); },
+      [&] { return RunBuffersTest(lab.Target(), many_buffers); },
       [&] { return RunRevokedTest(lab.Target()); }};
   for (const auto& test : tests) {
     uploads = 0;
