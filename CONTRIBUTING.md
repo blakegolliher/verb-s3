@@ -4,9 +4,10 @@
 
 | Directory | Contents |
 |---|---|
-| `src/` | The program. The first comment in each header says what the file is for. |
-| `tests/*_test.cc` | Tests of single parts. |
-| `tests/support/` | What these tests share, such as the stand-ins for the NIC and the store. |
+| `src/` | The program: the command line, the commands, and what only they need. The first comment in each header says what the file is for. |
+| `libverb-s3/` | The library that moves the data: RDMA, the requests, the engine and the sessions. It is a git submodule, and has its own tests. |
+| `tests/*_test.cc` | Tests of single parts of the program. |
+| `tests/support/` | What makes calls that have to do with files fail. Everything else that the tests share is in `libverb-s3/tests/support/`, such as the stand-ins for the NIC and the store. |
 | `tests/cli/` | Tests of the whole program against an S3 server that can misbehave, and of the scripts. |
 | `tests/hardware/`, `tests/store.sh` | Tests that need a real NIC and a real bucket. |
 | `tests/flaky_proxy.py`, `tests/ignores_token.py` | Servers with defects, for `tests/store.sh`. |
@@ -15,6 +16,18 @@
 
 `main.cc` starts a command (`check`, `cp`, `sync` or `bench`). The command describes its work as a `Source`, which the
 `Engine` gives to its workers. A worker has several slots. Each has one buffer and one request at a time.
+
+### Changes to the library
+
+`libverb-s3/` is a checkout of one commit of [libverb-s3](https://github.com/blakegolliher/libverb-s3). Its code changes
+in that repository, with its tests and by its own `CONTRIBUTING.md`. Then this one moves on to the new commit:
+
+```bash
+git -C libverb-s3 fetch && git -C libverb-s3 checkout <commit>
+git add libverb-s3      # commit this together with what the program needs for it
+```
+
+No message of the library names an option of the command line. One that has to do that belongs in `src/`.
 
 ## Before you commit
 
@@ -25,6 +38,8 @@ cmake -S . -B build && cmake --build build -j
 scripts/lint.sh build                     # checks the rules of the style guides
 ctest --test-dir build --output-on-failure -j8
 ```
+
+The build and the tests include those of the library. The two scripts don't, because the library has its own.
 
 GitHub runs the same for every push, and the tests again with the address, undefined behavior and thread sanitizers.
 Nothing may be left: no warning, no finding, no skipped test. There is one exception: `memory_limits_test` can skip a
@@ -64,25 +79,19 @@ almost every error ends the command. So verb-s3 uses them, with these rules:
 - **Output goes through `printf`** and `StrFormat()`, which the compiler checks. The guide prefers `absl::StrFormat`,
   but Abseil would be the largest dependency for the smallest gain.
 - **Only the commands print.** The engine, the connections and what they are made of give what they have to say to
-  `Notes` (`src/notes.h`), and how far a run is to `RunProgress` (`src/run_progress.h`). A command prints both, with
-  `ConsoleNotes` and `ProgressLine`.
-- **`long`** occurs once, as `CurlLong`, because libcurl takes the values of its options that way.
-- **Extensions of the compiler and the linker.** The program uses one: the attribute `gnu::format`, which makes the
-  compiler check the arguments of `StrFormat()`. The tests replace functions to make them fail or to do without a NIC:
-  those of the system with names like `__wrap_` and `__real_`, and with `__asm__` in `tests/support/failures.cc`,
-  `bind()` with `dlsym()` in `tests/route_test.cc`, and three of the program with `--allow-multiple-definition` in
+  `Notes` (`notes.h` of the library), and how far a run is to `RunProgress` (`run_progress.h`). A command prints both,
+  with `ConsoleNotes` and `ProgressLine`.
+- **Extensions of the linker.** The tests replace functions to make them fail or to do without a NIC: those of the
+  system with names like `__wrap_` and `__real_`, and three of the library with `--allow-multiple-definition` in
   `tests/rdma_commands_test.cc`.
 - **Global state.** `interrupted` is the only global variable of the program that changes, because a signal handler
   can't reach anything else. Only the commands look at it (`src/interrupt.h`): an engine ends early for the flag that
-  its configuration names, and a session changes the CPUs of its thread only if its settings ask for that. Two
-  functions keep something that changes between their calls: the next stamp
-  (`src/arrival.cc`), and the buffers that the server could still access (`src/buffer.cc`). Two more do something only
-  once: they load the RDMA libraries (`src/verbs_loader.cc`) and initialize libcurl (`src/s3_connection.cc`). In the
-  tests, what replaces a function or is called through a plain pointer has global state, because there is no object that
-  could hold it. So does their framework, with the list of the tests and the number of failures.
-- **The tests have their own small framework** (`tests/support/testing.h`), so that building them needs nothing that
-  the program doesn't need. `TEST` and those that start with `EXPECT` are the only macros, except `VERB_S3_VERSION`,
-  through which CMake passes the version to `src/main.cc`.
+  its configuration names, and a session changes the CPUs of its thread only if its settings ask for that. In the tests,
+  what replaces a function or is called through a plain pointer has global state, because there is no object that could
+  hold it. So does their framework, with the list of the tests and the number of failures.
+- **The tests have their own small framework** (`libverb-s3/tests/support/testing.h`), so that building them needs
+  nothing that the program doesn't need. `TEST` and those that start with `EXPECT` are the only macros, except
+  `VERB_S3_VERSION`, through which CMake passes the version to `src/main.cc`.
 - **The Python tests have no type annotations.** The modules that they share have them (`cli_test.py`, `fake_s3.py` and
   the two servers), and `.mypy.ini` makes `scripts/lint.sh` insist on it.
 - **Nested functions in the Python tests.** What the fake store or a running program shall do at a certain moment stands

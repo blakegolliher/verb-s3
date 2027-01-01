@@ -331,7 +331,11 @@ PUT test/f part 3: HTTP 200 from 192.0.2.13, 44.0 MiB in 66.80 ms, x-amz-rdma-re
 
 This needs GCC 11 or a later version, CMake 3.20, and the development packages of libcurl, OpenSSL and libibverbs.
 
+The code that moves the data is a library of its own, [libverb-s3](https://github.com/blakegolliher/libverb-s3), which
+is a git submodule here. The source archives that GitHub offers don't contain it, so clone the repository:
+
 ```bash
+git clone --recurse-submodules https://github.com/blakegolliher/verb-s3 && cd verb-s3
 scripts/setup.sh                                # lists missing packages; --install installs them
 cmake -S . -B build && cmake --build build -j
 ctest --test-dir build --output-on-failure -j8  # needs python3 with botocore, but no NIC and no bucket
@@ -347,6 +351,8 @@ build/faults_test s3://mybucket/test/           # makes RDMA transfers fail: is 
 build/revoked_test s3://mybucket/test/          # late access to the buffer of a failed request
 build/soak_test s3://mybucket/test/ 600         # mixed uploads and downloads, every byte verified
 ```
+
+In a clone without the library, `git submodule update --init` fetches it. Run that also after every `git pull`.
 
 `CONTRIBUTING.md` describes how the code is organized, formatted and checked, and `RELEASING.md` how a release is made
 and tested.

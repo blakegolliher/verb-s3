@@ -5,12 +5,13 @@ archive has passed on a real one.
 
 1. Set the version in `CMakeLists.txt`. If a library in `packaging/versions.env` changed, update
    `THIRD_PARTY_NOTICES` too. Commit.
-2. Tag and push: `git tag v0.4.1 && git push origin main v0.4.1`. The workflow builds the archive, checks it in
+2. Make sure that the commit of libverb-s3 that `git submodule status` shows is on GitHub, because the workflow fetches
+   it from there. Then tag and push: `git tag v0.4.1 && git push origin main v0.4.1`. The workflow builds the archive, checks it in
    clean containers, and creates a **draft** release.
 3. On a host with a ConnectX NIC and a bucket with S3 over RDMA, check out the tag, and download the archive **from the
    draft** into that directory:
    ```bash
-   git clone --branch v0.4.1 https://github.com/blakegolliher/verb-s3 && cd verb-s3
+   git clone --recurse-submodules --branch v0.4.1 https://github.com/blakegolliher/verb-s3 && cd verb-s3
    gh release download v0.4.1 && sha256sum -c SHA256SUMS
    ```
 4. Test that file where NVIDIA's libraries are not visible:
@@ -36,6 +37,7 @@ archive has passed on a real one.
 
 If something fails, delete the draft and the tag, fix it, and start again with a new version number.
 
-The tag holds everything that it takes to rebuild the binary: the source, `packaging/`, and the
-versions and checksums of OpenSSL and curl. The C++ runtime of GCC comes from the packages of AlmaLinux 8. Their
+The tag says everything that it takes to rebuild the binary: it holds the source of the program, `packaging/`, and the
+versions and checksums of OpenSSL and curl, and it names the commit of libverb-s3. The library itself is in its own
+repository, and not in the source archives that GitHub makes of the tag. The C++ runtime of GCC comes from the packages of AlmaLinux 8. Their
 versions are in the log of the job `archive`, at the start of the build.
