@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // What cp does when the disk fails: it names the file and the cause, and leaves
@@ -19,9 +19,9 @@
 #include <utility>
 #include <vector>
 
-#include "cancel.h"
 #include "cp.h"
 #include "file.h"
+#include "interrupt.h"
 #include "options.h"
 #include "protocol.h"
 #include "support/fake_home.h"
@@ -32,7 +32,7 @@
 #include "sync.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 constexpr size_t kPart = 5 * kMib;
@@ -180,7 +180,7 @@ TEST(DownloadsWorkWithoutReservedSpace) {
 TEST(DownloadsWorkNextToAnOldTemporaryFile) {
   Fixture fixture;
   fixture.store().Put("object", "data");
-  const std::string old_name = "file.verbs3-" + std::to_string(getpid());
+  const std::string old_name = "file.verb-s3-" + std::to_string(getpid());
   fixture.directory().Write(old_name, "left over");
   fixture.Download();
   EXPECT_EQ(fixture.ReadFile(), "data");
@@ -363,4 +363,4 @@ TEST(InterruptedCallsAreRepeated) {
 }
 
 }  // namespace
-}  // namespace verbs3
+}  // namespace verb_s3

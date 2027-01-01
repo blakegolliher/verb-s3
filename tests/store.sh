@@ -1,10 +1,10 @@
 #!/bin/bash
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: BSD-3-Clause
 # Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 #
-# Tests verbs3 against a real object store with S3 over RDMA.
+# Tests verb-s3 against a real object store with S3 over RDMA.
 #
-# Usage: tests/store.sh <verbs3 binary> s3://bucket/prefix <scratch dir>
+# Usage: tests/store.sh <verb-s3 binary> s3://bucket/prefix <scratch dir>
 #            <group>...
 #
 # The groups are independent of each other and can run at the same time:
@@ -35,8 +35,9 @@ readonly ALL_GROUPS=(sizes big sync interrupt errors retries notoken tls bench)
 readonly NEEDED_TOOLS=(
   aws openssl python3 cmp diff find split ip getent setsid timeout
 )
-# Comes before every verbs3, because one that hangs has to be a failure. Without
-# --foreground, Ctrl-C wouldn't reach it. A signal for timeout goes on to verbs3.
+# Comes before every verb-s3, because one that hangs has to be a failure.
+# Without --foreground, Ctrl-C wouldn't reach it. A signal for timeout goes on
+# to verb-s3.
 readonly TIME_LIMIT=(timeout --foreground --kill-after=60 900)
 readonly INDENT='          '
 readonly MIB=$((1 << 20))
@@ -45,15 +46,15 @@ readonly GIB=$((1 << 30))
 HERE="$(cd "$(dirname "$0")" && pwd)"
 readonly HERE
 
-# The group that runs now, and its directory, which has the output of verbs3 in
+# The group that runs now, and its directory, which has the output of verb-s3 in
 # the file "out".
 group=""
 dir=""
 # The background program of start_server, if one runs, and its port.
 server_pid=""
 server_port=""
-# The background program of start_verbs3. The other two are set by interrupt.
-verbs3_pid=""
+# The background program of start_verb_s3. The other two are set by interrupt.
+verb_s3_pid=""
 exit_code=0
 seconds=0
 # The groups in which a check passed, and the number of checks that failed.
@@ -72,14 +73,14 @@ die() {
 # Reads the command line. Ends the script if it makes no sense.
 # Globals:
 #   ALL_GROUPS
-#   VERBS3, PARENT, SCRATCH, SELECTED: set to what the user asked for
+#   VERB_S3, PARENT, SCRATCH, SELECTED: set to what the user asked for
 # Arguments:
 #   Those of the script.
 parse_arguments() {
   (($# >= 4)) \
-    || die "usage: tests/store.sh <verbs3 binary> s3://bucket/prefix" \
+    || die "usage: tests/store.sh <verb-s3 binary> s3://bucket/prefix" \
       "<scratch dir> <group>...   groups: ${ALL_GROUPS[*]}"
-  readonly VERBS3="$1"
+  readonly VERB_S3="$1"
   readonly PARENT="${2%/}"
   readonly SCRATCH="$3"
   shift 3
@@ -90,7 +91,7 @@ parse_arguments() {
     [[ " ${ALL_GROUPS[*]} " == *" ${name} "* ]] \
       || die "there is no group '${name}', only: ${ALL_GROUPS[*]}"
   done
-  [[ -x "${VERBS3}" ]] || die "not a program: ${VERBS3}"
+  [[ -x "${VERB_S3}" ]] || die "not a program: ${VERB_S3}"
   [[ "${PARENT}" == s3://?*/?* ]] || die "not a prefix in a bucket: ${PARENT}"
 }
 
@@ -107,7 +108,7 @@ check_environment() {
   [[ "${AWS_ENDPOINT_URL:-}" =~ ^http://([^/:,]+)(:[0-9]+)?$ ]] \
     || die "set AWS_ENDPOINT_URL to http://<host>[:<port>]"
   readonly HOST="${BASH_REMATCH[1]}"
-  # verbs3 prefers this one, and must use the same server as the aws command.
+  # verb-s3 prefers this one, and must use the same server as the aws command.
   export AWS_ENDPOINT_URL_S3="${AWS_ENDPOINT_URL}"
 }
 
@@ -273,7 +274,7 @@ finish() {
 #   SCRATCH
 #   WORK: set to the directory
 start_work() {
-  WORK="$(mktemp -d "${SCRATCH}/verbs3-store-XXXXXX")" \
+  WORK="$(mktemp -d "${SCRATCH}/verb-s3-store-XXXXXX")" \
     || die "can't create a directory in ${SCRATCH}"
   readonly WORK
   trap finish EXIT
@@ -305,7 +306,7 @@ pass() {
   passed_groups+=("${group}")
 }
 
-# Records a check that failed, and shows the end of what verbs3 printed.
+# Records a check that failed, and shows the end of what verb-s3 printed.
 # Globals:
 #   dir, INDENT
 #   failures: one more
@@ -333,44 +334,44 @@ check() {
   fi
 }
 
-# Runs verbs3. Its output goes to a file.
+# Runs verb-s3. Its output goes to a file.
 # Globals:
-#   VERBS3, TIME_LIMIT, dir
+#   VERB_S3, TIME_LIMIT, dir
 # Arguments:
-#   Those of verbs3.
+#   Those of verb-s3.
 # Returns:
-#   The exit code of verbs3, or 124 if it took too long.
-run_verbs3() {
-  "${TIME_LIMIT[@]}" "${VERBS3}" "$@" > "${dir}/out" 2>&1
+#   The exit code of verb-s3, or 124 if it took too long.
+run_verb_s3() {
+  "${TIME_LIMIT[@]}" "${VERB_S3}" "$@" > "${dir}/out" 2>&1
 }
 
-# Runs verbs3 in the background. Its output goes to a file. It is in a session
+# Runs verb-s3 in the background. Its output goes to a file. It is in a session
 # of its own, so that a Ctrl-C for the script doesn't reach it. Otherwise the
 # signal of stop_jobs would be the second one, which ends it without a cleanup.
 # Globals:
-#   VERBS3, TIME_LIMIT, dir
-#   verbs3_pid: set to its process
+#   VERB_S3, TIME_LIMIT, dir
+#   verb_s3_pid: set to its process
 # Arguments:
-#   Those of verbs3.
-start_verbs3() {
-  setsid "${TIME_LIMIT[@]}" "${VERBS3}" "$@" > "${dir}/out" 2>&1 &
-  verbs3_pid=$!
+#   Those of verb-s3.
+start_verb_s3() {
+  setsid "${TIME_LIMIT[@]}" "${VERB_S3}" "$@" > "${dir}/out" 2>&1 &
+  verb_s3_pid=$!
 }
 
-# Presses Ctrl-C while the program of start_verbs3 runs, and waits for its end.
+# Presses Ctrl-C while the program of start_verb_s3 runs, and waits for its end.
 # Globals:
-#   verbs3_pid
+#   verb_s3_pid
 #   exit_code: set to that of the program
 #   seconds: set to how long its end took
 interrupt() {
   local start="${SECONDS}"
-  kill -INT "${verbs3_pid}"
-  wait "${verbs3_pid}"
+  kill -INT "${verb_s3_pid}"
+  wait "${verb_s3_pid}"
   exit_code=$?
   seconds=$((SECONDS - start))
 }
 
-# Shows some of what verbs3 printed.
+# Shows some of what verb-s3 printed.
 # Globals:
 #   dir, INDENT
 # Arguments:
@@ -381,26 +382,26 @@ show() {
   grep -E "$1" "${dir}/out" | sed "s/^/${INDENT}/"
 }
 
-# Runs verbs3, which has to say why it fails, and to end with exit code 1. A
+# Runs verb-s3, which has to say why it fails, and to end with exit code 1. A
 # crash is something else.
 # Globals:
 #   dir
 # Arguments:
 #   A part of the message.
 #   What fails.
-#   The arguments of verbs3.
+#   The arguments of verb-s3.
 check_failure() {
   local text="$1"
   local what="$2"
   shift 2
-  run_verbs3 "$@"
+  run_verb_s3 "$@"
   local code=$?
   if ((code == 0)); then
     fail "${what}: should have failed"
   elif ((code != 1)); then
     fail "${what}: exit code ${code} instead of 1"
   elif grep -qF -- "${text}" "${dir}/out"; then
-    pass "${what}: $(grep '^verbs3:' "${dir}/out" | head -n 1 | cut -c1-170)"
+    pass "${what}: $(grep '^verb-s3:' "${dir}/out" | head -n 1 | cut -c1-170)"
   else
     fail "${what}"
   fi
@@ -426,7 +427,7 @@ create_file() {
 #     with the object of an earlier upload, one that stores nothing would pass.
 #   The transport of the upload.
 #   The transport of the download.
-#   More options of verbs3.
+#   More options of verb-s3.
 # Returns:
 #   0 if both succeeded and the data is the same.
 round_trip() {
@@ -436,8 +437,8 @@ round_trip() {
   local down="$4"
   shift 4
   rm -f "${dir}/back"
-  run_verbs3 cp "${file}" "${url}" --transport "${up}" "$@" \
-    && run_verbs3 cp "${url}" "${dir}/back" --transport "${down}" "$@" \
+  run_verb_s3 cp "${file}" "${url}" --transport "${up}" "$@" \
+    && run_verb_s3 cp "${url}" "${dir}/back" --transport "${down}" "$@" \
     && cmp -s "${file}" "${dir}/back"
 }
 
@@ -452,7 +453,7 @@ round_trip() {
 start_server() {
   local log="$1"
   shift
-  # Like verbs3, it has to go on after Ctrl-C.
+  # Like verb-s3, it has to go on after Ctrl-C.
   setsid "$@" > "${log}" 2>&1 &
   server_pid=$!
   local i
@@ -491,7 +492,7 @@ wait_for() {
   return 1
 }
 
-# Finds the local address that leads to the endpoint. verbs3 picks the NIC with
+# Finds the local address that leads to the endpoint. verb-s3 picks the NIC with
 # this address if a server listens on it.
 # Globals:
 #   HOST
@@ -533,12 +534,12 @@ test_sizes() {
 #   GIB, BASE, dir
 test_big() {
   create_file $((10 * GIB)) "${dir}/f"
-  check "10 GiB up over RDMA" run_verbs3 cp "${dir}/f" "${BASE}/big/f"
+  check "10 GiB up over RDMA" run_verb_s3 cp "${dir}/f" "${BASE}/big/f"
   show Uploaded
-  check "10 GiB down over RDMA" run_verbs3 cp "${BASE}/big/f" "${dir}/rdma"
+  check "10 GiB down over RDMA" run_verb_s3 cp "${BASE}/big/f" "${dir}/rdma"
   show Downloaded
   check "10 GiB down over TCP" \
-    run_verbs3 cp "${BASE}/big/f" "${dir}/tcp" --transport tcp
+    run_verb_s3 cp "${BASE}/big/f" "${dir}/tcp" --transport tcp
   show Downloaded
   check "  the RDMA download is identical" cmp "${dir}/f" "${dir}/rdma"
   check "  the TCP download is identical" cmp "${dir}/f" "${dir}/tcp"
@@ -573,16 +574,16 @@ create_tree() {
 test_sync() {
   local tree="${dir}/tree"
   create_tree "${tree}"
-  # verbs3 compares whole seconds, and uploads again when in doubt.
+  # verb-s3 compares whole seconds, and uploads again when in doubt.
   sleep 2
   check "sync a tree of $(find "${tree}" -type f | wc -l) files" \
-    run_verbs3 sync "${tree}" "${BASE}/tree/"
+    run_verb_s3 sync "${tree}" "${BASE}/tree/"
   show 'Uploaded|Verified|Skipped'
   check "the symlink is reported" grep -q 'link (symlink)' "${dir}/out"
   check "the empty directory is reported" \
     grep -q 'empty-dir (empty directory)' "${dir}/out"
 
-  # With a client that has nothing in common with verbs3.
+  # With a client that has nothing in common with verb-s3.
   run_aws s3 cp --recursive --only-show-errors "${BASE}/tree/" \
     "${dir}/tree.back"
   rm "${tree}/link"
@@ -593,7 +594,7 @@ test_sync() {
   sleep 1
   create_file 4096 "${tree}/many/faaaa"
   check "--skip-unchanged" \
-    run_verbs3 sync "${tree}" "${BASE}/tree/" --skip-unchanged
+    run_verb_s3 sync "${tree}" "${BASE}/tree/" --skip-unchanged
   check "--skip-unchanged uploads only the changed file" \
     grep -q 'in 1 file ' "${dir}/out"
   check "  and the new content is there" \
@@ -604,7 +605,7 @@ test_sync() {
 # Globals:
 #   dir
 has_temporary_file() {
-  compgen -G "${dir}/down/f.verbs3-*" > /dev/null
+  compgen -G "${dir}/down/f.verb-s3-*" > /dev/null
 }
 
 # Returns whether the target of the download is as it was before.
@@ -622,7 +623,7 @@ test_interrupt() {
   sync "${dir}/f"
   local delay
   for delay in 0.4 0.6 0.9; do
-    start_verbs3 cp "${dir}/f" "${BASE}/int/f" --threads 2 --concurrency 1
+    start_verb_s3 cp "${dir}/f" "${BASE}/int/f" --threads 2 --concurrency 1
     sleep "${delay}"
     interrupt
     check "Ctrl-C after ${delay}s of an upload exits with 130 (got \
@@ -634,12 +635,12 @@ ${exit_code})" equals "${exit_code}" 130
   done
 
   check "upload for the download test" \
-    run_verbs3 cp "${dir}/f" "${BASE}/int/f"
+    run_verb_s3 cp "${dir}/f" "${BASE}/int/f"
   mkdir "${dir}/down"
   echo old > "${dir}/old"
   for delay in 0.2 0.6 1; do
     cp "${dir}/old" "${dir}/down/f"
-    start_verbs3 cp "${BASE}/int/f" "${dir}/down/f"
+    start_verb_s3 cp "${BASE}/int/f" "${dir}/down/f"
     check "a download starts" wait_for has_temporary_file
     sleep "${delay}"
     interrupt
@@ -663,14 +664,14 @@ test_errors() {
   check_failure "no credentials for profile" "missing profile" \
     cp "${dir}/f" "${BASE}/e" --profile no-such-profile
   check_failure "NoSuchBucket" "missing bucket" \
-    cp "${dir}/f" s3://verbs3-no-such-bucket-zz91/e
+    cp "${dir}/f" s3://verb-s3-no-such-bucket-zz91/e
   check_failure "no such object" "missing object" \
     cp "${BASE}/no-such-object" "${dir}/x"
   check_failure "is a directory" "directory given to cp" \
     cp "${dir}" "${BASE}/e"
   check_failure "at least 5 MiB" "part size too small" \
     cp "${dir}/f" "${BASE}/e" --part-size 1M
-  check_failure "Use fewer --threads" "more buffers than memory" \
+  check_failure "Use fewer threads" "more buffers than memory" \
     bench "${BASE}/" --threads 64 --concurrency 64 --part-size 1G
   # An empty profile is as good as none.
   AWS_PROFILE="" AWS_ACCESS_KEY_ID=AKIAWRONG AWS_SECRET_ACCESS_KEY=wrong \
@@ -680,7 +681,7 @@ test_errors() {
 # Returns whether the store has the content of a file, by a download that
 # doesn't need the proxy.
 # Globals:
-#   VERBS3, TIME_LIMIT, dir
+#   VERB_S3, TIME_LIMIT, dir
 # Arguments:
 #   The file.
 #   The URL of the object.
@@ -688,7 +689,7 @@ is_stored() {
   local file="$1"
   local url="$2"
   rm -f "${dir}/direct"
-  "${TIME_LIMIT[@]}" "${VERBS3}" cp "${url}" "${dir}/direct" \
+  "${TIME_LIMIT[@]}" "${VERB_S3}" cp "${url}" "${dir}/direct" \
     > /dev/null 2>&1 \
     && cmp -s "${file}" "${dir}/direct"
 }
@@ -710,11 +711,11 @@ test_retries() {
     url="${BASE}/retry/f${i}"
     rm -f "${dir}/back"
     check "upload ${i} through the flaky proxy" \
-      run_verbs3 cp "${dir}/f" "${url}" "${options[@]}"
+      run_verb_s3 cp "${dir}/f" "${url}" "${options[@]}"
     show retried
     check "  stored data is identical" is_stored "${dir}/f" "${url}"
     check "download ${i} through the flaky proxy" \
-      run_verbs3 cp "${url}" "${dir}/back" "${options[@]}"
+      run_verb_s3 cp "${url}" "${dir}/back" "${options[@]}"
     show retried
     check "  downloaded data is identical" cmp -s "${dir}/f" "${dir}/back"
   done
@@ -728,7 +729,7 @@ test_retries() {
 
   start_server "${dir}/hang.log" \
     python3 "${HERE}/flaky_proxy.py" "${AWS_ENDPOINT_URL}" "${ip}" hang
-  start_verbs3 cp "${dir}/f" "${BASE}/retry/h" \
+  start_verb_s3 cp "${dir}/f" "${BASE}/retry/h" \
     --endpoint "http://${ip}:${server_port}"
   check "the server gets a request that it doesn't answer" \
     wait_for grep -q "got a POST" "${dir}/hang.log"
@@ -772,10 +773,10 @@ test_bench() {
   # With one request at a time, the TCP PUT phase writes fewer objects than the
   # RDMA PUT phase before it.
   check "bench --compare" \
-    run_verbs3 bench "${BASE}/bench/" --compare --threads 1 --concurrency 1 \
+    run_verb_s3 bench "${BASE}/bench/" --compare --threads 1 --concurrency 1 \
     --part-size 5M --duration 2
   check "  it deleted all its objects" equals "$(count_objects bench/)" 0
-  start_verbs3 bench "${BASE}/bench/" --duration 5 --part-size 8M
+  start_verb_s3 bench "${BASE}/bench/" --duration 5 --part-size 8M
   check "bench writes objects" wait_for has_benchmark_objects
   interrupt
   check "  Ctrl-C exits with 130 (got ${exit_code})" equals "${exit_code}" 130
@@ -789,11 +790,11 @@ test_tls() {
   local -a options=(--endpoint "https://${HOST}")
   local how=""
   create_file 20000000 "${dir}/f"
-  if run_verbs3 cp "${dir}/f" "${BASE}/tls/f" "${options[@]}"; then
+  if run_verb_s3 cp "${dir}/f" "${BASE}/tls/f" "${options[@]}"; then
     pass "the certificate is trusted"
   else
     check "untrusted certificate is refused" grep -qi certificate "${dir}/out"
-    show '^verbs3'
+    show '^verb-s3'
     options+=(--insecure)
     how=" --insecure"
   fi

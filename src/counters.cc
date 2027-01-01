@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 #include "counters.h"
 
@@ -14,7 +14,7 @@
 #include "nic.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // One of the counters that a port can have.
@@ -207,4 +207,4 @@ std::string CounterText(const std::vector<PortChanges>& changes,
   return text;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

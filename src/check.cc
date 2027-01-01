@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 #include "check.h"
 
@@ -6,10 +6,11 @@
 #include <cstdio>
 #include <string>
 
-#include "cancel.h"
 #include "check_object.h"
+#include "console_notes.h"
 #include "endpoint.h"
 #include "exit_code.h"
+#include "interrupt.h"
 #include "options.h"
 #include "path_check.h"
 #include "s3_config.h"
@@ -19,7 +20,7 @@
 #include "transfer.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // How many paths had which problem.
@@ -37,11 +38,10 @@ struct Summary {
 void PrintPath(const Session& session, size_t index) {
   const S3Config& s3 = session.s3();
   const Path& path = s3.paths[index];
-  const Endpoint& endpoint = s3.endpoints[path.endpoint];
-  std::printf("\nPath %zu of %zu: %s://%s at %s, through %s\n", index + 1,
-              s3.paths.size(), endpoint.tls ? "https" : "http",
-              endpoint.Authority().c_str(), path.ip.c_str(),
-              session.nics()[path.nic].ibdev.c_str());
+  std::printf("\nPath %zu of %zu: %s at %s, through %s\n", index + 1,
+              s3.paths.size(), path.url_prefix.c_str(),
+              path.server_address.c_str(),
+              session.nics()[path.rdma_nic].ibdev.c_str());
 }
 
 // Prints the verdict about all paths.
@@ -72,7 +72,8 @@ void PrintSummary(const Summary& summary) {
 
 int RunCheck(const Options& options) {
   const S3Url url = ParseS3Prefix(options.arguments[0]);
-  const Session session(options);
+  ConsoleNotes notes(options.verbosity);
+  const Session session(SessionSettingsFor(options, &notes));
   std::fputs(session.About().c_str(), stdout);
   RequireUnversionedBucket(*OpenControlConnection(session), url.bucket,
                            url.key + kCheckKeyStart);
@@ -83,6 +84,7 @@ int RunCheck(const Options& options) {
   target.rdma = session.rdma();
   target.parent = url;
   target.sysfs = options.sysfs;
+  target.verbosity = options.verbosity;
   Summary summary;
   summary.paths = session.s3().paths.size();
   for (size_t i = 0; i < summary.paths; ++i) {
@@ -99,4 +101,4 @@ int RunCheck(const Options& options) {
   return summary.failed > 0 || summary.objects_left > 0 ? kFailureExitCode : 0;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

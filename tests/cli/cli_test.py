@@ -1,8 +1,8 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: BSD-3-Clause
 # Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 """The base of the command-line tests: runs the real program against FakeS3.
 
-Usage: VERBS3=build/verbs3 python3 tests/cli/run.py [file or name ...]
+Usage: VERB_S3=build/verb-s3 python3 tests/cli/run.py [file or name ...]
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ import unittest
 
 import fake_s3
 
-BINARY = pathlib.Path(os.environ["VERBS3"]).resolve()
+BINARY = pathlib.Path(os.environ["VERB_S3"]).resolve()
 KIB = 1024
 MIB = 1024 * KIB
 
@@ -83,10 +83,10 @@ class CliTest(unittest.TestCase):
             "AWS_ENDPOINT_URL_S3": self.store.endpoint,
         }
 
-    def verbs3(self,
-               *args: object,
-               while_running: Callable[[subprocess.Popen], Any] | None = None,
-               timeout: float = 40) -> Result:
+    def verb_s3(self,
+                *args: object,
+                while_running: Callable[[subprocess.Popen], Any] | None = None,
+                timeout: float = 40) -> Result:
         """Runs the program, which must neither crash nor hang.
 
         Args:
@@ -122,15 +122,15 @@ class CliTest(unittest.TestCase):
         """Runs a command over TCP and with little concurrency.
 
         Args:
-            command: The command of verbs3, such as "cp".
+            command: The command of verb-s3, such as "cp".
             *args: Its arguments. They can ask for more concurrency.
-            **options: See verbs3().
+            **options: See verb_s3().
 
         Returns:
             The exit code and the output.
         """
-        return self.verbs3(command, "--transport", "tcp", "--threads", 1,
-                           "--concurrency", 2, *args, **options)
+        return self.verb_s3(command, "--transport", "tcp", "--threads", 1,
+                            "--concurrency", 2, *args, **options)
 
     def assert_succeeded(self, result: Result) -> None:
         """Checks that the program ended without an error."""

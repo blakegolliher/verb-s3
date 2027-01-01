@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 #include "upload.h"
 
@@ -19,6 +19,7 @@
 #include "file_upload.h"
 #include "local_files.h"
 #include "multipart.h"
+#include "options.h"
 #include "plan.h"
 #include "progress.h"
 #include "run_stats.h"
@@ -31,7 +32,7 @@
 #include "transfer.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // How long the cleanup after a failed upload may take, for all files together.
@@ -193,7 +194,7 @@ void UploadSource::ReportDoubts() const noexcept {
     upload->PrintDoubt();
   }
   if (small_files > kMaxNamed) {
-    std::fprintf(stderr, "verbs3: the same goes for %zu more uploads\n",
+    std::fprintf(stderr, "verb-s3: the same goes for %zu more uploads\n",
                  small_files - kMaxNamed);
   }
 }
@@ -207,7 +208,7 @@ void UploadSource::ReportChanges(const std::string& shown) const noexcept {
       upload->CheckAfterUpload();
     } catch (const std::exception& e) {
       if (e.what() != shown) {
-        std::fprintf(stderr, "verbs3: %s\n", e.what());
+        std::fprintf(stderr, "verb-s3: %s\n", e.what());
       }
     }
   }
@@ -236,36 +237,36 @@ void UploadSource::Abort(
       connection->CancelAt(Now() + kAbortSeconds);
     }
     AbortUpload(*connection, to_.bucket, upload.key(), upload.upload_id());
-    std::fprintf(stderr, "verbs3: aborted the unfinished upload of %s\n", key);
+    std::fprintf(stderr, "verb-s3: aborted the unfinished upload of %s\n", key);
   } catch (const std::exception& e) {
     std::fprintf(
         stderr,
-        "verbs3: could NOT abort the upload of s3://%s/%s, upload ID %s: %s\n",
+        "verb-s3: could NOT abort the upload of s3://%s/%s, upload ID %s: %s\n",
         to_.bucket.c_str(), key, id, e.what());
   }
 }
 
 }  // namespace
 
-RunStats UploadFiles(const Session& session, const FileSet& files,
-                     const S3Url& to) {
+RunStats UploadFiles(const Options& options, const Session& session,
+                     const FileSet& files, const S3Url& to) {
   const double start = Now();
   std::vector<uint64_t> sizes;
   sizes.reserve(files.files().size());
   for (const LocalFile& file : files.files()) {
     sizes.push_back(file.state.size);
   }
-  const Workload workload = DivideIntoParts(session.options(), sizes);
+  const Workload workload = DivideIntoParts(options, sizes);
   Engine engine(&session.s3(), EngineConfigFor(session, workload),
                 session.rdma());
-  PrintSetup(session, engine, Now() - start);
+  PrintSetup(options, session, engine, Now() - start);
 
   UploadSource source(&files, to, workload.part_size);
   try {
     const TransferTotals totals = {.verb = "Uploading",
                                    .total_bytes = workload.bytes,
                                    .total_files = sizes.size()};
-    return RunTransfer(session, engine, source, totals);
+    return RunTransfer(options, session, engine, source, totals);
   } catch (const std::exception& e) {
     std::printf("\n");  // Ends the line with the progress.
     source.CleanUp(session.s3(), /*shown=*/e.what());
@@ -285,4 +286,4 @@ void AskAfterUpload(const std::function<void()>& ask) {
   }
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

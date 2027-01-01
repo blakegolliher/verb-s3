@@ -1,17 +1,17 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // For objects that check and bench write only to delete them again. That needs
 // a bucket without versioning. In others, deleting an object only hides it: its
 // data stays, and takes up space until somebody deletes the versions.
-#ifndef VERBS3_SCRATCH_H_
-#define VERBS3_SCRATCH_H_
+#ifndef VERB_S3_SCRATCH_H_
+#define VERB_S3_SCRATCH_H_
 
 #include <string>
 
 #include "s3_connection.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // Throws Error if the bucket keeps old versions of its objects, or once did.
 // Call it before the first write. If the server doesn't tell, that is no error,
@@ -23,7 +23,7 @@ void RequireUnversionedBucket(S3Connection& connection,
                               const std::string& prefix);
 
 // Throws Error that says why such a bucket can't be used. `reason` is how
-// verbs3 knows that it keeps old versions.
+// verb-s3 knows that it keeps old versions.
 [[noreturn]] void RefuseVersionedBucket(const std::string& reason);
 
 // A server can finish an upload after its connection is gone, and store the
@@ -31,6 +31,6 @@ void RequireUnversionedBucket(S3Connection& connection,
 // upload without an answer does it again after so many seconds.
 inline constexpr double kLateUploadSeconds = 2;
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_SCRATCH_H_
+#endif  // VERB_S3_SCRATCH_H_

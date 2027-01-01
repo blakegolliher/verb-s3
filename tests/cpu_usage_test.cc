@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // Whether the CPU time that bench reports is that of a known load.
@@ -9,7 +9,7 @@
 
 #include "support/testing.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // Keeps the CPU busy until this process has used so much time of it. So it
@@ -59,4 +59,4 @@ TEST(CoresAreSecondsPerSecond) {
 }
 
 }  // namespace
-}  // namespace verbs3
+}  // namespace verb_s3

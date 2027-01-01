@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 #include "sync.h"
 
@@ -12,8 +12,9 @@
 #include <string_view>
 #include <vector>
 
-#include "cancel.h"
+#include "console_notes.h"
 #include "file.h"
+#include "interrupt.h"
 #include "listing.h"
 #include "local_files.h"
 #include "options.h"
@@ -26,7 +27,7 @@
 #include "upload.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // Calls `visit` for every object below `to` that belongs to a file of the set,
@@ -94,7 +95,7 @@ size_t ReportWrongObjects(const FileSet& files, S3Connection& connection,
         stored ? "stored with " + std::to_string(*stored) +
                      " bytes instead of " + std::to_string(file.state.size)
                : "missing in the bucket";
-    std::fprintf(stderr, "verbs3: %s%s is %s\n", to.key.c_str(),
+    std::fprintf(stderr, "verb-s3: %s%s is %s\n", to.key.c_str(),
                  file.name.c_str(), problem.c_str());
   }
   return wrong;
@@ -117,7 +118,7 @@ int RunSync(const Options& options) {
   const std::string& directory = options.arguments[0];
   if (IsS3Url(directory)) {
     throw Error(
-        "sync only uploads: verbs3 sync <directory> s3://bucket/prefix/");
+        "sync only uploads: verb-s3 sync <directory> s3://bucket/prefix/");
   }
   if (TypeOf(directory) != PathType::kDirectory) {
     throw Error("not a directory: " + directory);
@@ -125,7 +126,8 @@ int RunSync(const Options& options) {
   const S3Url to = ParseS3Prefix(options.arguments[1]);
   FileSet files = FileSet::OfDirectory(directory);
 
-  const Session session(options);
+  ConsoleNotes notes(options.verbosity);
+  const Session session(SessionSettingsFor(options, &notes));
   const std::unique_ptr<S3Connection> connection =
       OpenControlConnection(session);
   const size_t unchanged =
@@ -138,7 +140,7 @@ int RunSync(const Options& options) {
     return 0;
   }
 
-  const RunStats stats = UploadFiles(session, files, to);
+  const RunStats stats = UploadFiles(options, session, files, to);
   size_t wrong = 0;
   AskAfterUpload([&] { wrong = ReportWrongObjects(files, *connection, to); });
   PrintResult("Uploaded", stats, options.transport, file_count);
@@ -152,4 +154,4 @@ int RunSync(const Options& options) {
   return 0;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

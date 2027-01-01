@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: BSD-3-Clause
 # Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 """Ctrl-C in every phase of a command, and failures while cleaning up.
 
@@ -337,7 +337,7 @@ class UploadWithoutAnAnswer(InterruptTest):
         self.assertRegex(result.err, "the same goes for 10 more uploads")
 
     def test_every_multipart_upload_is_named(self):
-        """Tests that nobody has to search for an ID that verbs3 knew."""
+        """Tests that nobody has to search for an ID that verb-s3 knew."""
         files = 12
         root = self.tree(files=0)
         for i in range(files):
@@ -498,10 +498,10 @@ class Bench(InterruptTest):
         self.assert_failed(result, "the quota is used up\n$")
         self.assertRegex(
             result.err,
-            r"could not delete 1 of \d+ objects .*s3://bucket/x/verbs3-bench-")
+            r"could not delete 1 of \d+ objects .*s3://bucket/x/verb-s3-bench-")
         self.assertRegex(result.err, "this one stays")
         self.assertRegex(" ".join(self.store.objects),
-                         "^x/verbs3-bench-[0-9a-f]+/000003$")
+                         "^x/verb-s3-bench-[0-9a-f]+/000003$")
 
     def test_interrupt_during_the_wait_for_late_uploads(self):
         """Tests that the interrupt doesn't end the wait.
@@ -566,14 +566,14 @@ class Bench(InterruptTest):
         self.store.hook = hook
         result = self.bench()
         self.assert_failed(
-            result, "PUT s3://bucket/x/verbs3-bench-.*"
+            result, "PUT s3://bucket/x/verb-s3-bench-.*"
             "closed the connection without an answer")
         self.assertGreaterEqual(len(lost), 4)
         self.assertEqual(self.store.objects, {})
         # It could still finish one of them.
         self.assertRegex(
             result.err, "no clear answer.*later.*names start with "
-            "s3://bucket/x/verbs3-bench-[0-9a-f]{16}/")
+            "s3://bucket/x/verb-s3-bench-[0-9a-f]{16}/")
 
 
 class FailedCleanup(InterruptTest):

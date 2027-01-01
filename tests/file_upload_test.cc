@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // The upload of one file, step by step.
@@ -14,7 +14,7 @@
 #include "support/temporary_directory.h"
 #include "support/testing.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // The slots of a file come to Begin() one after the other. If the first one
@@ -41,4 +41,4 @@ TEST(OnlyOneSlotTriesToStartTheUpload) {
 }
 
 }  // namespace
-}  // namespace verbs3
+}  // namespace verb_s3

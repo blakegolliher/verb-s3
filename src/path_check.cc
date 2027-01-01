@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 #include "path_check.h"
 
@@ -20,12 +20,13 @@
 #include "check_object.h"
 #include "check_report.h"
 #include "counters.h"
+#include "interrupt.h"
 #include "nic.h"
 #include "s3_connection.h"
 #include "s3_message.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // The size of the test object.
@@ -122,10 +123,10 @@ class PathCheck {
 PathCheck::PathCheck(const CheckTarget* target, size_t path_index)
     : target_(*target),
       connection_(target->s3, path_index),
-      nics_{target->nics->at(connection_.path().nic)},
+      nics_{target->nics->at(connection_.path().rdma_nic)},
       object_(target->s3, target->parent),
       data_(kTestObjectSize),
-      report_(target->s3->verbosity) {
+      report_(target->verbosity) {
   connection_.CancelOn(&interrupted);
   FillRandom(data_.data(), data_.size());
 }
@@ -221,7 +222,7 @@ void PathCheck::CheckCounters(Direction direction,
   };
   // When the server is on this very NIC, as in local tests, all data counts as
   // received only.
-  const bool is_local = connection_.path().ip == nics_.front().ipv4;
+  const bool is_local = connection_.path().server_address == nics_.front().ipv4;
   const char* const data_name =
       is_upload && !is_local ? "port_xmit_data" : "port_rcv_data";
   const char* const request_name =
@@ -250,7 +251,7 @@ std::unique_ptr<TransferBuffer> PathCheck::MoveByRdma(Direction direction) {
   for (int attempt = 1;; ++attempt) {
     std::unique_ptr<TransferBuffer> buffer = MakeBuffer(direction);
     const std::string token =
-        buffer->Token(kTestObjectSize, connection_.path().nic);
+        buffer->Token(kTestObjectSize, connection_.path().rdma_nic);
     report_.LogToken(token, direction);
     const S3Request request = object_.RequestFor(
         MethodOf(direction), RdmaTransfer{token, kTestObjectSize});
@@ -337,4 +338,4 @@ CheckResult CheckPath(const CheckTarget& target, size_t path_index) {
   return PathCheck(&target, path_index).Run();
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

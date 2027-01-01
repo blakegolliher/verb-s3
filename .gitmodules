@@ -1,0 +1,3 @@
+[submodule "libverb-s3"]
+	path = libverb-s3
+	url = https://github.com/blakegolliher/libverb-s3.git

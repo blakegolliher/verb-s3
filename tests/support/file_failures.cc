@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 #include "support/file_failures.h"
 
@@ -16,7 +16,7 @@
 #include <new>
 #include <utility>
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // The function that fails, and the value of errno then.
@@ -127,12 +127,12 @@ void BeforeFileCall(FileCall call, void (*action)()) {
   awaited_call = call;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-using verbs3::FileCall;
-using verbs3::MostToRead;
-using verbs3::MostToWrite;
-using verbs3::MustFail;
+using verb_s3::FileCall;
+using verb_s3::MostToRead;
+using verb_s3::MostToWrite;
+using verb_s3::MustFail;
 
 // The linker sends calls of f() to __wrap_f(), and calls of __real_f() to f().
 //
@@ -215,12 +215,12 @@ int __wrap_rename(const char* from, const char* to) {
 }
 
 int __wrap_close(int file) {
-  verbs3::NoteClose(file);
+  verb_s3::NoteClose(file);
   return __real_close(file);
 }
 
 int __wrap_closedir(DIR* directory) {
-  verbs3::NoteClose(dirfd(directory));
+  verb_s3::NoteClose(dirfd(directory));
   return __real_closedir(directory);
 }
 
@@ -230,7 +230,7 @@ int __wrap_closedir(DIR* directory) {
 // All other forms of new and delete end up in these, except those for types
 // with a special alignment. Nothing here uses them.
 void* operator new(size_t size) {
-  void* const memory = std::exchange(verbs3::must_fail_allocation, false)
+  void* const memory = std::exchange(verb_s3::must_fail_allocation, false)
                            ? nullptr
                            : std::malloc(size);
   if (memory == nullptr) {

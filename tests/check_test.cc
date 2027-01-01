@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // The check command with a fake store and a fake NIC.
@@ -9,7 +9,7 @@
 #include <string>
 #include <vector>
 
-#include "cancel.h"
+#include "interrupt.h"
 #include "nic.h"
 #include "path_check.h"
 #include "s3_config.h"
@@ -19,7 +19,7 @@
 #include "support/testing.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // One path to a store, with a NIC that has no counters.
@@ -322,4 +322,4 @@ TEST(CtrlCEndsItAndTheObjectGoes) {
 }
 
 }  // namespace
-}  // namespace verbs3
+}  // namespace verb_s3

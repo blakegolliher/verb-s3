@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 #include "cp.h"
 
@@ -6,6 +6,7 @@
 #include <optional>
 #include <string>
 
+#include "console_notes.h"
 #include "download.h"
 #include "file.h"
 #include "local_files.h"
@@ -18,7 +19,7 @@
 #include "upload.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // Returns what is wrong with the object, or an empty string if it has this
@@ -56,7 +57,7 @@ void Upload(const Options& options, const std::string& path, S3Url to) {
     case PathType::kRegularFile:
       break;
     case PathType::kDirectory:
-      throw Error(path + " is a directory. Use: verbs3 sync");
+      throw Error(path + " is a directory. Use: verb-s3 sync");
     case PathType::kMissing:
       throw Error("no such file: " + path);
     case PathType::kOther:
@@ -65,9 +66,10 @@ void Upload(const Options& options, const std::string& path, S3Url to) {
   if (to.key.empty() || to.key.ends_with('/')) {
     to.key += BaseName(path);
   }
-  const Session session(options);
+  ConsoleNotes notes(options.verbosity);
+  const Session session(SessionSettingsFor(options, &notes));
   const FileSet files = FileSet::OfFile(path);
-  const RunStats stats = UploadFiles(session, files, to);
+  const RunStats stats = UploadFiles(options, session, files, to);
   CheckStoredSize(session, to, files.files().front().state.size);
   PrintResult("Uploaded", stats, options.transport, /*file_count=*/1);
 }
@@ -87,8 +89,9 @@ void Download(const Options& options, const S3Url& from,
   if (type != PathType::kMissing && type != PathType::kRegularFile) {
     throw Error(path + " is not a regular file");
   }
-  const Session session(options);
-  const RunStats stats = DownloadObject(session, from, path);
+  ConsoleNotes notes(options.verbosity);
+  const Session session(SessionSettingsFor(options, &notes));
+  const RunStats stats = DownloadObject(options, session, from, path);
   PrintResult("Downloaded", stats, options.transport, /*file_count=*/1);
 }
 
@@ -108,4 +111,4 @@ int RunCp(const Options& options) {
   return 0;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

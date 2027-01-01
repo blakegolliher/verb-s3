@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 #include "bench.h"
 
@@ -13,9 +13,10 @@
 #include "bench_cleanup.h"
 #include "bench_report.h"
 #include "bench_source.h"
-#include "cancel.h"
+#include "console_notes.h"
 #include "cpu_usage.h"
 #include "engine.h"
+#include "interrupt.h"
 #include "options.h"
 #include "plan.h"
 #include "protocol.h"
@@ -27,7 +28,7 @@
 #include "transfer.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // How much a phase writes at least before it uses the objects again, so that
@@ -40,10 +41,9 @@ constexpr size_t kMinObjectsPerSlot = 2;
 
 // Uploads or downloads for the time that the user chose. Throws Error or
 // Interrupted.
-PhaseResult RunPhase(const Session& session, Engine& engine,
-                     BenchSource& source, Transport transport,
+PhaseResult RunPhase(const Options& options, const Session& session,
+                     Engine& engine, BenchSource& source, Transport transport,
                      Direction direction) {
-  const Options& options = session.options();
   PhaseResult result;
   result.name = std::string(NameOf(transport)) +
                 (direction == Direction::kUpload ? " PUT" : " GET");
@@ -58,13 +58,13 @@ PhaseResult RunPhase(const Session& session, Engine& engine,
                          [&source] { return source.deadline(); });
   RunStats stats;
   try {
-    stats = RunTransfer(session, engine, source, std::nullopt,
+    stats = RunTransfer(options, session, engine, source, std::nullopt,
                         "this phase, with its warm-up and its end");
   } catch (...) {
     source.Cancel();  // Otherwise cpu_sampler goes on until the deadline.
     throw;
   }
-  PrintRetries(stats.retries);
+  std::fputs(RetryText(stats.retries).c_str(), stdout);
   result.counts = source.Counts();
   result.cores = cpu_sampler.Wait();
   result.retries = stats.retries.retries;
@@ -72,9 +72,9 @@ PhaseResult RunPhase(const Session& session, Engine& engine,
 }
 
 // Runs all phases that the user asked for. Throws Error or Interrupted.
-std::vector<PhaseResult> RunPhases(const Session& session, Engine& engine,
+std::vector<PhaseResult> RunPhases(const Options& options,
+                                   const Session& session, Engine& engine,
                                    BenchSource& source) {
-  const Options& options = session.options();
   std::vector<PhaseResult> results;
   for (const Transport transport : {Transport::kRdma, Transport::kTcp}) {
     if (!options.compare && transport != options.transport) {
@@ -83,22 +83,22 @@ std::vector<PhaseResult> RunPhases(const Session& session, Engine& engine,
     for (const Direction direction :
          {Direction::kUpload, Direction::kDownload}) {
       results.push_back(
-          RunPhase(session, engine, source, transport, direction));
+          RunPhase(options, session, engine, source, transport, direction));
     }
   }
   return results;
 }
 
 // Prints what is going to be measured, and what the setup took.
-void PrintBenchSetup(const Session& session, const Engine& engine,
-                     double seconds) {
+void PrintBenchSetup(const Options& options, const Session& session,
+                     const Engine& engine, double seconds) {
   const BufferPlan& plan = engine.buffer_plan();
   const size_t path_count = session.s3().paths.size();
   std::printf(
       "Endpoint: %zu path%s to the server, %d threads x %d requests, %s per "
       "request\n",
       path_count, path_count == 1 ? "" : "s", plan.threads, plan.concurrency,
-      HumanBytes(session.options().part_size).c_str());
+      HumanBytes(options.part_size).c_str());
   std::fputs(session.About().c_str(), stdout);
   std::printf(
       "Setup took %.2f s: %zu request slots, each with a connection and a "
@@ -111,16 +111,16 @@ void PrintBenchSetup(const Session& session, const Engine& engine,
 
 // Runs all phases, deletes the objects, also after a failure, and prints the
 // results. Throws Error, also if objects are left over, or Interrupted.
-void MeasureAndCleanUp(const Session& session, const S3Url& url, Engine& engine,
-                       BenchSource& source) {
+void MeasureAndCleanUp(const Options& options, const Session& session,
+                       const S3Url& url, Engine& engine, BenchSource& source) {
   std::vector<PhaseResult> results;
   try {
-    results = RunPhases(session, engine, source);
+    results = RunPhases(options, session, engine, source);
   } catch (...) {
     // The user has to know both, but this failure stays the one that counts.
     const std::string left_over = DeleteBenchObjects(engine, source, url);
     if (!left_over.empty()) {
-      std::fprintf(stderr, "verbs3: %s\n", left_over.c_str());
+      std::fprintf(stderr, "verb-s3: %s\n", left_over.c_str());
     }
     throw;
   }
@@ -141,16 +141,18 @@ void MeasureAndCleanUp(const Session& session, const S3Url& url, Engine& engine,
 int RunBench(const Options& options) {
   const S3Url url = ParseS3Prefix(options.arguments[0]);
   const double start = Now();
-  const Session session(options);
+  ConsoleNotes notes(options.verbosity);
+  const Session session(SessionSettingsFor(options, &notes));
   BenchSource::Setup setup;
   FillRandom(&setup.seed, sizeof(setup.seed));
   RequireUnversionedBucket(*OpenControlConnection(session), url.bucket,
                            BenchSource::PrefixOf(url, setup.seed));
   EngineConfig config;
   config.buffer_plan = session.Plan(options.part_size);
+  config.interrupt = &interrupted;
   Engine engine(&session.s3(), config, session.rdma());
   engine.OpenConnections(url.bucket);
-  PrintBenchSetup(session, engine, Now() - start);
+  PrintBenchSetup(options, session, engine, Now() - start);
 
   setup.slot_count = engine.slots();
   setup.object_size = options.part_size;
@@ -158,8 +160,8 @@ int RunBench(const Options& options) {
                             kMinTotalBytes / options.part_size);
   BenchSource source(url, setup);
   engine.FillBuffersWithRandomData();
-  MeasureAndCleanUp(session, url, engine, source);
+  MeasureAndCleanUp(options, session, url, engine, source);
   return 0;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

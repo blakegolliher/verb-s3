@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 #include "download.h"
 
@@ -18,9 +18,10 @@
 #include <optional>
 #include <string>
 
-#include "cancel.h"
 #include "engine.h"
 #include "file.h"
+#include "interrupt.h"
+#include "options.h"
 #include "plan.h"
 #include "progress.h"
 #include "protocol.h"
@@ -35,7 +36,7 @@
 #include "transfer.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // Returns another path in the same directory, for the content of the file until
@@ -44,7 +45,7 @@ std::string TemporaryPathFor(const std::string& final_path) {
   const std::string name = BaseName(final_path);
   uint64_t number = 0;
   FillRandom(&number, sizeof(number));
-  const std::string ending = StrFormat(".verbs3-%016" PRIx64, number);
+  const std::string ending = StrFormat(".verb-s3-%016" PRIx64, number);
   // A name can have at most NAME_MAX bytes, and the final one may need them.
   return final_path.substr(0, final_path.size() - name.size()) +
          name.substr(0, NAME_MAX - ending.size()) + ending;
@@ -267,24 +268,24 @@ void RequireOneVersion(const S3Url& url, const ObjectInfo& object,
 
 }  // namespace
 
-RunStats DownloadObject(const Session& session, const S3Url& from,
-                        const std::string& path) {
+RunStats DownloadObject(const Options& options, const Session& session,
+                        const S3Url& from, const std::string& path) {
   const double start = Now();
   const std::optional<ObjectInfo> object =
       HeadObject(*OpenControlConnection(session), from.bucket, from.key);
   if (!object) {
     throw Error("no such object: " + FormatS3Url(from.bucket, from.key));
   }
-  const Workload workload = DivideIntoParts(session.options(), {object->size});
+  const Workload workload = DivideIntoParts(options, {object->size});
   RequireOneVersion(from, *object, workload.part_size);
   Engine engine(&session.s3(), EngineConfigFor(session, workload),
                 session.rdma());
-  PrintSetup(session, engine, Now() - start);
+  PrintSetup(options, session, engine, Now() - start);
 
   DownloadSource source(from, *object, path, workload.part_size);
   const TransferTotals totals = {
       .verb = "Downloading", .total_bytes = object->size, .total_files = 1};
-  return RunTransfer(session, engine, source, totals);
+  return RunTransfer(options, session, engine, source, totals);
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 #include "options.h"
 
@@ -20,7 +20,7 @@
 #include "protocol.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // A new option needs a member of Options, which has its default, a line in
@@ -39,14 +39,14 @@ constexpr int kMaxDurationSeconds = 24 * 60 * 60;
 // The format of Usage(). The lines are longer than those of the code, because
 // this is how it looks on the screen.
 constexpr char kUsage[] =
-    R"(verbs3 - S3 over RDMA
+    R"(verb-s3 - S3 over RDMA
 
-  verbs3 check s3://bucket/prefix/               prove that RDMA works in both directions
-  verbs3 cp    <file> s3://bucket/key            upload
-  verbs3 cp    s3://bucket/key <file>            download
-  verbs3 sync  <dir> s3://bucket/prefix/         upload a directory tree
-  verbs3 bench s3://bucket/prefix/ [--compare]   memory to memory, no disk
-  verbs3 --version
+  verb-s3 check s3://bucket/prefix/               prove that RDMA works in both directions
+  verb-s3 cp    <file> s3://bucket/key            upload
+  verb-s3 cp    s3://bucket/key <file>            download
+  verb-s3 sync  <dir> s3://bucket/prefix/         upload a directory tree
+  verb-s3 bench s3://bucket/prefix/ [--compare]   memory to memory, no disk
+  verb-s3 --version
 
 Connection:
   --endpoint URL     http(s)://host[:port], or a comma-separated list
@@ -54,7 +54,7 @@ Connection:
   --region NAME      signing region (default: AWS_REGION, that of the profile, or us-east-1)
   --insecure         skip TLS certificate checks
 Transfer, not for check:
-  --transport T      rdma (default) or tcp. verbs3 never switches to TCP by itself.
+  --transport T      rdma (default) or tcp. verb-s3 never switches to TCP by itself.
   --threads N        worker threads, at most (default %d, or fewer if memory is short)
   --concurrency N    requests in flight per thread, at most (default 8 to 32: more for smaller
                      parts, fewer if memory is short). Small jobs get fewer of both.
@@ -165,13 +165,13 @@ struct CommandInfo {
 };
 
 constexpr CommandInfo kCommands[] = {
-    {Command::kCheck, "check", 1, "verbs3 check s3://bucket/prefix/"},
+    {Command::kCheck, "check", 1, "verb-s3 check s3://bucket/prefix/"},
     {Command::kCp, "cp", 2,
-     "verbs3 cp <file> s3://bucket/key   or   verbs3 cp s3://bucket/key "
+     "verb-s3 cp <file> s3://bucket/key   or   verb-s3 cp s3://bucket/key "
      "<file>"},
-    {Command::kSync, "sync", 2, "verbs3 sync <directory> s3://bucket/prefix/"},
+    {Command::kSync, "sync", 2, "verb-s3 sync <directory> s3://bucket/prefix/"},
     {Command::kBench, "bench", 1,
-     "verbs3 bench s3://bucket/prefix/ [--compare]"},
+     "verb-s3 bench s3://bucket/prefix/ [--compare]"},
 };
 
 // Returns the element of kCommands with this name, or null if there is none.
@@ -182,7 +182,7 @@ const CommandInfo* FindCommand(const std::string& name) {
   return found == std::end(kCommands) ? nullptr : found;
 }
 
-// Returns what a word asks for if that is only information about verbs3, or
+// Returns what a word asks for if that is only information about verb-s3, or
 // nothing for any other word.
 std::optional<Command> InformationCommand(const std::string& word) {
   if (word == "help" || word == "--help" || word == "-h") {
@@ -486,4 +486,4 @@ Options ParseArguments(const std::vector<std::string>& arguments) {
   return options;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

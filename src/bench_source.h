@@ -1,9 +1,9 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // The requests of a benchmark, and what is counted of them.
-#ifndef VERBS3_BENCH_SOURCE_H_
-#define VERBS3_BENCH_SOURCE_H_
+#ifndef VERB_S3_BENCH_SOURCE_H_
+#define VERB_S3_BENCH_SOURCE_H_
 
 #include <atomic>
 #include <cstddef>
@@ -18,7 +18,7 @@
 #include "source.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // What was measured in one phase. Only requests that ended in the measured time
 // count, for everything here but `objects`.
@@ -181,6 +181,6 @@ class BenchSource : public Source {
   std::vector<size_t> in_doubt_;   // Guarded by mutex_ during a phase.
 };
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_BENCH_SOURCE_H_
+#endif  // VERB_S3_BENCH_SOURCE_H_

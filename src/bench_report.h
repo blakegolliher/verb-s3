@@ -1,9 +1,9 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // How the user gets to see what a benchmark measured.
-#ifndef VERBS3_BENCH_REPORT_H_
-#define VERBS3_BENCH_REPORT_H_
+#ifndef VERB_S3_BENCH_REPORT_H_
+#define VERB_S3_BENCH_REPORT_H_
 
 #include <cstddef>
 #include <cstdint>
@@ -16,7 +16,7 @@
 #include "protocol.h"
 #include "s3_config.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // What a phase of the benchmark measured.
 struct PhaseResult {
@@ -42,6 +42,6 @@ std::string ResultTable(const std::vector<PhaseResult>& results);
 std::string EncryptionNote(const S3Config& s3, size_t slot_count,
                            const std::vector<PhaseResult>& results);
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_BENCH_REPORT_H_
+#endif  // VERB_S3_BENCH_REPORT_H_

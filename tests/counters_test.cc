@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // What the ports counted, also if a counter is missing, starts again or was
@@ -13,7 +13,7 @@
 #include "support/testing.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 constexpr char kReceived[] = "counters/port_rcv_data";
@@ -124,4 +124,4 @@ TEST(TextSaysWhatItKnows) {
 }
 
 }  // namespace
-}  // namespace verbs3
+}  // namespace verb_s3

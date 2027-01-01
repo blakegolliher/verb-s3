@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 #include "progress.h"
 
@@ -12,7 +12,7 @@
 
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // The seconds between two lines, on a terminal and elsewhere.
@@ -53,7 +53,7 @@ void ProgressLine::Update(uint64_t bytes, size_t files) {
   shown_bytes_ = bytes;
 }
 
-void ProgressLine::Finish(uint64_t bytes, size_t files, double seconds) const {
+void ProgressLine::Finish(uint64_t bytes, size_t files, double seconds) {
   if (!has_totals_ || !on_terminal_) {
     return;
   }
@@ -75,4 +75,4 @@ std::string ProgressLine::Text(uint64_t bytes, size_t files,
       average_rate / 1.0e9, files, totals_.total_files);
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

@@ -1,9 +1,9 @@
 #!/bin/bash
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: BSD-3-Clause
 # Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 #
 # Builds the release archive in a container. Writes SHA256SUMS and
-# verbs3-<version>-linux-x86_64.tar.gz into the directory dist.
+# verb-s3-<version>-linux-x86_64.tar.gz into the directory dist.
 #
 # Usage: packaging/build.sh
 #
@@ -21,13 +21,17 @@ if (($# != 0)); then
   exit 2
 fi
 cd "$(dirname "$0")/.."
+if [[ ! -f libverb-s3/CMakeLists.txt ]]; then
+  echo "build.sh: libverb-s3 is missing. Run: git submodule update --init" >&2
+  exit 1
+fi
 
 readonly DOCKER="${DOCKER:-docker}"
-readonly IMAGE=verbs3-build
-# Without git, for example in the source archive of a release, there is no commit.
+readonly IMAGE=verb-s3-build
+# A copy of the files without git has no commit.
 TIME="$(git log -1 --format=%ct 2> /dev/null || stat -c %Y CMakeLists.txt)"
 readonly TIME
-VERSION="$(sed -n 's/^project(verbs3 VERSION \([0-9.]*\).*/\1/p' \
+VERSION="$(sed -n 's/^project(verb-s3 VERSION \([0-9.]*\).*/\1/p' \
   CMakeLists.txt)"
 readonly VERSION
 if [[ -z "${VERSION}" ]]; then
@@ -52,7 +56,7 @@ readonly BUILD='
     exit 1
   fi
   mkdir -p "/tmp/$1"
-  strip -o "/tmp/$1/verbs3" /build/verbs3
+  strip -o "/tmp/$1/verb-s3" /build/verb-s3
   cp /src/README.md /src/LICENSE /src/THIRD_PARTY_NOTICES "/tmp/$1/"
   tar -C /tmp --owner=0 --group=0 --numeric-owner --mode=u=rwX,go=rX \
     --sort=name --mtime="@$3" -c "$1" | gzip -n > "/dist/$1.tar.gz"
@@ -65,6 +69,6 @@ readonly BUILD='
 rm -rf dist
 mkdir dist
 "${DOCKER}" run --rm -v "${PWD}:/src:ro" -v "${PWD}/dist:/dist" "${IMAGE}" \
-  bash -c "${BUILD}" build "verbs3-${VERSION}-linux-x86_64" \
+  bash -c "${BUILD}" build "verb-s3-${VERSION}-linux-x86_64" \
   "$(id -u):$(id -g)" "${TIME}"
 cat dist/SHA256SUMS

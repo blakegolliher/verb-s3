@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: BSD-3-Clause
 # Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 """An HTTP proxy that misbehaves on about one in eight object requests.
 
@@ -33,7 +33,7 @@ import urllib.parse
 
 END_OF_HEAD = b"\r\n\r\n"
 END_OF_CHUNKS = b"0\r\n\r\n"
-# verbs3 sends a request at most four times. So it always has to get through.
+# verb-s3 sends a request at most four times. So it always has to get through.
 MAX_FAULTS_PER_REQUEST = 2
 
 

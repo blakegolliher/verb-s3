@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // The real commands over RDMA, from the options to the result, with a fake
@@ -21,10 +21,10 @@
 #include <vector>
 
 #include "bench.h"
-#include "cancel.h"
 #include "check.h"
 #include "cp.h"
 #include "file.h"
+#include "interrupt.h"
 #include "memory_limits.h"
 #include "nic.h"
 #include "options.h"
@@ -39,9 +39,10 @@
 #include "support/temporary_directory.h"
 #include "support/testing.h"
 #include "sync.h"
+#include "transfer.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 constexpr size_t kPart = 5 * kMib;
@@ -107,6 +108,10 @@ class Fixture {
   const FakeSystem& system() const { return system_; }
   void SetNumaNode(const std::string& nic, const std::string& node) {
     system_.Set("class/infiniband/" + nic + "/device/numa_node", node);
+  }
+  // `cpus` is a list such as "0-3,8".
+  void SetCpusOfNode(const std::string& node, const std::string& cpus) {
+    system_.Set("devices/system/node/node" + node + "/cpulist", cpus);
   }
   const TemporaryDirectory& directory() const { return home_.directory(); }
 
@@ -386,12 +391,58 @@ TEST(CheckEndsWithCtrlC) {
   EXPECT(fixture.store().objects().empty());
 }
 
+// Returns the CPUs that the calling thread may use.
+cpu_set_t AllowedCpus() {
+  cpu_set_t allowed;
+  EXPECT_EQ(sched_getaffinity(/*pid=*/0, sizeof(allowed), &allowed), 0);
+  return allowed;
+}
+
+// A program with other work has chosen the CPUs of its threads itself. So a
+// session moves its thread only if it was asked to, as the commands do.
+TEST(SessionMovesItsThreadOnlyIfAsked) {
+  Fixture fixture;
+  const cpu_set_t before = AllowedCpus();
+  size_t cpu = 0;
+  while (!CPU_ISSET(cpu, &before)) {
+    ++cpu;
+  }
+  cpu_set_t of_node;
+  CPU_ZERO(&of_node);
+  CPU_SET(cpu, &of_node);
+  for (const char* nic : {"mlx5_0", "mlx5_1"}) {
+    fixture.SetNumaNode(nic, "0");
+  }
+  fixture.SetCpusOfNode("0", std::to_string(cpu));
+
+  EXPECT(!SessionSettings().stays_close_to_nics);
+  SessionSettings settings =
+      SessionSettingsFor(fixture.MakeOptions({"s3://bucket/x/"}),
+                         /*notes=*/nullptr);
+  EXPECT(settings.stays_close_to_nics);
+
+  settings.stays_close_to_nics = false;
+  {
+    const Session session(settings);
+  }
+  cpu_set_t used = AllowedCpus();
+  EXPECT(CPU_EQUAL(&used, &before));
+
+  settings.stays_close_to_nics = true;
+  {
+    const Session session(settings);
+  }
+  used = AllowedCpus();
+  EXPECT(CPU_EQUAL(&used, &of_node));
+}
+
 // Somebody can have chosen the CPUs, for example with taskset.
 TEST(OnlyAllowedCpusAreUsed) {
   Fixture fixture;
   for (const char* nic : {"mlx5_0", "mlx5_1"}) {
     fixture.SetNumaNode(nic, "0");
   }
+  fixture.SetCpusOfNode("0", "0-" + std::to_string(CPU_SETSIZE - 1));
   cpu_set_t allowed;
   EXPECT_EQ(sched_getaffinity(/*pid=*/0, sizeof(allowed), &allowed), 0);
   size_t cpu = 0;
@@ -402,7 +453,8 @@ TEST(OnlyAllowedCpusAreUsed) {
   CPU_SET(cpu, &allowed);
   EXPECT_EQ(sched_setaffinity(/*pid=*/0, sizeof(allowed), &allowed), 0);
 
-  const Session session(fixture.MakeOptions({"s3://bucket/x/"}));
+  const Session session(SessionSettingsFor(
+      fixture.MakeOptions({"s3://bucket/x/"}), /*notes=*/nullptr));
   cpu_set_t used;
   EXPECT_EQ(sched_getaffinity(/*pid=*/0, sizeof(used), &used), 0);
   EXPECT(CPU_EQUAL(&used, &allowed));
@@ -424,7 +476,7 @@ void PrepareComparison(Fixture& fixture) {
 }
 
 // Returns the options for a comparison of RDMA and TCP. 0 leaves the choice to
-// verbs3.
+// verb-s3.
 Options MakeComparison(const Fixture& fixture, int threads, int concurrency) {
   Options options = fixture.MakeOptions({"s3://bucket/x/"});
   options.compare = true;
@@ -500,4 +552,4 @@ TEST(CountersAreReadOnlyForTheLog) {
 }
 
 }  // namespace
-}  // namespace verbs3
+}  // namespace verb_s3

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 #include "hardware/revoked.h"
 
@@ -15,9 +15,9 @@
 #include <vector>
 
 #include "answer.h"
-#include "cancel.h"
 #include "hardware/hardware_tests.h"
 #include "hardware/owned_objects.h"
+#include "interrupt.h"
 #include "nic.h"
 #include "protocol.h"
 #include "rdma.h"
@@ -26,7 +26,7 @@
 #include "s3_message.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 constexpr size_t kTestObjectSize = 4 * kMib;
@@ -62,7 +62,7 @@ class RevokedTest {
   // Returns a token for the whole buffer. Throws Error.
   std::string TokenFor(RdmaBuffer& registration) const {
     return registration.Token(/*offset=*/0, kTestObjectSize,
-                              config_.paths[path_index_].nic);
+                              config_.paths[path_index_].rdma_nic);
   }
   // Registers the buffer, and ends that again. Returns the key that it had.
   // Throws Error.
@@ -105,26 +105,6 @@ std::string Changes(const char* buffer) {
       std::count(buffer, buffer + kTestObjectSize, kUntouched);
   const size_t changed = kTestObjectSize - static_cast<size_t>(unchanged);
   return changed > 0 ? std::to_string(changed) + " bytes changed" : "";
-}
-
-// Returns true if the server used the token. Its RDMA operation failed then,
-// and it says so, or it claims success, see src/arrival.h. Any other answer
-// would be the same with a good token, so it proves nothing.
-bool TriedRdma(const S3Response& response) {
-  const RdmaReply reply = ClassifyReply(response.Header(kRdmaReplyHeader));
-  return response.status == 500 ||
-         (response.HasSuccessStatus() &&
-          (reply == RdmaReply::kMoved || reply == RdmaReply::kFailed));
-}
-
-std::string Describe(const S3Response& response, double seconds) {
-  std::string text =
-      StrFormat("HTTP %d, x-amz-rdma-reply '%s' (%.3f s)", response.status,
-                response.Header(kRdmaReplyHeader).c_str(), seconds);
-  if (!response.HasSuccessStatus()) {
-    text += " - " + response.ErrorText();
-  }
-  return text;
 }
 
 bool RevokedTest::Run() {
@@ -213,7 +193,7 @@ void RevokedTest::UseStaleToken(const std::string& stale,
   double start = Now();
   const S3Response download = Send(Direction::kDownload, object_, stale);
   Check(TriedRdma(download), "the server tried to download with it:",
-        Describe(download, Now() - start));
+        DescribeAnswer(download, Now() - start));
   const std::string old_changes = Changes(old_buffer);
   Check(old_changes.empty(), "the old buffer is untouched", old_changes);
   const std::string new_changes = Changes(new_buffer);
@@ -226,7 +206,7 @@ void RevokedTest::UseStaleToken(const std::string& stale,
       !RdmaProblem(upload, Direction::kUpload, kTestObjectSize).empty();
   Check(TriedRdma(upload) && has_failed,
         "the server tried to upload with it, and failed:",
-        Describe(upload, Now() - start));
+        DescribeAnswer(upload, Now() - start));
 }
 
 void RevokedTest::CheckNextDownload(const std::string& token,
@@ -248,7 +228,7 @@ std::vector<size_t> OnePathPerNic(const S3Config& config) {
   std::vector<size_t> indexes;
   std::set<size_t> nics;
   for (size_t i = 0; i < config.paths.size(); ++i) {
-    if (nics.insert(config.paths[i].nic).second) {
+    if (nics.insert(config.paths[i].rdma_nic).second) {
       indexes.push_back(i);
     }
   }
@@ -262,7 +242,7 @@ bool RunRevokedTest(const TestTarget& target) {
   return RunAndDelete(owned, [&] {
     bool has_passed = true;
     for (const size_t path_index : OnePathPerNic(*target.s3)) {
-      const Nic& nic = target.nics->at(target.s3->paths[path_index].nic);
+      const Nic& nic = target.nics->at(target.s3->paths[path_index].rdma_nic);
       std::printf("NIC %s, %s\n", nic.ibdev.c_str(), nic.ipv4.c_str());
       has_passed = RevokedTest(&target, &owned, path_index).Run() && has_passed;
     }
@@ -270,4 +250,4 @@ bool RunRevokedTest(const TestTarget& target) {
   });
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

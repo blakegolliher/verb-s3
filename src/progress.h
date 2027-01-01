@@ -1,16 +1,18 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // The line that shows how far a transfer is.
-#ifndef VERBS3_PROGRESS_H_
-#define VERBS3_PROGRESS_H_
+#ifndef VERB_S3_PROGRESS_H_
+#define VERB_S3_PROGRESS_H_
 
 #include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <string>
 
-namespace verbs3 {
+#include "run_progress.h"
+
+namespace verb_s3 {
 
 // How much there is to transfer.
 struct TransferTotals {
@@ -22,18 +24,16 @@ struct TransferTotals {
 
 // Prints to standard output: on a terminal, one line that changes several times
 // a second, otherwise a new line every few seconds.
-class ProgressLine {
+class ProgressLine : public RunProgress {
  public:
   // Without `totals`, it never prints anything. `start` is a time of Now().
   ProgressLine(const std::optional<TransferTotals>& totals, double start);
-  ProgressLine(const ProgressLine&) = delete;
-  ProgressLine& operator=(const ProgressLine&) = delete;
 
   // Takes how much is done by now, and prints it if it is time to.
-  void Update(uint64_t bytes, size_t files);
+  void Update(uint64_t bytes, size_t files) override;
   // Prints the last state on a terminal, where the line would otherwise stay as
   // it was a moment before the end.
-  void Finish(uint64_t bytes, size_t files, double seconds) const;
+  void Finish(uint64_t bytes, size_t files, double seconds) override;
 
  private:
   // Returns the line. The rates are in bytes per second.
@@ -49,6 +49,6 @@ class ProgressLine {
   uint64_t shown_bytes_ = 0;
 };
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_PROGRESS_H_
+#endif  // VERB_S3_PROGRESS_H_

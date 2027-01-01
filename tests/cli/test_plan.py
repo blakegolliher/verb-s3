@@ -1,8 +1,8 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: BSD-3-Clause
 # Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 """What the program says about its buffers before it writes anything.
 
-tests/plan_test.cc tests the plan itself.
+plan_test.cc of libverb-s3 tests the plan itself.
 """
 
 import unittest
@@ -39,9 +39,9 @@ class PlanTest(cli_test.CliTest):
         )
         for size, buffers in cases:
             with self.subTest(size):
-                result = self.verbs3("cp", self.file(size), "s3://bucket/a",
-                                     "--transport", "tcp", "--part-size",
-                                     5 * cli_test.MIB)
+                result = self.verb_s3("cp", self.file(size), "s3://bucket/a",
+                                      "--transport", "tcp", "--part-size",
+                                      5 * cli_test.MIB)
                 self.assert_succeeded(result)
                 self.assertRegex(result.out, buffers)
                 self.assertNotIn("Note:", result.out)
@@ -65,7 +65,7 @@ class PlanTest(cli_test.CliTest):
         )
         for command in commands:
             with self.subTest(command[0]):
-                self.assert_failed(self.verbs3(*command, *huge),
+                self.assert_failed(self.verb_s3(*command, *huge),
                                    "buffers .* need .* of memory is available")
         methods = {request.method for request in self.store.requests}
         self.assertEqual(methods - {"GET", "HEAD"}, set())

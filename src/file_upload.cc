@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 #include "file_upload.h"
 
@@ -21,7 +21,7 @@
 #include "source.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 void FileUpload::Begin(S3Connection& control) {
   const std::lock_guard lock(begin_mutex_);
@@ -146,7 +146,7 @@ void FileUpload::AbandonPart() {
 
 void FileUpload::PrintDoubt() const noexcept {
   std::fprintf(stderr,
-               "verbs3: it is unknown whether the upload of s3://%s/%s ",
+               "verb-s3: it is unknown whether the upload of s3://%s/%s ",
                bucket_.c_str(), key_.c_str());
   if (has_several_parts()) {
     std::fprintf(stderr,
@@ -158,4 +158,4 @@ void FileUpload::PrintDoubt() const noexcept {
   }
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

@@ -1,4 +1,4 @@
-# verbs3
+# verb-s3
 
 A small, fast command-line client for **S3 over RDMA**. It uploads and downloads S3 objects with the
 payload moving by RDMA instead of TCP, and it shows you what that gives you.
@@ -11,30 +11,32 @@ It is one file. You don't need CUDA, a GPU or a compiler.
 
 ## Quick start
 
-Download the archive from [Releases](https://github.com/blakegolliher/verbs3/releases), then:
+Download the archive from [Releases](https://github.com/blakegolliher/verb-s3/releases), then:
 
 ```bash
-tar -xzf verbs3-*-linux-x86_64.tar.gz && cd verbs3-*-linux-x86_64
+tar -xzf verb-s3-*-linux-x86_64.tar.gz && cd verb-s3-*-linux-x86_64
 
 aws configure --profile s3rdma               # or export AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY
 export AWS_PROFILE=s3rdma
 export AWS_ENDPOINT_URL=http://s3.example.com
 
-./verbs3 check s3://mybucket/test/             # does RDMA work?
-./verbs3 bench s3://mybucket/test/ --compare   # what does it give me?
+./verb-s3 check s3://mybucket/test/             # does RDMA work?
+./verb-s3 bench s3://mybucket/test/ --compare   # what does it give me?
 ```
 
 ```bash
-./verbs3 cp ./big.file s3://mybucket/test/big.file
-./verbs3 cp s3://mybucket/test/big.file ./copy
-./verbs3 sync ./dir s3://mybucket/test/dir/
+./verb-s3 cp ./big.file s3://mybucket/test/big.file
+./verb-s3 cp s3://mybucket/test/big.file ./copy
+./verb-s3 sync ./dir s3://mybucket/test/dir/
 ```
 
-`check` and `bench` delete the objects they create. verbs3 never falls back to TCP on its own. If RDMA
+`check` and `bench` delete the objects they create. verb-s3 never falls back to TCP on its own. If RDMA
 doesn't work, it stops and says why.
 
+Releases up to 0.4.1 have the earlier name, `verbs3`: the archive, the program in it, and what it prints.
+
 Let the endpoint name resolve to **all** addresses of the object store, or list several endpoints
-separated by commas. verbs3 spreads its connections across all of them.
+separated by commas. verb-s3 spreads its connections across all of them.
 
 ## Requirements
 
@@ -43,14 +45,14 @@ separated by commas. verbs3 spreads its connections across all of them.
 - **The RDMA packages of your distribution**: `dnf install rdma-core libibverbs` or
   `apt install ibverbs-providers`
 - **Enough locked memory** for the buffers (`ulimit -l`). By default that is up to 9 GiB for each NIC, because every
-  NIC locks the buffers once more. With less, verbs3 has fewer requests in flight, and says so.
+  NIC locks the buffers once more. With less, verb-s3 has fewer requests in flight, and says so.
 - **An object store with S3 over RDMA** that accepts the `x-amz-rdma-token` header (see
   [The protocol](#the-protocol)), enabled for the bucket, and a network set up for RoCE. Client and server must
   use the same MTU.
 
 ## Measured results
 
-`verbs3 bench --compare` with default settings (64 requests of 128 MiB in flight),
+`verb-s3 bench --compare` with default settings (64 requests of 128 MiB in flight),
 median of three runs of 10 seconds per phase, December 2026:
 
 | | RDMA PUT | RDMA GET | TCP PUT | TCP GET |
@@ -86,7 +88,7 @@ download. The client's CPU doesn't copy the data. For a download it only stamps 
 data that never arrived ([why](#what-counts-as-success)).
 
 ```
-  verbs3                                             object store
+  verb-s3                                            object store
     |  PUT /bucket/key   x-amz-rdma-token: ...   (TCP)    |
     |---------------------------------------------------->|
     |  <==============  RDMA READ of the buffer  ======== |
@@ -112,22 +114,22 @@ descriptions:
 - SeaweedFS, [Protocol & Configuration Reference](https://seaweedfs.com/docs/reference/s3_rdma/): the fields of the
   token, the reply headers, and the direction of the transfers
 
-The S3 client and the token code in verbs3 were written from these descriptions and from AWS's documentation of
+The S3 client and the token code in verb-s3 were written from these descriptions and from AWS's documentation of
 [Signature Version 4](https://docs.aws.amazon.com/AmazonS3/latest/developerguide/sig-v4-header-based-auth.html). Where
-they leave a detail open, such as the width of the token's fields, verbs3 does what existing clients do.
+they leave a detail open, such as the width of the token's fields, verb-s3 does what existing clients do.
 
 The RDMA side works directly on `libibverbs` and `mlx5dv`: it opens a DC target on the NIC and registers the
-buffers. verbs3 contains no code by NVIDIA, and is **not affiliated with or endorsed by NVIDIA**.
+buffers. verb-s3 contains no code by NVIDIA, and is **not affiliated with or endorsed by NVIDIA**.
 
 ## Commands and options
 
 ```
-verbs3 check s3://bucket/prefix/
-verbs3 cp    <file> s3://bucket/key
-verbs3 cp    s3://bucket/key <file>
-verbs3 sync  <dir> s3://bucket/prefix/
-verbs3 bench s3://bucket/prefix/ [--compare]
-verbs3 --version
+verb-s3 check s3://bucket/prefix/
+verb-s3 cp    <file> s3://bucket/key
+verb-s3 cp    s3://bucket/key <file>
+verb-s3 sync  <dir> s3://bucket/prefix/
+verb-s3 bench s3://bucket/prefix/ [--compare]
+verb-s3 --version
 ```
 
 | Option | Meaning |
@@ -150,13 +152,13 @@ verbs3 --version
 | `-h`, `--help` | Print all options. |
 
 The files with the profiles are those of the AWS command line: `~/.aws/credentials` and `~/.aws/config`, unless
-`AWS_SHARED_CREDENTIALS_FILE` or `AWS_CONFIG_FILE` name others. verbs3 needs access keys that are written there or in
+`AWS_SHARED_CREDENTIALS_FILE` or `AWS_CONFIG_FILE` name others. verb-s3 needs access keys that are written there or in
 the environment (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and, for temporary ones, `AWS_SESSION_TOKEN`). It can't
 get them by SSO, from a role, from a `credential_process` or from the machine that it runs on. It also ignores the
 variables for proxies, such as `http_proxy`.
 
 Values follow after a space or `=`. An option that the command doesn't have, or that contradicts another one, is an
-error, and then verbs3 sends nothing. `check` has only the options for the connection and for RDMA, and `-v`.
+error, and then verb-s3 sends nothing. `check` has only the options for the connection and for RDMA, and `-v`.
 
 Every request in flight has a buffer of its own. So memory use is threads × concurrency × part size, in whole
 2 MiB pages. RDMA also locks this memory, once for every NIC. When an RDMA request fails, there is one more buffer for
@@ -166,9 +168,9 @@ a moment, because its next attempt gets a new one before the old one ends.
   each thread has only as many requests in flight as it takes to work on all parts at once. All threads get the same
   number of buffers, so a few can stay unused, but always fewer than there are threads. For example, 9 parts of 128 MiB
   take 8 × 2 buffers, which are 2 GiB, and 7 of them stay unused.
-- **If memory is short**, verbs3 takes less of what you didn't set, and prints a note. If what you did set doesn't fit,
+- **If memory is short**, verb-s3 takes less of what you didn't set, and prints a note. If what you did set doesn't fit,
   it refuses to start.
-- **In a container with a memory limit** of its own, verbs3 doesn't see that limit, only the memory of the host. Set
+- **In a container with a memory limit** of its own, verb-s3 doesn't see that limit, only the memory of the host. Set
   `--threads`, `--concurrency` or `--part-size` there, so that the buffers fit.
 
 **`cp`** uses a single PUT for files up to one part and a multipart upload above that. It raises the part
@@ -178,7 +180,7 @@ they are complete.
 - If the target ends in `/` or is only a bucket, the name of the file is added. So is the name of the object, if the
   target of a download is a directory.
 - A download that replaces a file makes a new one, with the permissions of any new file.
-- The temporary name is the final one with `.verbs3-` and 16 hexadecimal digits behind it. If you end verbs3 with a
+- The temporary name is the final one with `.verb-s3-` and 16 hexadecimal digits behind it. If you end verb-s3 with a
   second Ctrl-C, or the system does, such a file can be left. Nothing uses it any more, so you can delete it.
 
 **`sync`** uploads every regular file and keeps relative paths. It never deletes anything in the bucket.
@@ -189,15 +191,15 @@ example because both dates are the same second, it uploads the file. But a newer
 that it has the contents of the file, see the next paragraph.
 
 **A file that changes while it is being uploaded** ends `cp` and `sync` with an error, also if only its permissions
-change or it gets another name. If verbs3 notices it before the object is stored, there is no new object, because that
-could be a mix of both versions. Otherwise the object has the file's content from before the change. verbs3 looks for
+change or it gets another name. If verb-s3 notices it before the object is stored, there is no new object, because that
+could be a mix of both versions. Otherwise the object has the file's content from before the change. verb-s3 looks for
 the last time after the server has stored the object, or after an error if the server may have stored it. A file that
 has data although its size says that it is empty, such as those in `/proc`, is an error, too.
 
 Such an object is newer than the change that it lacks, so `--skip-unchanged` would skip the file from then on. The error
 names the file and the object. Stop what writes to the file, and then upload it again: with `cp`, or with `sync` without
 `--skip-unchanged`. **A script that repeats a `sync` after an error has to leave out `--skip-unchanged`**, whatever the
-error was. The same goes after Ctrl-C, and if verbs3 was killed and couldn't say anything.
+error was. The same goes after Ctrl-C, and if verb-s3 was killed and couldn't say anything.
 
 **`bench`** uploads objects from memory, and then downloads those that it uploaded. After the warm-up it counts the
 requests whose complete reply arrives in the measured time, and nothing else. Latencies are those of the last attempt
@@ -212,7 +214,7 @@ settings of its own.
 would leave all of the data behind. So they refuse to start there, also if versioning is suspended. If they may not
 ask for it, they print a warning that names the prefix where old versions can be left, and go on.
 
-**On errors**, verbs3 retries transient failures up to three times, each time with a fresh token. On Ctrl-C, SIGTERM or
+**On errors**, verb-s3 retries transient failures up to three times, each time with a fresh token. On Ctrl-C, SIGTERM or
 a fatal error it stops, aborts open multipart uploads, and says which ones are left and why if it can't. `bench` and
 `check` still delete their objects then. A second Ctrl-C ends it at once, without any of that. Closing the terminal
 does the same as the first one, unless `nohup` prevents it. The exit code is 0 only if everything worked, 130 after
@@ -229,9 +231,9 @@ may be denied, and then only a detail is missing. After a failed multipart uploa
 whether the abort removed all of them. `bench` opens its connections with HEAD requests for the bucket.
 
 **If the answer to the last step of a multipart upload gets lost**, the server may or may not have completed it, and
-an object with that name can be an older one. verbs3 says so, exits with an error, and leaves the object and the
+an object with that name can be an older one. verb-s3 says so, exits with an error, and leaves the object and the
 upload as they are. The message has the upload ID. If the answer to the first step is lost, or is about another object,
-an empty unfinished upload can be left whose ID verbs3 doesn't know or can't trust. It says that, too, and uses no such
+an empty unfinished upload can be left whose ID verb-s3 doesn't know or can't trust. It says that, too, and uses no such
 ID for anything.
 
 **Traffic class.** On uploads the payload leaves *this* NIC, as the answer to the server's RDMA READ. So its
@@ -249,13 +251,13 @@ endpoints, this goes for each of them on its own. The CA certificates are the sy
 
 ## What counts as success
 
-**The server's word is not enough.** verbs3 accepts an RDMA transfer only if
+**The server's word is not enough.** verb-s3 accepts an RDMA transfer only if
 
 - the response has `x-amz-rdma-reply` 200, 204 or 206. A server that doesn't know RDMA ignores the token, sees
   an empty PUT and answers `200 OK` with an ETag. The result is an empty object that looks like a success.
 - `x-amz-rdma-bytes-transferred` is exactly the size of the request. For uploads the server may leave it out.
 - for downloads, **something was written everywhere in the buffer**. When the server's RDMA WRITE fails, it can still
-  report success and the full byte count; we saw that in tests that provoke such failures. So verbs3 stamps the buffer
+  report success and the full byte count; we saw that in tests that provoke such failures. So verb-s3 stamps the buffer
   before the request, with 8 random bytes at every 1008th byte and at its end. Afterwards, no stamp may be left. That
   finds every gap of 1 KiB or more, which is the smallest packet that RDMA can lose with a common MTU. Most of the 0.2
   CPU cores of a download at full speed go there.
@@ -266,15 +268,15 @@ know from elsewhere.
 
 **Over TCP, not every success of HTTP is enough either.** The status has to say that this very thing is done: 200, 201 or
 204 for an upload, 200 for a whole object, 206 and the right range for a part of it, and 200, 204 or 404 for a deletion.
-With `202 Accepted`, a server only promises to do it. verbs3 doesn't repeat an upload with that answer, and ends with an
-error that says that its result is unknown.
+With `202 Accepted`, a server only promises to do it. verb-s3 doesn't repeat an upload with that answer, and ends with
+an error that says that its result is unknown.
 
 A buffer of a failed request is never used again, because the server might still access it. Deregistering
 alone isn't safe: the NIC tends to give the next registration the same key, which makes the old token
-valid again. verbs3 moves to a new address, and leaves the old one without access rights.
+valid again. verb-s3 moves to a new address, and leaves the old one without access rights.
 
 The HTTP requests and the RDMA data of a connection must use the same NIC, because only then does the reply arrive
-after the data. So verbs3 binds every connection to the address of its NIC, and accepts no reply on a connection
+after the data. So verb-s3 binds every connection to the address of its NIC, and accepts no reply on a connection
 that has another one. That is an address and not a cable: with routing by policy, or with a bond, the system
 decides which port packets really take. The port counters show it (`-v`).
 
@@ -294,7 +296,7 @@ PUT test/f part 3: HTTP 200 from 192.0.2.13, 44.0 MiB in 66.80 ms, x-amz-rdma-re
   (DC target number and GID; the LID is 0 on Ethernet).
 - **server verb** is inferred from the protocol. The client can't observe which operation the server posts,
   but the counters below show it.
-- **Request slots**: every slot has one request at a time, with a buffer of its own. verbs3 prints on average how many
+- **Request slots**: every slot has one request at a time, with a buffer of its own. verb-s3 prints on average how many
   of them moved data, read or wrote files, waited for one of the I/O threads (16 at most), made control requests, which
   are all others, waited before another attempt, or had nothing to do. That says where the time went, but not what
   would make it faster.
@@ -329,7 +331,11 @@ PUT test/f part 3: HTTP 200 from 192.0.2.13, 44.0 MiB in 66.80 ms, x-amz-rdma-re
 
 This needs GCC 11 or a later version, CMake 3.20, and the development packages of libcurl, OpenSSL and libibverbs.
 
+The code that moves the data is a library of its own, [libverb-s3](https://github.com/blakegolliher/libverb-s3), which
+is a git submodule here. The source archives that GitHub offers don't contain it, so clone the repository:
+
 ```bash
+git clone --recurse-submodules https://github.com/blakegolliher/verb-s3 && cd verb-s3
 scripts/setup.sh                                # lists missing packages; --install installs them
 cmake -S . -B build && cmake --build build -j
 ctest --test-dir build --output-on-failure -j8  # needs python3 with botocore, but no NIC and no bucket
@@ -339,12 +345,15 @@ packaging/build.sh                              # the release archive, in a cont
 Tests against a real bucket and NIC, with more detail at the top of each file:
 
 ```bash
-tests/store.sh build/verbs3 s3://mybucket/test /scratch/dir sizes big sync interrupt errors retries notoken tls bench
-cmake --build build --target faults_test revoked_test soak_test
+tests/store.sh build/verb-s3 s3://mybucket/test /scratch/dir sizes big sync interrupt errors retries notoken tls bench
+cmake --build build --target buffers_test faults_test revoked_test soak_test
 build/faults_test s3://mybucket/test/           # makes RDMA transfers fail: is every failure noticed?
 build/revoked_test s3://mybucket/test/          # late access to the buffer of a failed request
+build/buffers_test s3://mybucket/test/          # buffers that a program keeps, before and after a failure
 build/soak_test s3://mybucket/test/ 600         # mixed uploads and downloads, every byte verified
 ```
+
+In a clone without the library, `git submodule update --init` fetches it. Run that also after every `git pull`.
 
 `CONTRIBUTING.md` describes how the code is organized, formatted and checked, and `RELEASING.md` how a release is made
 and tested.
@@ -354,13 +363,14 @@ and tested.
 - InfiniBand and IPv6 don't work, only RoCE v2 with IPv4. Only x86_64 is tested, arm64 is not.
 - `--skip-unchanged` compares the clock of this host with that of the server. If they differ by more than the time
   between a change and the next `sync`, it can miss the change.
-- On a bonded NIC verbs3 opens a single DC target, so uploads may use only one of the ports. Not tested.
+- On a bonded NIC verb-s3 opens a single DC target, so uploads may use only one of the ports. Not tested.
 - No GPU memory. No download of whole prefixes, and no deleting.
 
 ## License
 
 Copyright (C) 2026 Blake Golliher ([blakegolliher](https://github.com/blakegolliher)).
-Licensed under the [GNU General Public License v3.0 only](LICENSE). The release binary also contains OpenSSL, curl and
-the GCC runtime, see `THIRD_PARTY_NOTICES`.
+Licensed under the [BSD 3-Clause License](LICENSE). Releases up to 0.4.1 are under the GNU General Public License v3.0
+only, as their archives say. The release binary also contains OpenSSL, curl and the GCC runtime, see
+`THIRD_PARTY_NOTICES`.
 
 NVIDIA, ConnectX, cuObject and CUDA are trademarks of NVIDIA Corporation.

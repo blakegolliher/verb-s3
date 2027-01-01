@@ -1,9 +1,9 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // The test of a single path between this machine and the server.
-#ifndef VERBS3_PATH_CHECK_H_
-#define VERBS3_PATH_CHECK_H_
+#ifndef VERB_S3_PATH_CHECK_H_
+#define VERB_S3_PATH_CHECK_H_
 
 #include <cstddef>
 #include <string>
@@ -14,19 +14,21 @@
 #include "s3_config.h"
 #include "s3_url.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // What to test. What the pointers point to must outlive the test.
 struct CheckTarget {
   // None of these three may be null.
   const S3Config* s3 = nullptr;
-  // Path::nic is an index of this.
+  // Path::rdma_nic is an index of this.
   const std::vector<Nic>* nics = nullptr;
   Rdma* rdma = nullptr;
   // The test object gets a random name below this.
   S3Url parent;
   // Where the counters of the NICs are. Only tests have another one.
   std::string sysfs = "/sys";
+  // See Options::verbosity.
+  int verbosity = 0;
 };
 
 // How many steps of a test didn't pass, and what is left of it.
@@ -43,6 +45,6 @@ struct CheckResult {
 // Prints every step. Throws Error if there is no way to go on, or Interrupted.
 CheckResult CheckPath(const CheckTarget& target, size_t path_index);
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_PATH_CHECK_H_
+#endif  // VERB_S3_PATH_CHECK_H_

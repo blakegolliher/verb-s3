@@ -1,9 +1,9 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // Deletes what a benchmark wrote.
-#ifndef VERBS3_BENCH_CLEANUP_H_
-#define VERBS3_BENCH_CLEANUP_H_
+#ifndef VERB_S3_BENCH_CLEANUP_H_
+#define VERB_S3_BENCH_CLEANUP_H_
 
 #include <string>
 
@@ -11,13 +11,13 @@
 #include "engine.h"
 #include "s3_url.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // Deletes every object and every version that the benchmark may have written,
 // also after Ctrl-C. Returns what went wrong, or an empty string.
 std::string DeleteBenchObjects(Engine& engine, const BenchSource& bench,
                                const S3Url& url);
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_BENCH_CLEANUP_H_
+#endif  // VERB_S3_BENCH_CLEANUP_H_

@@ -1,16 +1,16 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
-#ifndef VERBS3_BENCH_H_
-#define VERBS3_BENCH_H_
+#ifndef VERB_S3_BENCH_H_
+#define VERB_S3_BENCH_H_
 
 #include "options.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
-// Runs "verbs3 bench": measures transfers from memory to memory, without a
+// Runs "verb-s3 bench": measures transfers from memory to memory, without a
 // disk. Returns the exit code. Throws Error or Interrupted.
 int RunBench(const Options& options);
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_BENCH_H_
+#endif  // VERB_S3_BENCH_H_

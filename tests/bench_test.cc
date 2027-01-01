@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // What a benchmark reads, writes, counts and says, with a clock that the tests
@@ -22,7 +22,7 @@
 #include "source.h"
 #include "support/testing.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 constexpr size_t kSize = 4096;
@@ -239,7 +239,7 @@ TEST(WrongDataIsReportedForWhatItIs) {
   other.BeginAndEnd(2);
   other.Start(kDownload);
   other.Begin();  // The buffer now holds something that nobody uploaded.
-  EXPECT_ERROR(other.Finish(0, response), "GET s3://bucket/x/verbs3-bench-");
+  EXPECT_ERROR(other.Finish(0, response), "GET s3://bucket/x/verb-s3-bench-");
 }
 
 // With RDMA, the status describes the empty body. But a server that names a
@@ -500,12 +500,9 @@ TEST(TableShowsWhatWasMeasured) {
 S3Config ConfigWith(const std::vector<bool>& are_https) {
   S3Config s3;
   for (const bool is_https : are_https) {
-    Path path;
-    path.endpoint = s3.endpoints.size();
-    s3.paths.push_back(path);
     Endpoint endpoint;
-    endpoint.tls = is_https;
-    s3.endpoints.push_back(endpoint);
+    endpoint.is_https = is_https;
+    s3.paths.push_back(MakePath(endpoint, /*server_address=*/""));
   }
   return s3;
 }
@@ -561,7 +558,8 @@ TEST(WhatIsUnknownIsNotShownAsANumber) {
   EXPECT_EQ(Row(table, "Requests per second"), "Requests per second n/a 1");
   EXPECT(Row(table, "Latency p99").starts_with("Latency p99 (ms) n/a "));
   EXPECT_EQ(Row(table, "CPU cores per 10"), "CPU cores per 10 GB/s n/a n/a");
-  EXPECT_EQ(Row(table, "CPU cores, verbs3"), "CPU cores, verbs3 only 2.50 n/a");
+  EXPECT_EQ(Row(table, "CPU cores, verb-s3"),
+            "CPU cores, verb-s3 only 2.50 n/a");
   for (const char* wrong : {"nan", "inf"}) {
     EXPECT(table.find(wrong) == std::string::npos);
   }
@@ -569,4 +567,4 @@ TEST(WhatIsUnknownIsNotShownAsANumber) {
 }
 
 }  // namespace
-}  // namespace verbs3
+}  // namespace verb_s3

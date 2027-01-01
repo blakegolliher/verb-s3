@@ -1,9 +1,9 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: BSD-3-Clause
 # Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 """What happens if the RDMA libraries are missing or too old.
 
 Then RDMA ends with a clear message, before anything is sent. TCP doesn't need
-them. tests/rdma_test.cc is about libraries that are complete.
+them. rdma_test.cc of libverb-s3 is about libraries that are complete.
 """
 
 import subprocess
@@ -11,7 +11,7 @@ import unittest
 
 import cli_test
 
-# Every function that verbs3 needs, by library.
+# Every function that verb-s3 needs, by library.
 FUNCTIONS = {
     "libibverbs.so.1": [
         "ibv_get_device_list", "ibv_free_device_list", "ibv_get_device_name",
@@ -59,7 +59,7 @@ class RdmaLibrariesTest(cli_test.CliTest):
         (self.libraries / library).write_text("not a library", encoding="utf-8")
 
     def check(self):
-        return self.verbs3("check", "s3://bucket/x/", "--nics", "127.0.0.1")
+        return self.verb_s3("check", "s3://bucket/x/", "--nics", "127.0.0.1")
 
     def assert_refused(self, result, reason):
         self.assert_failed(result, reason)
@@ -98,7 +98,7 @@ class RdmaLibrariesTest(cli_test.CliTest):
         )
         for command in commands:
             with self.subTest(command=command):
-                self.assert_refused(self.verbs3(*command),
+                self.assert_refused(self.verb_s3(*command),
                                     NOT_INSTALLED.format("libibverbs"))
 
     def test_tcp_needs_none_of_them(self):

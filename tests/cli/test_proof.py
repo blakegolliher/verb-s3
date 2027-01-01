@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: BSD-3-Clause
 # Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 """Which answers prove that an operation is complete.
 
@@ -155,7 +155,7 @@ class Bench(ProofTest):
         super().setUp()
         self.store.objects.clear()
         # They aren't those of the benchmark, but look like it.
-        for key in ("run/mine", "run/verbs3-bench-/000000"):
+        for key in ("run/mine", "run/verb-s3-bench-/000000"):
             self.store.put(key, b"mine")
         self.mine = dict(self.store.objects)
 

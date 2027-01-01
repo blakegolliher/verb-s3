@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 #include "transfer.h"
 
@@ -11,21 +11,23 @@
 #include <string>
 #include <vector>
 
-#include "cancel.h"
 #include "counters.h"
 #include "engine.h"
 #include "file.h"
+#include "interrupt.h"
+#include "notes.h"
 #include "options.h"
 #include "plan.h"
 #include "progress.h"
 #include "protocol.h"
 #include "run_stats.h"
+#include "s3_config.h"
 #include "s3_connection.h"
 #include "session.h"
 #include "source.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 Workload DivideIntoParts(const Options& options,
                          const std::vector<uint64_t>& file_sizes) {
@@ -47,11 +49,30 @@ Workload DivideIntoParts(const Options& options,
   return workload;
 }
 
+SessionSettings SessionSettingsFor(const Options& options, Notes* notes) {
+  SessionSettings settings;
+  settings.s3 =
+      LoadS3Config(options.endpoints, options.profile, options.region);
+  settings.s3.accepts_any_certificate = options.insecure;
+  // Only -vv shows the heads.
+  settings.s3.keeps_heads = options.verbosity > 1;
+  settings.s3.notes = notes;
+  settings.uses_rdma = options.UsesRdma();
+  settings.nics = options.nics;
+  settings.rdma = options.rdma_settings;
+  settings.threads = options.threads;
+  settings.concurrency = options.concurrency;
+  settings.stays_close_to_nics = true;
+  settings.sysfs = options.sysfs;
+  return settings;
+}
+
 EngineConfig EngineConfigFor(const Session& session, const Workload& workload) {
   const uint64_t largest_part =
       std::min(workload.part_size, workload.largest_file);
   EngineConfig config;
   config.buffer_plan = session.Plan(largest_part, workload.parts);
+  config.interrupt = &interrupted;
   return config;
 }
 
@@ -61,16 +82,17 @@ std::unique_ptr<S3Connection> OpenControlConnection(const Session& session) {
   return connection;
 }
 
-RunStats RunTransfer(const Session& session, Engine& engine, Source& source,
+RunStats RunTransfer(const Options& options, const Session& session,
+                     Engine& engine, Source& source,
                      const std::optional<TransferTotals>& totals,
                      const std::string& period) {
-  const Options& options = session.options();
+  ProgressLine line(totals, Now());
   if (options.verbosity == 0) {
-    return engine.Run(source, totals);
+    return engine.Run(source, &line);
   }
   const std::vector<PortCounters> before =
       ReadCounters(session.nics(), options.sysfs);
-  const RunStats stats = engine.Run(source, totals);
+  const RunStats stats = engine.Run(source, &line);
   std::fputs(SlotTimeText(stats).c_str(), stdout);
   const std::vector<PortCounters> after =
       ReadCounters(session.nics(), options.sysfs);
@@ -79,9 +101,10 @@ RunStats RunTransfer(const Session& session, Engine& engine, Source& source,
   return stats;
 }
 
-void PrintSetup(const Session& session, const Engine& engine, double seconds) {
+void PrintSetup(const Options& options, const Session& session,
+                const Engine& engine, double seconds) {
   const BufferPlan& plan = engine.buffer_plan();
-  if (session.options().verbosity > 0) {
+  if (options.verbosity > 0) {
     std::fputs(session.About().c_str(), stdout);
   }
   std::printf(
@@ -116,7 +139,7 @@ void PrintResult(const std::string& verb, const RunStats& stats,
         file_count == 1 ? "" : "s", stats.seconds, rate / 1.0e9,
         rate * 8 / 1.0e9, NameOf(transport));
   }
-  PrintRetries(stats.retries);
+  std::fputs(RetryText(stats.retries).c_str(), stdout);
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

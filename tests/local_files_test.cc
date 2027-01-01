@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // Which files an upload consists of, and what happens if they change before it
@@ -25,7 +25,7 @@
 #include "support/temporary_directory.h"
 #include "support/testing.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // Returns the first bytes of a file that may have been opened for direct I/O.
@@ -255,4 +255,4 @@ TEST(NamesWhatItCannotRead) {
 }
 
 }  // namespace
-}  // namespace verbs3
+}  // namespace verb_s3

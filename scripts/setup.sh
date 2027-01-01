@@ -1,8 +1,8 @@
 #!/bin/bash
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: BSD-3-Clause
 # Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 #
-# Looks for everything that building verbs3 from source needs, and prints what
+# Looks for everything that building verb-s3 from source needs, and prints what
 # is missing. The release binary needs none of this, only the RDMA packages.
 #
 # Usage: scripts/setup.sh [--install]
@@ -98,7 +98,7 @@ check_versions() {
       | head -n 1)" == "${needed}" ]]; then
       echo "ok       ${name} ${version}"
     else
-      echo "TOO OLD  ${name} ${version}, verbs3 needs ${needed}"
+      echo "TOO OLD  ${name} ${version}, verb-s3 needs ${needed}"
       code=1
     fi
   done << EOF
@@ -109,7 +109,7 @@ EOF
 }
 
 # Shows what RDMA needs at run time. It is no error if that is missing, because
-# verbs3 can be built on another computer.
+# verb-s3 can be built on another computer.
 # Outputs:
 #   Writes what it finds to stdout.
 check_rdma() {
@@ -166,7 +166,7 @@ main() {
     "") readonly INSTALL=0 ;;
     *) die "usage: scripts/setup.sh [--install]" ;;
   esac
-  [[ "$(uname -s)" == Linux ]] || die "verbs3 runs on Linux only"
+  [[ "$(uname -s)" == Linux ]] || die "verb-s3 runs on Linux only"
 
   choose_packages
   check_packages

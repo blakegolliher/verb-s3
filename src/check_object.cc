@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 #include "check_object.h"
 
@@ -18,7 +18,7 @@
 #include "scratch.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // How long deleting the object may take.
@@ -93,4 +93,4 @@ void CheckObject::DeleteOrThrow() const {
   }
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

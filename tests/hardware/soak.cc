@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 #include "hardware/soak.h"
 
@@ -26,7 +26,7 @@
 #include "source.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 constexpr size_t kObjectsPerSlot = 3;
@@ -234,7 +234,7 @@ bool RunSoakTest(const TestTarget& target, const SoakSettings& settings) {
   return RunAndDelete(owned, [&] {
     source.Start(settings.seconds);
     try {
-      PrintRetries(engine.Run(source).retries);
+      std::fputs(RetryText(engine.Run(source).retries).c_str(), stdout);
     } catch (...) {
       report();  // What it did until then is worth knowing, too.
       throw;
@@ -248,4 +248,4 @@ bool RunSoakTest(const TestTarget& target, const SoakSettings& settings) {
   });
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

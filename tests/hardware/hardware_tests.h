@@ -1,12 +1,12 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // What the tests have in common that need an RDMA NIC and an object store to
 // prove anything about RDMA. Their logic also runs offline, in
 // tests/hardware_model_test.cc, against a fake store and a fake NIC: that shows
 // what they do to a bucket.
-#ifndef VERBS3_TESTS_HARDWARE_HARDWARE_TESTS_H_
-#define VERBS3_TESTS_HARDWARE_HARDWARE_TESTS_H_
+#ifndef VERB_S3_TESTS_HARDWARE_HARDWARE_TESTS_H_
+#define VERB_S3_TESTS_HARDWARE_HARDWARE_TESTS_H_
 
 #include <cstddef>
 #include <functional>
@@ -18,10 +18,11 @@
 #include "nic.h"
 #include "rdma.h"
 #include "s3_config.h"
+#include "s3_message.h"
 #include "s3_url.h"
 #include "session.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // Where a test runs. It doesn't own what the pointers lead to.
 struct TestTarget {
@@ -32,9 +33,10 @@ struct TestTarget {
   S3Url parent;
 };
 
-// Returns a configuration with buffers for exactly this many requests. The test
-// registers each buffer `registrations` times with every NIC, which counts like
-// that many NICs. Throws Error if that doesn't fit into memory.
+// Returns a configuration with buffers for exactly this many requests, for an
+// engine that Ctrl-C interrupts. The test registers each buffer `registrations`
+// times with every NIC, which counts like that many NICs. Throws Error if that
+// doesn't fit into memory.
 EngineConfig MakeEngineConfig(const TestTarget& target, int threads,
                               int requests_per_thread, size_t request_size,
                               size_t registrations);
@@ -51,6 +53,14 @@ S3Url ParseTestPrefix(const std::string& url);
 // Reads a number of seconds. Throws Error unless it is finite and above 0.
 double ParseSeconds(const std::string& text);
 
+// Returns true if the server used the token of the request. Its RDMA operation
+// failed then, and it says so, or it claims success, see arrival.h. Any other
+// answer would be the same with a good token, so it proves nothing.
+bool TriedRdma(const S3Response& response);
+
+// Returns what a server answered after so many seconds, for the user.
+std::string DescribeAnswer(const S3Response& response, double seconds);
+
 // Returns the target for a test program with this session, which must outlive
 // it.
 TestTarget TargetOf(const Session& session, const S3Url& parent);
@@ -59,6 +69,6 @@ TestTarget TargetOf(const Session& session, const S3Url& parent);
 // the exit code, which is kInterruptedExitCode after Ctrl-C.
 int HardwareTestMain(const char* name, const std::function<bool()>& test);
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_TESTS_HARDWARE_HARDWARE_TESTS_H_
+#endif  // VERB_S3_TESTS_HARDWARE_HARDWARE_TESTS_H_

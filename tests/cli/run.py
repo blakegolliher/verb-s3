@@ -1,11 +1,12 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: BSD-3-Clause
 # Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 """Runs the command-line tests, several at the same time.
 
 A test that is skipped, that succeeds although it is expected to fail, or that
 isn't there is a failure too.
 
-Usage: VERBS3=build/verbs3 python3 tests/cli/run.py [module, class or test ...]
+Usage:
+    VERB_S3=build/verb-s3 python3 tests/cli/run.py [module, class or test ...]
 """
 
 from concurrent import futures

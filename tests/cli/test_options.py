@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: BSD-3-Clause
 # Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 """A wrong command line ends the program before it sends anything.
 
@@ -33,25 +33,25 @@ class OptionsTest(cli_test.CliTest):
              "--skip-unchanged is not an option of cp"),
             ((*copy, "--threads"), "--threads needs a value"),
             ((*compare, "--transport", "tcp"), "--compare"),
-            ((*copy, "more"), "usage: verbs3 cp"),
+            ((*copy, "more"), "usage: verb-s3 cp"),
         )
         for arguments, reason in cases:
             with self.subTest(arguments[3:]):
-                self.assert_failed(self.verbs3(*arguments), reason)
+                self.assert_failed(self.verb_s3(*arguments), reason)
         self.assertEqual(self.store.requests, [])
 
     def test_help_and_mistaken_commands(self):
-        help_text = self.verbs3("--help")
+        help_text = self.verb_s3("--help")
         self.assert_succeeded(help_text)
-        self.assertEqual(self.verbs3("cp", "-h").out, help_text.out)
-        nothing = self.verbs3()
+        self.assertEqual(self.verb_s3("cp", "-h").out, help_text.out)
+        nothing = self.verb_s3()
         self.assertEqual((nothing.code, nothing.err), (2, help_text.out))
-        unknown = self.verbs3("copy", "a", "b")
+        unknown = self.verb_s3("copy", "a", "b")
         self.assertEqual(unknown.code, 2)
         self.assertIn("unknown command 'copy'", unknown.err)
 
     def test_readme_has_the_same_options_as_the_help(self):
-        help_text = self.verbs3("--help").out
+        help_text = self.verb_s3("--help").out
         of_help = set(re.findall(r"(?m)^  (?:-[vh], )?(-[a-z-]+)", help_text))
         _, _, rest = README.read_text(
             encoding="utf-8").partition("| Option | Meaning |")
@@ -66,7 +66,7 @@ class OptionsTest(cli_test.CliTest):
         self.assertEqual(of_help, of_readme)
 
     def test_readme_has_the_right_defaults(self):
-        help_text = self.verbs3("--help").out
+        help_text = self.verb_s3("--help").out
         readme = README.read_text(encoding="utf-8")
         for option in ("--threads", "--part-size", "--duration", "--dc-key"):
             with self.subTest(option):

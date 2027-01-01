@@ -1,17 +1,19 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // Usage: soak_test s3://bucket/prefix/ <seconds> [nics]
 #include <cstdio>
 
+#include "console_notes.h"
 #include "hardware/hardware_tests.h"
 #include "hardware/soak.h"
 #include "options.h"
 #include "s3_url.h"
 #include "session.h"
+#include "transfer.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 bool Test(int argc, char** argv) {
@@ -23,15 +25,16 @@ bool Test(int argc, char** argv) {
   settings.seconds = ParseSeconds(argv[2]);
   Options options;
   options.nics = argc == 4 ? argv[3] : "";
-  const Session session(options);
+  ConsoleNotes notes(options.verbosity);
+  const Session session(SessionSettingsFor(options, &notes));
   std::fputs(session.About().c_str(), stdout);
   return RunSoakTest(TargetOf(session, parent), settings);
 }
 
 }  // namespace
-}  // namespace verbs3
+}  // namespace verb_s3
 
 int main(int argc, char** argv) {
-  return verbs3::HardwareTestMain("soak_test",
-                                  [&] { return verbs3::Test(argc, argv); });
+  return verb_s3::HardwareTestMain("soak_test",
+                                   [&] { return verb_s3::Test(argc, argv); });
 }

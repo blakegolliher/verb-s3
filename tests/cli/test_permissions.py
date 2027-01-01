@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: BSD-3-Clause
 # Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 """A command needs only the permissions for its own requests.
 
@@ -64,7 +64,7 @@ class PermissionTest(cli_test.CliTest):
 
 
 class Copy(PermissionTest):
-    """verbs3 cp, in both directions."""
+    """verb-s3 cp, in both directions."""
 
     def test_no_permission_for_the_bucket_is_needed(self):
         self.deny("GET", "HEAD", bucket=True)
@@ -102,13 +102,13 @@ class Copy(PermissionTest):
         self.store.hook = not_found_by_head
         self.assert_failed(
             self.tcp("cp", self.file, "s3://bucket/a"),
-            "(?m)^verbs3: s3://bucket/a does not exist, although")
+            "(?m)^verb-s3: s3://bucket/a does not exist, although")
 
     def test_object_that_has_another_size_after_the_upload(self):
         self.store.hook = one_byte_by_head
         self.assert_failed(
             self.tcp("cp", self.file, "s3://bucket/a"),
-            "(?m)^verbs3: s3://bucket/a has 1 bytes instead of 4, although")
+            "(?m)^verb-s3: s3://bucket/a has 1 bytes instead of 4, although")
 
     def test_permission_to_list_parts_is_not_needed(self):
         """Tests a cleanup that may not look whether the upload is gone.
@@ -132,7 +132,7 @@ class Copy(PermissionTest):
 
 
 class Bench(PermissionTest):
-    """verbs3 bench, which sends requests for the bucket first.
+    """verb-s3 bench, which sends requests for the bucket first.
 
     That is how it opens its connections.
     """

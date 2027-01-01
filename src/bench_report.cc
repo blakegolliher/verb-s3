@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 #include "bench_report.h"
 
@@ -15,7 +15,7 @@
 #include "s3_config.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // The widths of the columns, in characters.
@@ -103,7 +103,7 @@ std::vector<Row> Rows() {
       CoresRow("  interrupts",
                [](const CpuCores& cores) { return cores.interrupts; }),
       {"CPU cores per 10 GB/s", 2, CoresPer10GigabytesPerSecond},
-      CoresRow("CPU cores, verbs3 only",
+      CoresRow("CPU cores, verb-s3 only",
                [](const CpuCores& cores) { return cores.process; }),
       {"Different objects", 0,
        [](const PhaseResult& result) {
@@ -117,7 +117,7 @@ std::vector<Row> Rows() {
 }
 
 // Returns what the user has to know about the numbers.
-std::string Notes(const std::vector<PhaseResult>& results) {
+std::string Footnotes(const std::vector<PhaseResult>& results) {
   std::string notes;
   if (std::any_of(
           results.begin(), results.end(),
@@ -162,7 +162,7 @@ std::string ResultTable(const std::vector<PhaseResult>& results) {
     }
     table += "\n";
   }
-  return table + Notes(results);
+  return table + Footnotes(results);
 }
 
 std::string EncryptionNote(const S3Config& s3, size_t slot_count,
@@ -171,7 +171,7 @@ std::string EncryptionNote(const S3Config& s3, size_t slot_count,
   const size_t used = std::min(slot_count, s3.paths.size());
   size_t encrypted = 0;
   for (size_t i = 0; i < used; ++i) {
-    if (s3.endpoints[s3.paths[i].endpoint].tls) {
+    if (s3.paths[i].endpoint.is_https) {
       ++encrypted;
     }
   }
@@ -195,4 +195,4 @@ std::string EncryptionNote(const S3Config& s3, size_t slot_count,
   return note;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

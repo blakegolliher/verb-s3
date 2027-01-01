@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 #include "latency_histogram.h"
 
@@ -9,7 +9,7 @@
 #include <cstdint>
 #include <optional>
 
-namespace verbs3 {
+namespace verb_s3 {
 
 size_t LatencyHistogram::BucketOf(uint64_t nanoseconds) {
   if (nanoseconds < kSteps) {
@@ -61,4 +61,4 @@ std::optional<double> LatencyHistogram::Percentile(double share) const {
   return MiddleOf(bucket) / 1.0e9;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

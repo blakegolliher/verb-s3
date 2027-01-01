@@ -1,5 +1,5 @@
 #!/bin/bash
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: BSD-3-Clause
 # Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 #
 # Checks the code against the style guides of Google, as far as programs can do
@@ -54,7 +54,7 @@ for_each() {
   xargs -0 -P "$(getconf _NPROCESSORS_ONLN)" -n 1 "$@"
 }
 
-# Checks that a header has the guard VERBS3_<path>_H_. The path is the one in
+# Checks that a header has the guard VERB_S3_<path>_H_. The path is the one in
 # the repository, without src/.
 # Globals:
 #   failed: set to 1 if the guard is another one
@@ -64,7 +64,7 @@ for_each() {
 #   Writes what is wrong to stdout.
 check_guard() {
   local guard
-  guard="$(tr 'a-z/.' 'A-Z__' <<< "VERBS3_${1#src/}_")"
+  guard="$(tr 'a-z/.' 'A-Z__' <<< "VERB_S3_${1#src/}_")"
   if ! grep -qx "#ifndef ${guard}" "$1" \
     || ! grep -qx "#define ${guard}" "$1" \
     || [[ "$(tail -n 1 "$1")" != "#endif  // ${guard}" ]]; then
@@ -90,7 +90,8 @@ check_cpp() {
   # As files of their own, because some checks look only at the main file.
   find_files '*.h' \
     | for_each sh -c 'exec clang-tidy --quiet "$1" -- \
-        -x c++ -std=c++20 -Isrc -Itests' _ || failed=1
+        -x c++ -std=c++20 -Isrc -Itests \
+        -Ilibverb-s3/src -Ilibverb-s3/tests' _ || failed=1
 }
 
 # Checks the Python and shell code.

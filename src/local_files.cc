@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 #include "local_files.h"
 
@@ -16,11 +16,11 @@
 #include <utility>
 #include <vector>
 
-#include "cancel.h"
 #include "file.h"
+#include "interrupt.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // Returns true if both are the same moment.
@@ -216,4 +216,4 @@ size_t FileSet::RemoveUnchanged(const std::vector<bool>& can_skip) {
   return removed;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

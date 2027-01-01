@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 #include "hardware/hardware_tests.h"
 
@@ -10,17 +10,19 @@
 #include <functional>
 #include <string>
 
-#include "cancel.h"
 #include "engine.h"
 #include "exit_code.h"
 #include "hardware/owned_objects.h"
+#include "interrupt.h"
 #include "memory_limits.h"
 #include "plan.h"
+#include "protocol.h"
+#include "s3_message.h"
 #include "s3_url.h"
 #include "session.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // Deleting some hundred objects takes much less, unless the server is gone.
@@ -58,6 +60,7 @@ EngineConfig MakeEngineConfig(const TestTarget& target, int threads,
   demand.registrations = target.nics->size() * registrations;
   EngineConfig config;
   config.buffer_plan = PlanBuffers(demand, CurrentMemoryLimits());
+  config.interrupt = &interrupted;
   return config;
 }
 
@@ -69,6 +72,23 @@ bool RunAndDelete(OwnedObjects& owned, const std::function<bool()>& test) {
     std::printf("  FAIL  %s\n", e.what());
   }
   return owned.DeleteAll(kCleanupSeconds) && has_passed;
+}
+
+bool TriedRdma(const S3Response& response) {
+  const RdmaReply reply = ClassifyReply(response.Header(kRdmaReplyHeader));
+  return response.status == 500 ||
+         (response.HasSuccessStatus() &&
+          (reply == RdmaReply::kMoved || reply == RdmaReply::kFailed));
+}
+
+std::string DescribeAnswer(const S3Response& response, double seconds) {
+  std::string text =
+      StrFormat("HTTP %d, x-amz-rdma-reply '%s' (%.3f s)", response.status,
+                response.Header(kRdmaReplyHeader).c_str(), seconds);
+  if (!response.HasSuccessStatus()) {
+    text += " - " + response.ErrorText();
+  }
+  return text;
 }
 
 TestTarget TargetOf(const Session& session, const S3Url& parent) {
@@ -96,4 +116,4 @@ int HardwareTestMain(const char* name, const std::function<bool()>& test) {
   return has_passed ? 0 : kFailureExitCode;
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

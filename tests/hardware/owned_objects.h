@@ -1,10 +1,10 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // Which objects a test may delete: those that it tried to write itself, below a
 // prefix that no other run uses. Never what a prefix happens to contain.
-#ifndef VERBS3_TESTS_HARDWARE_OWNED_OBJECTS_H_
-#define VERBS3_TESTS_HARDWARE_OWNED_OBJECTS_H_
+#ifndef VERB_S3_TESTS_HARDWARE_OWNED_OBJECTS_H_
+#define VERB_S3_TESTS_HARDWARE_OWNED_OBJECTS_H_
 
 #include <mutex>
 #include <set>
@@ -13,7 +13,7 @@
 #include "s3_config.h"
 #include "s3_url.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // Any thread can call the functions.
 class OwnedObjects {
@@ -48,6 +48,6 @@ class OwnedObjects {
   std::set<std::string> keys_;
 };
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_TESTS_HARDWARE_OWNED_OBJECTS_H_
+#endif  // VERB_S3_TESTS_HARDWARE_OWNED_OBJECTS_H_

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 #include "bench_cleanup.h"
 
@@ -21,7 +21,7 @@
 #include "source.h"
 #include "util.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 using Version = BenchSource::Version;
@@ -170,11 +170,11 @@ std::string DeleteBenchObjects(Engine& engine, const BenchSource& bench,
   };
   const std::string late_problem = DeleteAll(engine, targets);
   std::fprintf(stderr,
-               "verbs3: %zu upload%s got no clear answer. If the server stores "
-               "an object later than now, it stays. Then look for %s\n",
+               "verb-s3: %zu upload%s got no clear answer. If the server "
+               "stores an object later than now, it stays. Then look for %s\n",
                targets.count, targets.count == 1 ? "" : "s",
                targets.description.c_str());
   return FirstNonEmpty({problem, late_problem});
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

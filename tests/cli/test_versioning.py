@@ -1,6 +1,6 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: BSD-3-Clause
 # Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
-"""verbs3 bench leaves nothing behind, also not as old versions.
+"""verb-s3 bench leaves nothing behind, also not as old versions.
 
 cp and sync don't care about versioning: what they write is meant to stay.
 """
@@ -35,7 +35,7 @@ class VersioningTest(cli_test.CliTest):
         self.store.versions = {
             ("x/mine", "v1"): b"old",
             ("x/mine", "v2"): None,
-            ("x/verbs3-bench-/0", "v3"): b"!",
+            ("x/verb-s3-bench-/0", "v3"): b"!",
         }
         self.store.put("x/mine", b"current")
         return dict(self.store.versions)
@@ -97,7 +97,7 @@ class UnknownStatus(VersioningTest):
             result.out,
             "Note: can't find out whether s3://bucket keeps old versions.*"
             "AccessDenied.*names start with "
-            "s3://bucket/x/verbs3-bench-[0-9a-f]{16}/ can be left")
+            "s3://bucket/x/verb-s3-bench-[0-9a-f]{16}/ can be left")
         self.assertEqual(self.store.objects, {})
 
     def assert_useless(self, answer):
@@ -172,7 +172,7 @@ class UnknownStatus(VersioningTest):
         left = [key for key in self.store.versions if key not in history]
         found = re.search(
             r"up to (\d+) more versions may be left of objects whose names "
-            r"start with s3://bucket/(x/verbs3-bench-[0-9a-f]{16}/): ",
+            r"start with s3://bucket/(x/verb-s3-bench-[0-9a-f]{16}/): ",
             result.err)
         if not left and not found:
             return left
@@ -221,7 +221,7 @@ class UnknownStatus(VersioningTest):
 
         self.deny_status(also=cut_off)
         result = self.bench("--concurrency", 1)
-        self.assert_failed(result, "PUT s3://bucket/x/verbs3-bench-")
+        self.assert_failed(result, "PUT s3://bucket/x/verb-s3-bench-")
         self.assertEqual(len(self.store.sent("PUT")), 4)
         self.assertEqual(sorted(self.store.versions), sorted(history))
         self.assertNotIn("left", result.err)
@@ -232,7 +232,7 @@ class UnknownStatus(VersioningTest):
         self.lose_answers(1, also=refuse_deletion)
         result = self.bench("--concurrency", 1)
         names = ("objects whose names start with "
-                 "s3://bucket/x/verbs3-bench-[0-9a-f]{16}/: ")
+                 "s3://bucket/x/verb-s3-bench-[0-9a-f]{16}/: ")
         self.assert_failed(
             result, f"could not delete 1 of 1 {names}.*not this; "
             f"and up to 1 more versions may be left of {names}")
@@ -258,7 +258,7 @@ class UnknownStatus(VersioningTest):
         result = self.bench("--concurrency", 1)
         self.assert_failed(
             result, "could not delete .* objects whose names start with "
-            "s3://bucket/x/verbs3-bench-[0-9a-f]{16}/: "
+            "s3://bucket/x/verb-s3-bench-[0-9a-f]{16}/: "
             "the bucket keeps old versions")
 
     def test_lost_answers_in_an_unversioned_bucket(self):
@@ -271,7 +271,7 @@ class UnknownStatus(VersioningTest):
         self.lose_answers(1, 1)
         result = self.bench("--concurrency", 1)
         self.assert_succeeded(result)
-        self.assertRegex(result.err, "^verbs3: 2 uploads got no clear answer")
+        self.assertRegex(result.err, "^verb-s3: 2 uploads got no clear answer")
         self.assertNotIn("version", result.err)
         self.assertEqual(self.store.versions, history)
         self.assertEqual(list(self.store.objects), ["x/mine"])

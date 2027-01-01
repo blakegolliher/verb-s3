@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 #include "check_report.h"
 
@@ -8,7 +8,7 @@
 #include "protocol.h"
 #include "s3_message.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 namespace {
 
 // Prints a line of the report at once, because the next step can take a while.
@@ -67,4 +67,4 @@ void CheckReport::LogResponse(const S3Request& request,
   }
 }
 
-}  // namespace verbs3
+}  // namespace verb_s3

@@ -1,9 +1,9 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 //
 // The object that the test of a path uploads, and what is known about it.
-#ifndef VERBS3_CHECK_OBJECT_H_
-#define VERBS3_CHECK_OBJECT_H_
+#ifndef VERB_S3_CHECK_OBJECT_H_
+#define VERB_S3_CHECK_OBJECT_H_
 
 #include <string>
 
@@ -11,10 +11,10 @@
 #include "s3_message.h"
 #include "s3_url.h"
 
-namespace verbs3 {
+namespace verb_s3 {
 
 // The names of all test objects start with this, below what the user named.
-inline constexpr char kCheckKeyStart[] = "verbs3-check-";
+inline constexpr char kCheckKeyStart[] = "verb-s3-check-";
 
 // Has a random name. Whoever uploads it says so before and after, because only
 // then does Delete() know what can be there.
@@ -64,6 +64,6 @@ class CheckObject {
   std::string version_;
 };
 
-}  // namespace verbs3
+}  // namespace verb_s3
 
-#endif  // VERBS3_CHECK_OBJECT_H_
+#endif  // VERB_S3_CHECK_OBJECT_H_

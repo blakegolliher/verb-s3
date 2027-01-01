@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: BSD-3-Clause
 # Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 """The test scripts report success only if every check ran and passed.
 
@@ -22,8 +22,8 @@ import fake_s3
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 # Copies between files and $STORE/<bucket>/<key>.
-FAKE_VERBS3 = """#!/bin/bash
-echo "verbs3 $*" >> "$CALLS"
+FAKE_VERB_S3 = """#!/bin/bash
+echo "verb-s3 $*" >> "$CALLS"
 path_of() {
   case $1 in
     s3://*) echo "$STORE/${1#s3://}" ;;
@@ -48,7 +48,7 @@ fi
 [[ "$1" == cp ]] || exit 1
 mkdir -p "$(dirname "$to")"
 if ! cp "$(path_of "$2")" "$to" 2> /dev/null; then
-  echo "verbs3: failed"
+  echo "verb-s3: failed"
   exit 1
 fi
 """
@@ -101,7 +101,7 @@ def pack(path, files):
     """Creates an archive with these files, whose data is given by name."""
     with tarfile.open(path, "w:gz") as archive:
         for name, data in files.items():
-            entry = tarfile.TarInfo(f"verbs3-0.0.0/{name}")
+            entry = tarfile.TarInfo(f"verb-s3-0.0.0/{name}")
             entry.size = len(data)
             entry.mode = 0o755
             archive.addfile(entry, io.BytesIO(data))
@@ -223,19 +223,19 @@ class StoreScript(ScriptTest):
         self.env.update(STORE=str(self.store),
                         AWS_ENDPOINT_URL="http://127.0.0.1:1",
                         AWS_ENDPOINT_URL_S3="http://127.0.0.1:2")
-        self.stub("verbs3", FAKE_VERBS3)
+        self.stub("verb-s3", FAKE_VERB_S3)
         self.stub("aws", FAKE_AWS)
         # Not every machine has these, and none of these groups uses them.
         self.stub("ip", "exit 99")
         self.stub("getent", "exit 99")
 
     def store_sh(self, *groups, parent=PARENT, scratch=None):
-        return self.run_script("tests/store.sh", self.bin / "verbs3", parent,
+        return self.run_script("tests/store.sh", self.bin / "verb-s3", parent,
                                scratch or self.directory, *groups)
 
     def assert_nothing_was_written(self):
         calls = self.called()
-        self.assertNotIn("verbs3 cp", calls)
+        self.assertNotIn("verb-s3 cp", calls)
         self.assertNotIn(" rm ", calls)
 
     def assert_only_the_sentinel_is_left(self):
@@ -254,7 +254,7 @@ class StoreScript(ScriptTest):
         }
         self.assertEqual(len(prefixes), 1, prefixes)
         self.assertRegex(prefixes.pop(), "^run-[0-9]+-[0-9]+-[0-9a-f]{8}$")
-        self.assertEqual(list(self.directory.glob("verbs3-store-*")), [])
+        self.assertEqual(list(self.directory.glob("verb-s3-store-*")), [])
 
     def test_bad_arguments(self):
         cases = (
@@ -278,9 +278,9 @@ class StoreScript(ScriptTest):
         self.assert_nothing_was_written()
 
     def test_missing_program_or_endpoint(self):
-        (self.bin / "verbs3").chmod(0o644)
+        (self.bin / "verb-s3").chmod(0o644)
         self.assert_failed(self.store_sh("sizes"), 2, "not a program")
-        self.stub("verbs3", FAKE_VERBS3)
+        self.stub("verb-s3", FAKE_VERB_S3)
         for url in ("", "store.example", "https://store.example",
                     "http://a,http://b", "http://store.example/path"):
             with self.subTest(url=url):
@@ -317,7 +317,7 @@ class StoreScript(ScriptTest):
         self.env["VERSIONS"] = "0"
         self.assertEqual(self.store_sh("sizes"), 0, self.output)
         self.assertRegex(self.output, "warning: can't find out whether")
-        count = 'grep -q "verbs3 cp" "$CALLS" && echo 2 || echo 0'
+        count = 'grep -q "verb-s3 cp" "$CALLS" && echo 2 || echo 0'
         self.stub("aws", FAKE_AWS.replace('echo "$VERSIONS"', count))
         self.calls.write_text("", encoding="utf-8")
         self.assert_failed(self.store_sh("sizes"), 1,
@@ -325,7 +325,7 @@ class StoreScript(ScriptTest):
 
     def test_stop_ends_what_runs_in_the_background(self):
         self.stub(
-            "verbs3", """
+            "verb-s3", """
             [[ "$*" != *--compare* ]] || exit 0
             mkdir -p "$STORE/${2#s3://}"
             touch "$STORE/${2#s3://}object"
@@ -334,7 +334,7 @@ class StoreScript(ScriptTest):
             sleep 30 &
             wait""")
         code = self.stop_script("started", signal.SIGTERM,
-                                ROOT / "tests/store.sh", self.bin / "verbs3",
+                                ROOT / "tests/store.sh", self.bin / "verb-s3",
                                 self.PARENT, self.directory, "bench")
         self.assertEqual(code, 130, self.output)
         self.assertRegex(self.output, "(?m)^FAILED: bench$")
@@ -344,15 +344,15 @@ class StoreScript(ScriptTest):
     def test_ctrl_c_at_a_terminal(self):
         """Tests the signal that every program of the terminal gets.
 
-        verbs3 may only get one. A second one ends it before it has cleaned up.
+        verb-s3 may only get one. A second one ends it before it has cleaned up.
         """
         # Not in bash, which can't handle a signal that was ignored at its
         # start. Those that a script runs in the background ignore SIGINT.
-        self.program(self.bin / "verbs3", BENCH_WITH_SIGNALS)
+        self.program(self.bin / "verb-s3", BENCH_WITH_SIGNALS)
         code = self.stop_script("started",
                                 signal.SIGINT,
                                 ROOT / "tests/store.sh",
-                                self.bin / "verbs3",
+                                self.bin / "verb-s3",
                                 self.PARENT,
                                 self.directory,
                                 "bench",
@@ -365,7 +365,7 @@ class StoreScript(ScriptTest):
         # Ends it after a second instead of 15 minutes.
         self.stub("timeout",
                   f'exec {shutil.which("timeout")} --foreground 1 "${{@:4}}"')
-        self.stub("verbs3", "sleep 20")
+        self.stub("verb-s3", "sleep 20")
         self.assert_failed(self.store_sh("errors"), 1,
                            "missing object: exit code 124 instead of 1")
 
@@ -376,7 +376,7 @@ class StoreScript(ScriptTest):
 
     def test_wrong_data(self):
         self.stub(
-            "verbs3", FAKE_VERBS3 +
+            "verb-s3", FAKE_VERB_S3 +
             'size=$(wc -c < "$to"); head -c "$size" /dev/zero > "$to"\n')
         self.assert_failed(self.store_sh("sizes"), 1, "(?m)^FAILED: sizes$")
         self.assertIn("FAIL  4096 bytes, up RDMA, down TCP", self.output)
@@ -387,8 +387,8 @@ class StoreScript(ScriptTest):
         for lost in ("--transport rdma", "--transport tcp"):
             with self.subTest(lost=lost):
                 self.stub(
-                    "verbs3",
-                    FAKE_VERBS3.replace(
+                    "verb-s3",
+                    FAKE_VERB_S3.replace(
                         "to=", 'if [[ "$1 $3" == "cp s3://"* && '
                         f'"$*" == *"{lost}"* ]]; then\n'
                         "  echo Uploaded\n  exit\nfi\nto=", 1))
@@ -402,9 +402,9 @@ class StoreScript(ScriptTest):
         self.assertEqual(self.store_sh("sync"), 0, self.output)
         self.assertEqual(self.output.count("  ok    "), 7)
         self.stub(
-            "verbs3",
-            FAKE_VERBS3.replace('    cp "$2/many/faaaa" "$to/many/faaaa"\n',
-                                ""))
+            "verb-s3",
+            FAKE_VERB_S3.replace('    cp "$2/many/faaaa" "$to/many/faaaa"\n',
+                                 ""))
         self.assert_failed(self.store_sh("sync"), 1,
                            "FAIL    and the new content is there")
 
@@ -413,23 +413,23 @@ class StoreScript(ScriptTest):
         self.assertEqual(self.store_sh("tls"), 0, self.output)
         self.assertIn("--endpoint https://store.example ", self.called())
         self.stub(
-            "verbs3", '[[ "$*" == *--insecure* ]] || '
-            "{ echo 'verbs3: bad certificate'; exit 1; }\n" +
-            FAKE_VERBS3.partition("\n")[2])
+            "verb-s3", '[[ "$*" == *--insecure* ]] || '
+            "{ echo 'verb-s3: bad certificate'; exit 1; }\n" +
+            FAKE_VERB_S3.partition("\n")[2])
         self.assertEqual(self.store_sh("tls"), 0, self.output)
         self.assertIn("ok    HTTPS, RDMA --insecure", self.output)
-        self.stub("verbs3", "echo 'verbs3: something else'; exit 1")
+        self.stub("verb-s3", "echo 'verb-s3: something else'; exit 1")
         self.assert_failed(self.store_sh("tls"), 1,
                            "FAIL  untrusted certificate is refused")
 
     def test_crash_is_not_an_expected_failure(self):
-        self.stub("verbs3", "echo 'verbs3: no such object'; kill -SEGV $$")
+        self.stub("verb-s3", "echo 'verb-s3: no such object'; kill -SEGV $$")
         self.assert_failed(self.store_sh("errors"), 1,
                            "missing object: exit code 139 instead of 1")
 
     def test_group_without_a_passed_check(self):
         # Nothing that must fail does.
-        self.stub("verbs3", "exit 0")
+        self.stub("verb-s3", "exit 0")
         self.assert_failed(self.store_sh("errors"), 1,
                            "no check passed in the group errors")
 
@@ -470,16 +470,16 @@ script=${script//\\/etc\\/dnf\\//$WORK/}
 exec bash -c "$script" "${@:9}"
 """
 
-VERBS3_IN_CONTAINER = """#!/bin/bash
+VERB_S3_IN_CONTAINER = """#!/bin/bash
 if [[ "$1" == --version ]]; then
-  echo "verbs3 0.0.0"
+  echo "verb-s3 0.0.0"
   exit 0
 fi
 if [[ -e "$WORK/installed" ]]; then
-  echo "verbs3: lo with the address 127.0.0.1 is not an RDMA NIC with a RoCE" \\
-    "v2 address"
+  echo "verb-s3: lo with the address 127.0.0.1 is not an RDMA NIC with a" \\
+    "RoCE v2 address"
 else
-  echo "verbs3: the RDMA libraries are not installed (...)."
+  echo "verb-s3: the RDMA libraries are not installed (...)."
 fi
 exit 1
 """
@@ -509,21 +509,21 @@ class VerifyScript(ScriptTest):
               --version-info) echo "Name: {glibc} Flags: none" ;;
             esac""")
 
-    def archive(self, binary=VERBS3_IN_CONTAINER, leave_out=None):
+    def archive(self, binary=VERB_S3_IN_CONTAINER, leave_out=None):
         """Creates an archive and its checksum, and returns its path."""
         files = {
-            "verbs3": binary.encode(),
+            "verb-s3": binary.encode(),
             "README.md": b"text",
             "LICENSE": b"text",
             "THIRD_PARTY_NOTICES": b"text",
         }
         files.pop(leave_out, None)
-        path = self.directory / "verbs3-0.0.0.tar.gz"
+        path = self.directory / "verb-s3-0.0.0.tar.gz"
         pack(path, files)
         self.write_checksum(path.read_bytes())
         return path
 
-    def write_checksum(self, data, name="verbs3-0.0.0.tar.gz"):
+    def write_checksum(self, data, name="verb-s3-0.0.0.tar.gz"):
         line = f"{hashlib.sha256(data).hexdigest()}  {name}\n"
         (self.directory / "SHA256SUMS").write_text(line, encoding="utf-8")
 
@@ -565,7 +565,7 @@ class VerifyScript(ScriptTest):
 
     def test_checksum_of_nothing_or_of_something_else(self):
         path = self.archive()
-        self.write_checksum(path.read_bytes(), "verbs3-0.0.1.tar.gz")
+        self.write_checksum(path.read_bytes(), "verb-s3-0.0.1.tar.gz")
         self.assert_failed(self.verify_sh(path), 2, "doesn't match SHA256SUMS")
         (self.directory / "SHA256SUMS").write_text("", encoding="utf-8")
         self.assert_failed(self.verify_sh(path), 2, "doesn't match SHA256SUMS")
@@ -592,8 +592,9 @@ class VerifyScript(ScriptTest):
         self.assert_failed(self.verify_sh(), 1, "FAIL  no trace of cuObject")
 
     def test_every_container_fails(self):
-        self.stub("docker",
-                  "echo 'verbs3 0.0.0'; echo '== every check passed'; exit 42")
+        self.stub(
+            "docker",
+            "echo 'verb-s3 0.0.0'; echo '== every check passed'; exit 42")
         self.assert_failed(self.verify_sh(), 1, "exit code 42")
         self.assertEqual(self.output.count("FAIL  "), self.IMAGES)
 
@@ -601,7 +602,7 @@ class VerifyScript(ScriptTest):
         cases = (
             ("exit code 125", "echo 'no such image'; exit 125"),
             # This one stops too early.
-            ("exit code 0", "echo 'verbs3 0.0.0'; exit 0"),
+            ("exit code 0", "echo 'verb-s3 0.0.0'; exit 0"),
         )
         for reason, body in cases:
             with self.subTest(body=body):
@@ -623,12 +624,12 @@ class VerifyScript(ScriptTest):
         self.assert_failed(self.verify_sh(), 1, "libmlx5.so.1 is missing")
 
     def test_program_crashes(self):
-        crash = VERBS3_IN_CONTAINER.replace("exit 1", "kill -SEGV $$")
+        crash = VERB_S3_IN_CONTAINER.replace("exit 1", "kill -SEGV $$")
         self.assert_failed(self.verify_sh(self.archive(crash)), 1,
                            "ended with 139 instead of 1")
 
     def test_program_fails_for_another_reason(self):
-        other = VERBS3_IN_CONTAINER.replace("is not an RDMA NIC", "is wrong")
+        other = VERB_S3_IN_CONTAINER.replace("is not an RDMA NIC", "is wrong")
         self.assert_failed(self.verify_sh(self.archive(other)), 1,
                            "did not say: is not an RDMA NIC")
 
@@ -640,7 +641,7 @@ if [[ "$1" == build ]]; then
   cat > /dev/null
   exit 0
 fi
-while [[ "$1" != verbs3-nic-test ]]; do
+while [[ "$1" != verb-s3-nic-test ]]; do
   [[ "$1" != *:/v:ro ]] || files=${1%:/v:ro}
   shift
 done
@@ -696,12 +697,12 @@ class NicScript(ScriptTest):
         self.program(tree / "tests/store.sh", FAKE_STORE_SH)
         self.stub("docker", FAKE_DOCKER_WITH_NIC)
         self.stub("find", "exit 0")
-        self.archive = self.directory / "verbs3-0.0.0.tar.gz"
-        self.pack('echo "verbs3 $1"')
+        self.archive = self.directory / "verb-s3-0.0.0.tar.gz"
+        self.pack('echo "verb-s3 $1"')
 
     def pack(self, program):
         """Creates an archive whose program is this shell script."""
-        pack(self.archive, {"verbs3": f"#!/bin/bash\n{program}\n".encode()})
+        pack(self.archive, {"verb-s3": f"#!/bin/bash\n{program}\n".encode()})
 
     def assert_failed(self, code, expected_code, reason):
         """Checks a failure, although single groups can have passed."""
@@ -792,8 +793,8 @@ class SetupScript(ScriptTest):
         self.assertIn("All packages are installed.", self.output)
 
     def test_old_versions_are_not_enough(self):
-        cases = (("GCC", "8.5.0", "g\\+\\+ 8.5.0, verbs3 needs 11"),
-                 ("CMAKE", "3.9.6", "cmake 3.9.6, verbs3 needs 3.20"))
+        cases = (("GCC", "8.5.0", "g\\+\\+ 8.5.0, verb-s3 needs 11"),
+                 ("CMAKE", "3.9.6", "cmake 3.9.6, verb-s3 needs 3.20"))
         for name, version, reason in cases:
             with self.subTest(name=name):
                 self.env[name] = version
