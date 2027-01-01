@@ -53,6 +53,8 @@ Checks: >
   readability-use-anyofallof
 WarningsAsErrors: '*'
 HeaderFilterRegex: '/(src|tests)/[^/]*(/[^/]*)?\.h$'
+# The library is checked in its own repository.
+ExcludeHeaderFilterRegex: '/libverb-s3/(src|tests)/'
 CheckOptions:
   # The C interfaces of RDMA want zeros in what their masks don't mention.
   bugprone-invalid-enum-default-initialization.IgnoredEnums: 'ibv_.*;mlx5dv_.*'

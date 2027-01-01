@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Blake Golliher (github.com/blakegolliher)
 """What the program says about its buffers before it writes anything.
 
-tests/plan_test.cc tests the plan itself.
+plan_test.cc of libverb-s3 tests the plan itself.
 """
 
 import unittest

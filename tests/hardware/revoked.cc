@@ -108,7 +108,7 @@ std::string Changes(const char* buffer) {
 }
 
 // Returns true if the server used the token. Its RDMA operation failed then,
-// and it says so, or it claims success, see src/arrival.h. Any other answer
+// and it says so, or it claims success, see arrival.h. Any other answer
 // would be the same with a good token, so it proves nothing.
 bool TriedRdma(const S3Response& response) {
   const RdmaReply reply = ClassifyReply(response.Header(kRdmaReplyHeader));

@@ -3,7 +3,7 @@
 """What happens if the RDMA libraries are missing or too old.
 
 Then RDMA ends with a clear message, before anything is sent. TCP doesn't need
-them. tests/rdma_test.cc is about libraries that are complete.
+them. rdma_test.cc of libverb-s3 is about libraries that are complete.
 """
 
 import subprocess

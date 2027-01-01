@@ -21,10 +21,14 @@ if (($# != 0)); then
   exit 2
 fi
 cd "$(dirname "$0")/.."
+if [[ ! -f libverb-s3/CMakeLists.txt ]]; then
+  echo "build.sh: libverb-s3 is missing. Run: git submodule update --init" >&2
+  exit 1
+fi
 
 readonly DOCKER="${DOCKER:-docker}"
 readonly IMAGE=verb-s3-build
-# Without git, for example in the source archive of a release, there is no commit.
+# A copy of the files without git has no commit.
 TIME="$(git log -1 --format=%ct 2> /dev/null || stat -c %Y CMakeLists.txt)"
 readonly TIME
 VERSION="$(sed -n 's/^project(verb-s3 VERSION \([0-9.]*\).*/\1/p' \

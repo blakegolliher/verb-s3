@@ -671,7 +671,7 @@ test_errors() {
     cp "${dir}" "${BASE}/e"
   check_failure "at least 5 MiB" "part size too small" \
     cp "${dir}/f" "${BASE}/e" --part-size 1M
-  check_failure "Use fewer --threads" "more buffers than memory" \
+  check_failure "Use fewer threads" "more buffers than memory" \
     bench "${BASE}/" --threads 64 --concurrency 64 --part-size 1G
   # An empty profile is as good as none.
   AWS_PROFILE="" AWS_ACCESS_KEY_ID=AKIAWRONG AWS_SECRET_ACCESS_KEY=wrong \

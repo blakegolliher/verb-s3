@@ -90,7 +90,8 @@ check_cpp() {
   # As files of their own, because some checks look only at the main file.
   find_files '*.h' \
     | for_each sh -c 'exec clang-tidy --quiet "$1" -- \
-        -x c++ -std=c++20 -Isrc -Itests' _ || failed=1
+        -x c++ -std=c++20 -Isrc -Itests \
+        -Ilibverb-s3/src -Ilibverb-s3/tests' _ || failed=1
 }
 
 # Checks the Python and shell code.

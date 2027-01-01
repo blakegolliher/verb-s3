@@ -473,7 +473,7 @@ class LostAnswers(MultipartTest):
         super().setUp()
         # If an old connection was closed, old versions of libcurl send the
         # request again by themselves. That would use up one of the answers.
-        # tests/s3_test.cc covers old connections.
+        # s3_test.cc of libverb-s3 covers old connections.
         self.store.keep_alive = False
 
     def test_answer_lost_after_the_commit(self):
